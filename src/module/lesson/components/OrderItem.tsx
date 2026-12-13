@@ -100,7 +100,7 @@ export default function OrderItem({ item, onDone }: { item: Order; onDone: (perf
                   key={j}
                   type="button"
                   onClick={() => setSeq([...seq, j])}
-                  className="min-h-13 w-full rounded-2xl border-2 border-b-[5px] border-ink/15 bg-surface px-3 py-2 text-start text-[16px] leading-[1.6] font-bold transition-transform active:translate-y-1 active:border-b-2"
+                  className="min-h-12 w-full rounded-xl border-[1.5px] border-rule bg-card px-3 py-2 text-start text-[16px] leading-[1.6] font-bold transition-colors active:bg-sheet-card"
                 >
                   <MathText text={item.steps[j].text} />
                 </button>

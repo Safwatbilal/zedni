@@ -5,10 +5,10 @@ import { persist } from 'zustand/middleware'
 // TODO: لما يجي الباك إند، الكود بيجي من حساب الطالب. هلق منطلّعه من رقمه.
 export function inviteCode(phone: string | null): string {
   const digits = (phone ?? '').replace(/\D/g, '')
-  if (!digits) return 'MIRAS'
+  if (!digits) return 'ZEDNI'
   let h = 7
   for (const d of digits) h = (h * 31 + Number(d)) % 1_679_616 // 36^4
-  return `M${h.toString(36).toUpperCase().padStart(4, '0')}`
+  return `Z${h.toString(36).toUpperCase().padStart(4, '0')}`
 }
 
 /** كود الصديق اللي دعا الطالب (بينكتب مرة وبينحفظ، وبيطلع برسالة الاشتراك) */

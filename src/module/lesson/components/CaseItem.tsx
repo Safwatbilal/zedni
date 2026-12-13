@@ -7,7 +7,7 @@ import { joinText, voiceTarget, type Voice } from './voice'
 import MathText from './MathText'
 import { NeedLine, PointsAnswer, RecallAnswer } from './RecallItem'
 import { CorrectCard, QText, SciImage, SciShell, WhyCard, type Graded } from './SciParts'
-import { ItemHead } from './shared'
+import { ItemHead, Printed } from './shared'
 
 type Case = Extract<Item, { kind: 'case' }>
 
@@ -62,11 +62,13 @@ export default function CaseItem({ item, onDone }: { item: Case; onDone: (perfec
       voice={voice}
     >
       <ItemHead item={item} />
-      <div className="mb-4 rounded-2xl bg-sheet-card p-4 text-[17px] leading-[1.9] font-bold shadow-sheet-card">
+      <Printed>
+      <div className="mb-4 rounded-2xl bg-card p-4 text-[17px] leading-[1.9] font-bold shadow-sheet-card">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}
       </div>
+      </Printed>
       {item.image && <SciImage img={item.image} className="mb-4" />}
       <div className="flex flex-col gap-6">
         {item.parts.map((p, i) => (

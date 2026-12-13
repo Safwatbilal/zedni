@@ -3,8 +3,9 @@ import { LESSONS } from '../content'
 import { useMistakes } from '../mistakes'
 import type { Entry } from '../practice'
 import { itemMarks } from '../types'
-import ItemView, { RunShell, SectionLine } from './ItemView'
-import { AnswerContext, RulesContext } from './rules-context'
+import ItemView, { RunShell, PaperFrame } from './ItemView'
+import { AnswerContext, HeadTextContext, MarksContext, noMarksLesson, RulesContext } from './rules-context'
+import { useT } from '@/lib/i18n'
 import SectionDone from './SectionDone'
 import { Countdown, SectionIntro, type IntroInfo } from './SectionIntro'
 
@@ -23,6 +24,7 @@ export default function SectionRun({
   onBack,
   intro,
   limit,
+  headText,
 }: {
   entries: Entry[]
   title: string
@@ -30,6 +32,8 @@ export default function SectionRun({
   page?: string
   /** سطر تحت العنوان (متل نص سؤال الفحص) */
   extra?: (e: Entry) => ReactNode
+  /** نص سطر القسم (العنوان ونص السؤال): البند ما بيعيد نوعه إذا مكتوب هون */
+  headText?: string
   closeTo: string
   onFinish?: (score: number, max: number) => void
   next?: { label: string; go: () => void }
@@ -43,7 +47,10 @@ export default function SectionRun({
   const total = entries.length
   const [index, setIndex] = useState(0)
   const [partial, setPartial] = useState(0)
-  const max = useMemo(() => entries.reduce((n, e) => n + itemMarks(e.item), 0), [entries])
+  const t = useT()
+  // الفيزياء والكيمياء بلا درجات: النتيجة = عدد الإجابات الصحيحة من عدد الأسئلة
+  const marks = !entries.every((e) => noMarksLesson(e.ref.lessonId))
+  const max = useMemo(() => (marks ? entries.reduce((n, e) => n + itemMarks(e.item), 0) : entries.length), [entries, marks])
   const [answers, setAnswers] = useState({ right: 0, score: 0 })
   // مع شاشة الشرح: الوقت بيبلش بـ «ابدأ»
   const [startedAt, setStartedAt] = useState(() => (intro ? 0 : Date.now()))
@@ -64,15 +71,16 @@ export default function SectionRun({
     setPartial(0)
     if (index + 1 >= total) {
       setEndedAt(Date.now())
-      onFinish?.(answers.score, max)
+      onFinish?.(marks ? answers.score : answers.right, max)
     }
     setIndex((i) => i + 1)
   }
 
   return (
+    <MarksContext.Provider value={marks}>
     <AnswerContext.Provider value={answerCtx}>
       <RunShell
-        progress={done ? 1 : (index + partial) / total}
+        progress={!startedAt ? undefined : done ? 1 : (index + partial) / total}
         count={done || !startedAt ? undefined : `${index + 1}/${total}`}
         aside={limit && startedAt && !done ? <Countdown startedAt={startedAt} limit={limit} /> : undefined}
         closeTo={closeTo}
@@ -82,8 +90,9 @@ export default function SectionRun({
         ) : done ? (
           <SectionDone
             title={title}
-            score={answers.score}
+            score={marks ? answers.score : answers.right}
             max={max}
+            scoreLabel={marks ? undefined : t('lesson.yourRight')}
             right={answers.right}
             seconds={Math.round(((endedAt || Date.now()) - startedAt) / 1000)}
             limit={limit}
@@ -92,11 +101,15 @@ export default function SectionRun({
           />
         ) : (
           <RulesContext.Provider value={LESSONS[cur.ref.lessonId]?.rules ?? null}>
-            <SectionLine title={title} page={page ?? String(cur.item.page)} extra={extra?.(cur)} />
-            <ItemView key={index} item={cur.item} onDone={finishItem} onProgress={setPartial} />
+            <PaperFrame title={title} page={page ?? String(cur.item.page)} meta={extra?.(cur)} item={cur.item}>
+              <HeadTextContext.Provider value={`${title} ${headText ?? ''}`}>
+                <ItemView key={index} item={cur.item} onDone={finishItem} onProgress={setPartial} />
+              </HeadTextContext.Provider>
+            </PaperFrame>
           </RulesContext.Provider>
         )}
       </RunShell>
     </AnswerContext.Provider>
+    </MarksContext.Provider>
   )
 }

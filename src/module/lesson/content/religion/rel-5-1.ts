@@ -420,7 +420,7 @@ export const rel_5_1: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 91,
           q: 'الوقوف بعرفة أهمّ ركن في الحجّ.',
           points: [P('لقول النبيّ ﷺ: «الحَجُّ عَرَفَةُ»، فمن فاته الوقوف بعرفة فقد فاته الحجّ.', 'الحج عرفه', 'فاته الحج')],
@@ -429,7 +429,7 @@ export const rel_5_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 89,
           q: 'من ترك ركناً من أركان الحجّ لم يصحّ حجّه، أمّا من ترك واجباً فيصحّ حجّه.',
           points: [
@@ -440,7 +440,7 @@ export const rel_5_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 89,
           q: 'يجب الفداء بذبح شاة على من ترك واجباً من واجبات الحجّ.',
           points: [P('لجبر النقص.', 'جبر النقص', 'جبر')],
@@ -449,7 +449,7 @@ export const rel_5_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 88,
           q: 'الحجّ سبب لمغفرة الذنوب والخطايا.',
           points: [
@@ -460,7 +460,7 @@ export const rel_5_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 89,
           q: 'لا إثم على من ترك طواف القدوم.',
           points: [P('لأنّه من سنن الحجّ، والسنن لا إثم على تاركها، ولكن يفوته ثوابها.', 'سنن', 'سنه', 'يفوته ثوابها')],

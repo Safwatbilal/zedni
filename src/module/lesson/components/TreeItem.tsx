@@ -5,7 +5,7 @@ import type { Explain, Item, TreeBranch } from '../types'
 import { Card } from './explain/parts'
 import Feedback from './Feedback'
 import MathText from './MathText'
-import { ItemHead, ItemShell } from './shared'
+import { ItemHead, Printed, ItemShell } from './shared'
 
 type Tree = Extract<Item, { kind: 'tree' }>
 type Done = { tile: string; ok: boolean; gave?: boolean }
@@ -116,11 +116,13 @@ export default function TreeItem({ item, onDone, onProgress }: { item: Tree; onD
       }
     >
       <ItemHead item={item} />
-      <p className="mb-3 rounded-2xl bg-sheet-card p-4 text-[19px] leading-[2] font-bold shadow-sheet-card">
+      <Printed>
+      <p className="mb-3 rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}
       </p>
+      </Printed>
       <p className="mb-2 flex items-center justify-between text-[13px] font-bold text-ink-3">
         <span>{t('tree.hint')}</span>
         <span className="tabular-nums">
@@ -164,7 +166,7 @@ export default function TreeItem({ item, onDone, onProgress }: { item: Tree; onD
                 <span
                   className={cn(
                     'absolute grid min-w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md px-1 text-[13px] font-black whitespace-nowrap',
-                    d ? (d.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad') : isCur ? 'h-7 animate-pulse border-2 border-primary bg-primary/10' : 'h-6 border-2 border-dashed border-ink/25 bg-surface',
+                    d ? (d.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad') : isCur ? 'h-7 animate-pulse border-2 border-primary bg-soft' : 'h-6 border-2 border-dashed border-ink/25 bg-surface',
                   )}
                   style={{ left: `${midX}%`, top: midY }}
                 >
@@ -183,7 +185,7 @@ export default function TreeItem({ item, onDone, onProgress }: { item: Tree; onD
               key={tile}
               type="button"
               onClick={() => pick(tile)}
-              className="min-w-14 rounded-xl border-2 border-rule bg-surface px-3 py-2 text-[17px] font-black shadow-[0_3px_0_var(--color-rule)] active:translate-y-0.5 active:shadow-none"
+              className="min-w-14 rounded-xl border-[1.5px] border-rule bg-card px-3 py-2 text-[17px] font-bold transition-colors active:bg-sheet-card"
             >
               <MathText text={tile} />
             </button>

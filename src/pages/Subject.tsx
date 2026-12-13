@@ -76,7 +76,7 @@ export default function Subject() {
         // مادة لسا مو جاهزة: تعريفها وسعرها و«قريباً»
         <SubjectIntro subject={subject} />
       ) : (
-        <div className="mx-4 mt-6 rounded-2xl bg-sheet-card p-6 text-center shadow-sheet-card">
+        <div className="mx-4 mt-6 rounded-2xl bg-card p-6 text-center shadow-sheet-card">
           <p className="text-lg font-black">{t('home.soon')}</p>
           <p className="mt-1 text-sm text-ink-3">{t('home.soonHint')}</p>
         </div>

@@ -35,7 +35,7 @@ export default function TfItem({ item, onDone }: { item: Tf; onDone: (perfect: b
       }
     >
       <ItemHead item={item} />
-      <h2 className="mb-6 text-[19px] leading-[1.9] font-bold">
+      <h2 className="mb-5 text-[17px] leading-[1.9] font-bold">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}

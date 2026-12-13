@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { Blank, Item, Seg } from '../types'
 import Feedback from './Feedback'
 import MathText, { Frac } from './MathText'
+import { AnswerContext, InlineContext } from './rules-context'
 import { ItemHead, ItemShell } from './shared'
 
 type Complete = Extract<Item, { kind: 'complete' }>
@@ -37,13 +38,21 @@ export default function CompleteItem({ item, onDone, onProgress }: { item: Compl
     }
     return a
   }, [item])
+  // جوّا الورقة: السطر نفسو متل المطبوع (نفس الخط)، والنقط «……» هي الفراغات وبتنملى بمحلها
+  const inline = useContext(InlineContext)
+  const exam = !!useContext(AnswerContext).exam
   const [filled, setFilled] = useState<Filled[]>([])
   const [feedback, setFeedback] = useState<null | boolean>(null)
   const index = filled.length - (feedback === null ? 0 : 1)
   const blank = item.blanks[index]
 
+  // بالورقة: حتى لو نتيجة الفراغ (أو شرحو) لسا ظاهرة، الكبس على خيار بيعبّي الفراغ اللي بعدو على طول
   const pick = (tile: string) => {
-    const ok = tile === blank.answer
+    const at = filled.length
+    const b = item.blanks[at]
+    if (!b) return
+    if (feedback !== null) onProgress?.(at / item.blanks.length)
+    const ok = tile === b.answer
     setFilled((f) => [...f, { tile, ok }])
     setFeedback(ok)
   }
@@ -63,13 +72,30 @@ export default function CompleteItem({ item, onDone, onProgress }: { item: Compl
     const live = i === index && feedback !== null
     const active = i === index && feedback === null
     // الغلط: وقت النتيجة بيبيّن شو اختار، وبعدها بيبيّن الصح
-    const text = f ? (f.ok || live ? f.tile : item.blanks[i].answer) : ''
+    // بالامتحان: بيضل مكتوب اللي اختارو (بلا ما ينكشف الصح)
+    const text = f ? (f.ok || live || exam ? f.tile : item.blanks[i].answer) : ''
+    if (inline)
+      return (
+        <span
+          className={cn(
+            'mx-0.5 inline-block min-w-10 border-b-2 border-dotted px-0.5 text-center align-baseline leading-tight',
+            !f && 'border-ink/45',
+            active && 'border-solid border-[var(--pen,#1d4ed8)] bg-[var(--pen,#1d4ed8)]/6',
+            f && 'border-solid text-[var(--pen,#1d4ed8)]',
+            f && (exam || f.ok) && 'border-[var(--pen,#1d4ed8)]',
+            f && !f.ok && !exam && 'border-bad',
+            f && !f.ok && live && 'animate-[shake_0.3s]',
+          )}
+        >
+          {text ? <MathText text={text} /> : '\u00a0'}
+        </span>
+      )
     return (
       <span
         className={cn(
-          'mx-1 inline-flex h-11 min-w-14 items-center justify-center rounded-xl border-2 px-2 align-middle text-[20px] font-bold',
+          'mx-1 inline-flex h-11 min-w-14 items-center justify-center rounded-xl border-2 px-2 align-middle text-[17px] font-bold',
           !f && 'border-dashed border-ink/25 bg-surface',
-          active && 'animate-pulse border-primary bg-primary/8',
+          active && 'animate-pulse border-primary bg-soft',
           f?.ok && 'border-good-strong bg-good-soft text-good',
           f && !f.ok && 'border-bad bg-bad-soft text-bad',
           f && !f.ok && live && 'animate-[shake_0.3s]',
@@ -87,6 +113,7 @@ export default function CompleteItem({ item, onDone, onProgress }: { item: Compl
         feedback !== null &&
         blank && (
           <Feedback
+            key={index}
             ok={feedback}
             page={item.page}
             mark={blank.mark}
@@ -100,40 +127,44 @@ export default function CompleteItem({ item, onDone, onProgress }: { item: Compl
       }
     >
       <ItemHead item={item} />
-      {item.q && (
-        <h2 className="mb-3 text-[19px] font-bold">
+      {item.q && inline && item.q.split('\n').map((line, i) => <MathText key={i} text={line} className="block text-[14.5px] leading-[1.9] font-bold" />)}
+      {item.q && !inline && (
+        <h2 className="mb-3 text-[17px] font-bold">
           {item.q.split('\n').map((line, i) => (
             <MathText key={i} text={line} className="block" />
           ))}
         </h2>
       )}
-      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-sheet-card p-4 shadow-sheet-card">
+      <div className={inline ? 'mb-4 flex flex-col' : 'mb-8 flex flex-col gap-4 rounded-2xl bg-card p-4 shadow-sheet-card'}>
         {item.lines.map((segs, li) => {
           const mathLine = isMathLine(segs, item.blanks)
           const piece = (s: Seg, si: number) =>
             typeof s === 'string' ? (
               <MathText key={si} text={s} />
             ) : s.den ? (
-              <Frac key={si} n={box(s.blank)} d={<span className="text-[21px]">{s.den}</span>} className="text-[1em]" />
+              <Frac key={si} n={box(s.blank)} d={<span className="text-[18px]">{s.den}</span>} className="text-[1em]" />
             ) : (
               <span key={si}>{box(s.blank)}</span>
             )
           return (
-            <p key={li} dir={mathLine ? 'ltr' : undefined} className={cn('text-[21px] leading-[2.4] font-bold', mathLine && 'text-center')}>
+            <p key={li} dir={mathLine ? 'ltr' : undefined} className={cn(inline ? 'text-[14.5px] leading-[2.1] font-bold' : 'text-[18px] leading-[2.3] font-bold', mathLine && (inline ? 'text-end' : 'text-center'))}>
               {mathLine ? segs.map(piece) : mathRuns(segs, item.blanks).map((run, ri) => (run.math ? <bdi key={ri} dir="ltr">{run.segs.map(([s, si]) => piece(s, si))}</bdi> : run.segs.map(([s, si]) => piece(s, si))))}
             </p>
           )
         })}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2.5">
+      <div className={cn('flex flex-wrap', inline ? 'gap-2' : 'justify-center gap-2.5')}>
         {tiles.map((tile) => (
           <button
             key={tile}
             type="button"
-            disabled={feedback !== null || !blank}
+            disabled={inline ? !item.blanks[filled.length] : feedback !== null || !blank}
             onClick={() => pick(tile)}
-            className="min-h-14 min-w-18 rounded-2xl border-2 border-b-[5px] border-ink/15 bg-surface px-4 text-[20px] font-bold transition-transform active:translate-y-1 active:border-b-2 disabled:opacity-50"
+            className={cn(
+              'rounded-xl border-[1.5px] border-rule bg-card font-bold transition-colors active:bg-sheet-card disabled:opacity-50',
+              inline ? 'min-h-10 min-w-14 px-3 text-[14.5px]' : 'min-h-12 min-w-16 px-4 text-[18px]',
+            )}
           >
             <MathText text={tile} />
           </button>

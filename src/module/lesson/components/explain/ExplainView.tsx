@@ -142,7 +142,7 @@ function SetsMap({ level, t }: { level: number; t: string }) {
     const st = sets[i]
     const inside = level <= st.at && level !== 3
     return (
-      <div className={cn('rounded-2xl border-2 p-2', inside ? 'border-primary bg-primary/6' : 'border-ink/15')}>
+      <div className={cn('rounded-2xl border-2 p-2', inside ? 'border-primary bg-soft' : 'border-ink/15')}>
         <p className={cn('text-center text-[13px] font-black', inside ? 'text-primary' : 'text-ink-3')}>{st.name}</p>
         {level === st.at && chip}
         {i + 1 < sets.length && <div className="mt-1.5">{box(i + 1)}</div>}
@@ -227,9 +227,9 @@ function Division({ n, d, f }: { n: number; d: number; f: number }) {
           const hit = end && repeatRem !== null && (s.rem === repeatRem || (i === div.steps.length - 1 && s.next === repeatRem))
           return (
             <div key={i} className="grid animate-[pop_0.2s_ease-out] grid-cols-3 gap-1 border-t border-rule py-1.5 text-center text-lg font-bold">
-              <span className={cn(hit && s.rem === repeatRem && 'rounded-md bg-primary/15 text-primary')}>{s.rem * 10}</span>
+              <span className={cn(hit && s.rem === repeatRem && 'rounded-md bg-soft ring-1 ring-soft-edge text-primary')}>{s.rem * 10}</span>
               <span>{s.digit}</span>
-              <span className={cn(hit && s.next === repeatRem && 'rounded-md bg-primary/15 text-primary', s.next === 0 && end && 'rounded-md bg-good-soft text-good')}>
+              <span className={cn(hit && s.next === repeatRem && 'rounded-md bg-soft ring-1 ring-soft-edge text-primary', s.next === 0 && end && 'rounded-md bg-good-soft text-good')}>
                 {s.next}
               </span>
             </div>
@@ -238,7 +238,7 @@ function Division({ n, d, f }: { n: number; d: number; f: number }) {
       </Card>
 
       <Reveal show={end}>
-        <Card className={div.finite ? 'bg-good-soft' : 'bg-primary/10'}>
+        <Card className={div.finite ? 'bg-good-soft' : 'bg-soft ring-1 ring-soft-edge'}>
           <p className="text-center text-[17px] font-black">
             {div.finite ? 'وصلنا لباقٍ معدوم ← الكتابة منتهية' : `الباقي ${repeatRem} رجع ← الخانات ${div.cycle} تتكرر ← دورية غير منتهية`}
           </p>
@@ -305,7 +305,7 @@ function Bars({ e, f }: { e: Extract<Explain, { kind: 'bars' }>; f: number }) {
           )}
       </Card>
       <Reveal show={f >= 1}>
-        <Card className="bg-primary/8 text-center text-[17px] font-bold">
+        <Card className="bg-soft ring-1 ring-soft-edge text-center text-[17px] font-bold">
           <MathText
             text={`$${bare(frac(e.a[0], e.a[1]))} = ${bare(frac(A, e.den))}${e.b ? `     ,     ${bare(frac(e.b[0], e.b[1]))} = ${bare(frac(B, e.den))}` : ''}$`}
           />
@@ -403,7 +403,7 @@ function Multiples({ a, b, f }: { a: number; b: number; f: number }) {
         {row(b, mb)}
       </Card>
       <Reveal show={f >= 1}>
-        <Card className="bg-primary/10 text-center text-[17px] font-black">المضاعفات المشتركة تظهر في الصفّين معاً</Card>
+        <Card className="bg-soft ring-1 ring-soft-edge text-center text-[17px] font-black">المضاعفات المشتركة تظهر في الصفّين معاً</Card>
       </Reveal>
     </div>
   )
@@ -450,7 +450,7 @@ function List({ e, f }: { e: Extract<Explain, { kind: 'list' }>; f: number }) {
         })}
       </Card>
       <Reveal show={end}>
-        <Card className="bg-primary/10 text-center text-[17px] font-black">
+        <Card className="bg-soft ring-1 ring-soft-edge text-center text-[17px] font-black">
           {PICK_NAME[e.pick]}: {picked.length}
         </Card>
       </Reveal>

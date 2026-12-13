@@ -1,13 +1,15 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { realWhy } from '../why'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import type { Explain } from '../types'
 import ExplainSheet from './explain/ExplainSheet'
-import { AnswerContext } from './rules-context'
+import { AnswerContext, InlineContext, MarksContext } from './rules-context'
 
 const AUTO_NEXT_MS = 750
+const INLINE_WRONG_MS = 1600
 
 /**
  * نتيجة الإجابة تحت الشاشة.
@@ -22,8 +24,11 @@ export default function Feedback({
   mark = 0,
   gained = 0,
   revealed = false,
+  showAnswer = true,
   onNext,
 }: {
+  /** بالورقة: «الإجابة الصحيحة: …» بالسطر؟ (لا إذا البند نفسو بيبيّنها بمكانها، متل الخانات) */
+  showAnswer?: boolean
   ok: boolean
   /** درجة هالبند/الخطوة: بتنضاف لو صح، وبتنخسر لو غلط */
   mark?: number
@@ -38,7 +43,9 @@ export default function Feedback({
   onNext: () => void
 }) {
   const t = useT()
-  const [open, setOpen] = useState(revealed)
+  // في شرح أصلاً؟ (رسمات، تعاريف، علّل… كتير منها بلا شرح: ما منفتح لوحة فاضية)
+  const hasExplain = !!explain || !!realWhy(why)
+  const [open, setOpen] = useState(revealed && hasExplain)
 
   // الصح بيكمّل لحاله (المرجع كرمال ما يتصفّر المؤقت مع كل رندر)
   const nextRef = useRef(onNext)
@@ -48,6 +55,8 @@ export default function Feedback({
   // صوت الإجابة مرة وحدة لما تطلع النتيجة (المرجع بيمنع التكرار بـ StrictMode)
   const played = useRef(false)
   const { record, scoring, exam } = useContext(AnswerContext)
+  const marks = useContext(MarksContext)
+  const inline = useContext(InlineContext)
   useEffect(() => {
     if (played.current) return
     played.current = true
@@ -55,19 +64,62 @@ export default function Feedback({
     record(ok, mark, ok ? mark : gained)
   }, [ok, mark, gained, record])
   useEffect(() => {
-    if (!ok) return
-    const id = setTimeout(() => nextRef.current(), AUTO_NEXT_MS)
+    // جوّا الورقة: الغلط كمان بيكمّل لحالو (بعد ما يلحق يشوف الصح)، إلا إذا فتح الشرح
+    if ((!ok && !inline) || open) return
+    const id = setTimeout(() => nextRef.current(), ok || exam ? AUTO_NEXT_MS : INLINE_WRONG_MS)
     return () => clearTimeout(id)
-  }, [ok])
+  }, [ok, inline, open])
+
+  // جوّا الورقة: سطر صغير بدل الشريط (✓، أو ✗ والصح و«الشرح ▾»)، بلا «التالي»
+  if (inline && exam) return null
+  // «أظهر الحل»: الحل بيبيّن بمكانو بالبند، فما في داعي نعيدو بالسطر (ولا ✗، هو ما جاوب)
+  if (inline && revealed && !hasExplain) return null
+  if (inline)
+    return (
+      <div>
+      <div className={cn('flex min-h-9 items-center gap-1.5 text-[13px] font-black', ok ? 'text-good' : 'text-bad')}>
+        {!revealed && <IconRenderer name={ok ? 'tick_outlined' : 'close_outlined'} width={16} height={16} className="shrink-0" />}
+        {ok ? (
+          <span>{t('lesson.right')}</span>
+        ) : (
+          <>
+            {!revealed && (
+              <span className="min-w-0">{showAnswer ? <>{t('lesson.rightAnswer')} {answer}</> : t('lesson.sheetWrong')}</span>
+            )}
+            {!exam && hasExplain && (
+              <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="ms-auto flex shrink-0 items-center gap-0.5 text-primary">
+                {t('lesson.explainTitle')}
+                <IconRenderer name="caret_down_outlined" className={cn('size-4 transition-transform', open && 'rotate-180')} />
+              </button>
+            )}
+          </>
+        )}
+      </div>
+        {open && (
+          <ExplainSheet
+            explain={explain}
+            why={why}
+            answer={answer}
+            lost={marks && scoring && mark > 0 ? mark - gained : 0}
+            page={page}
+            onClose={() => {
+              setOpen(false)
+              onNext()
+            }}
+            inline
+          />
+        )}
+      </div>
+    )
 
   // الصح والغلط بنفس الارتفاع: سطر واحد. الغلط = زرّين بس، والإجابة الصح بأول الشرح
   return (
-    <div className={cn('rounded-t-3xl px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)]', ok ? 'bg-good-soft' : 'bg-bad-soft')}>
+    <div className={cn(inline ? 'rounded-3xl px-5 py-4' : 'rounded-t-3xl px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)]', ok ? 'bg-good-soft' : 'bg-bad-soft')}>
       {ok ? (
         <div className="flex h-12 items-center gap-2 text-good">
           <IconRenderer name="tick_outlined" width={26} height={26} className="shrink-0" />
           <p className="text-lg font-black">{t('lesson.right')}</p>
-          {scoring && mark > 0 && (
+          {marks && scoring && mark > 0 && (
             <span className="ms-auto rounded-full bg-[#3f9a30] px-3 py-1 text-sm font-black text-white">{t('lesson.gainedMarks', { n: mark })}</span>
           )}
         </div>
@@ -95,7 +147,7 @@ export default function Feedback({
               explain={explain}
               why={why}
               answer={answer}
-              lost={scoring && mark > 0 ? mark - gained : 0}
+              lost={marks && scoring && mark > 0 ? mark - gained : 0}
               page={page}
               onClose={() => setOpen(false)}
             />

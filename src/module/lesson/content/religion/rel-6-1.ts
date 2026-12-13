@@ -393,7 +393,7 @@ export const rel_6_1: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 104,
           q: 'أولى الإسلام الأسرة عناية كبيرة، وخصّها بكثير من التشريعات والأحكام.',
           points: [
@@ -404,7 +404,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 104,
           q: 'للأسرة دور كبير في توجيه الطفل وتكوينه.',
           points: [P('لأنّها الخليّة الأولى التي يفتح الطفل عينيه عليها.', 'خليه الاولي', 'يفتح عينيه')],
@@ -413,7 +413,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'وجّه الإسلام إلى غرس الشعور بمحبّة الله في النفوس والشعور بالخشية منه.',
           points: [
@@ -424,7 +424,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'أسلوب القدوة الصالحة من أكثر أساليب التربية تأثيراً.',
           points: [
@@ -435,7 +435,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'مجرّد التوجيه القوليّ قد لا ينفع.',
           points: [P('إذا كان السلوك مخالفاً للقول.', 'مخالفا للقول', 'السلوك مخالف')],
@@ -444,7 +444,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'أمر الله تعالى بالاقتداء بالنبيّ ﷺ.',
           points: [P('لأنّ أقواله كانت ترجمة لأفعاله.', 'ترجمه لافعاله', 'ترجمه')],
@@ -453,7 +453,7 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'يُطالَب الفرد باحترام الشريعة الإسلاميّة.',
           points: [P('لأنّها تهدف إلى تنظيم العلاقات وحفظ الأفراد والممتلكات.', 'تنظيم العلاقات', 'حفظ الافراد', 'ممتلكات')],
@@ -462,10 +462,10 @@ export const rel_6_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 105,
           q: 'يبتعد الطفل الذي ينشأ على مشاعر الحنان والعطف من الأبوين عن المشاكل والعقد النفسيّة.',
-          points: [P('لأنّه يشعر بالأمن والاطمئنان.', 'امن', 'اطمئنان', 'اطمئنان')],
+          points: [P('لأنّه يشعر بالأمن والاطمئنان.', 'امن', 'اطمئنان')],
           mark: 10,
           why: 'ص 105.',
         },

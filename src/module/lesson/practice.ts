@@ -54,6 +54,51 @@ export function shuffleOptions(item: Item): Item {
   }
 }
 
-/** لأسئلة «اختر»: ترتيب البنود وخيارات كل بند مخلوطين. باقي الأسئلة بترتيب الكتاب */
-export const mixForVisit = (ps: PaperSubject, entries: Entry[], question: number): Entry[] =>
-  ps.shuffle.includes(question) ? shuffle(entries).map((e) => ({ ...e, item: shuffleOptions(e.item) })) : entries
+/** أول كلمات الآية أو آخرها متل رأس سؤال الفحص: ﴿وَعِبَادُ ٱلرَّحْمَٰنِ…﴾ / ﴿…قَالُوا۟ سَلَٰمًا﴾ */
+const verseEdge = (verse: string, end: boolean, n = 3) => {
+  const ws = verse.split(/\s+/).filter(Boolean)
+  if (ws.length <= n + 1) return verse
+  return end ? `…${ws.slice(-n).join(' ')}` : `${ws.slice(0, n).join(' ')}…`
+}
+
+/**
+ * «أتمم» عشوائي: بند بنص الحفظ كلّه بيصير `count` سؤال، كل واحد مقطع متّصل (min – max آية)
+ * ببداية جديدة متل ما الواضع بيختار. المقاطع بتختلف ببدايتها، وما بتقطع آية بالنص.
+ */
+export function pickRecites(item: Item): Item[] {
+  if (item.kind !== 'recite' || !item.pick) return [item]
+  const { min, max, count, from, surah } = item.pick
+  const n = item.lines.length
+  const ranges: [number, number][] = []
+  for (let s = 0; s < n; s++) for (let len = min; len <= max && s + len <= n; len++) ranges.push([s, s + len - 1])
+  // أول مرة: مقاطع ما بتتداخل متل نصّي الورقة، وإذا ما كفّوا: بس ببدايات مختلفة
+  const out: [number, number][] = []
+  const mixed = shuffle(ranges)
+  for (const apart of [true, false])
+    for (const r of mixed) {
+      if (out.length >= count) break
+      if (out.some(([s, e]) => s === r[0] || (apart && r[0] <= e && s <= r[1]))) continue
+      out.push(r)
+    }
+  return out
+    .sort((a, b) => a[0] - b[0])
+    .map(([s, e]) => ({
+      ...item,
+      pick: undefined,
+      q: `أتمم: من قوله تعالى: ﴿${verseEdge(item.lines[s], false)}﴾ إلى قوله تعالى: ﴿${verseEdge(item.lines[e], true)}﴾`,
+      lines: item.lines.slice(s, e + 1),
+      why: `سورة ${surah}، الآيات (${from + s} – ${from + e}).${item.why ? ` ${item.why}` : ''}`,
+    }))
+}
+
+/** كم سؤال بيطلع البند بالزيارة («أتمم» العشوائي أكتر من واحد) */
+export const visitCount = (items: Item[]) => items.reduce((n, it) => n + (it.kind === 'recite' && it.pick ? it.pick.count : 1), 0)
+
+/**
+ * لكل زيارة: «أتمم» العشوائي بيطلع مقاطعه، ولأسئلة «اختر» ترتيب البنود وخيارات كل بند مخلوطين.
+ * باقي الأسئلة بترتيب الكتاب.
+ */
+export const mixForVisit = (ps: PaperSubject, entries: Entry[], question: number): Entry[] => {
+  const es = entries.flatMap((e) => pickRecites(e.item).map((item) => ({ ...e, item })))
+  return ps.shuffle.includes(question) ? shuffle(es).map((e) => ({ ...e, item: shuffleOptions(e.item) })) : es
+}

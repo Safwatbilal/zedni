@@ -59,10 +59,10 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
   return (
     <div className="px-4 pt-4">
       {/* بطاقة المادة: الاسم، أرقامها، والسعر */}
-      <section className="relative rounded-3xl bg-sheet-card p-4 shadow-sheet-card">
+      <section className="relative rounded-3xl bg-card p-4 shadow-sheet-card">
         <span aria-hidden className="tape absolute -top-3 start-8 h-6 w-20 -rotate-[4deg]" />
         <div className="flex items-center gap-3">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-soft ring-1 ring-soft-edge text-primary">
             <IconRenderer name={subject.icon} width={30} height={30} />
           </span>
           <div className="min-w-0">
@@ -80,9 +80,9 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
       {freeLesson && (
         <Link
           to={`/lesson/${freeLesson.id}`}
-          className="mt-4 flex items-center gap-3 rounded-2xl bg-primary/8 p-3 ring-1 ring-primary/25 transition active:scale-[0.98]"
+          className="mt-4 flex items-center gap-3 rounded-2xl bg-soft p-3 ring-1 ring-primary/25 transition active:scale-[0.98]"
         >
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft ring-1 ring-soft-edge text-primary">
             <IconRenderer name="free_outlined" width={24} height={24} />
           </span>
           <span className="min-w-0 flex-1 leading-tight">
@@ -100,7 +100,7 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
       <SubjectSteps className="pt-7" />
 
       {/* الاشتراك مرة تانية بآخر الصفحة */}
-      <section className="mt-7 rounded-3xl bg-sheet-card p-4 shadow-sheet-card">{buy}</section>
+      <section className="mt-7 rounded-3xl bg-card p-4 shadow-sheet-card">{buy}</section>
     </div>
   )
 }
@@ -113,7 +113,7 @@ export function SubjectFeatures({ className }: { className?: string }) {
       <h3 className="mb-3 text-[17px] font-black">{t('home.intro.whatTitle')}</h3>
       <ul className="grid grid-cols-2 gap-3">
         {MATH_FEATURES.map((f) => (
-          <li key={f.key} className="rounded-2xl bg-sheet-card p-3 shadow-sheet-card">
+          <li key={f.key} className="rounded-2xl bg-card p-3 shadow-sheet-card">
             <IconRenderer name={f.icon} width={26} height={26} className="text-primary" />
             <p className="mt-2 text-sm leading-tight font-black">{t(`home.intro.features.${f.key}.title`)}</p>
             <p className="mt-1 text-xs leading-snug text-ink-3">{t(`home.intro.features.${f.key}.text`)}</p>

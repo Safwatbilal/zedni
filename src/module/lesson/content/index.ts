@@ -44,6 +44,7 @@ import { geo_4_ex } from './geo-4-ex'
 import { toExamForm } from './math-exam'
 import { SCIENCE_LESSONS } from './science'
 import { RELIGION_LESSONS } from './religion'
+import { PHYSCHEM_LESSONS } from './physchem'
 
 /** الدروس اللي إلها تمارين جاهزة (والـ «تمرينات ومسائل» تبع كل وحدة كمان) */
 export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
@@ -97,5 +98,7 @@ export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
     ...SCIENCE_LESSONS,
     // التربية الدينية: دروسها من religion/ وأقسامها أجزاء ورقة الفحص
     ...RELIGION_LESSONS,
+    // الفيزياء والكيمياء: دروسها من physchem/ وأقسامها أجزاء ورقة الفحص
+    ...PHYSCHEM_LESSONS,
   ].map((l) => [l.id, l]),
 )

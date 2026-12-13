@@ -11,7 +11,7 @@ export default function SubscribeStrip({ subject }: { subject: SubjectId }) {
     <button
       type="button"
       onClick={() => show({ subjects: [subject] })}
-      className="mb-4 flex w-full items-center gap-2.5 rounded-2xl bg-primary/8 px-3 py-2.5 text-start ring-1 ring-primary/20 transition active:scale-[0.98]"
+      className="mb-4 flex w-full items-center gap-2.5 rounded-2xl bg-promo px-3 py-2.5 text-start ring-1 ring-promo-edge transition active:scale-[0.98]"
     >
       <IconRenderer name="lock_outlined" width={20} height={20} className="shrink-0 text-primary" />
       <span className="min-w-0 flex-1 leading-tight">

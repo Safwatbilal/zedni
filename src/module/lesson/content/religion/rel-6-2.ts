@@ -487,7 +487,7 @@ export const rel_6_2: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 108,
           q: 'قرّر الإسلام المساواة في الكرامة الإنسانيّة بين الرجل والمرأة.',
           points: [P('لأنّهما أصل الوجود الإنسانيّ.', 'اصل الوجود', 'الوجود الانساني')],
@@ -496,7 +496,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 109,
           q: 'منح الإسلام المرأة حقّ التملّك والتصرّف في مالها وإرثها.',
           points: [P('باعتبارها كاملة الأهليّة كالرجل.', 'كامله الاهليه', 'اهليه')],
@@ -505,7 +505,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 109,
           q: 'أباح الإسلام للمرأة أن تشارك في كثير من ميادين العمل بشروط.',
           points: [P('لتحفظ كرامتها من الابتذال والامتهان، وتحافظ على تماسك الأسرة.', 'ابتذال', 'امتهان', 'تماسك الاسره', 'كرامتها')],
@@ -514,7 +514,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 109,
           q: 'اشتُرط في عمل المرأة أن تستطيع التوفيق بين عملها الأساسيّ وعملها خارج المنزل.',
           points: [
@@ -525,7 +525,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 109,
           q: 'أتاح الإسلام للمرأة المشاركة في الشأن العامّ، وجعله من حقوقها.',
           points: [P('لأنّها في الإسلام كاملة الأهليّة، ومساوية للرجل في الإنسانيّة والكرامة.', 'كامله الاهليه', 'اهليه', 'مساويه للرجل')],
@@ -534,7 +534,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 111,
           q: 'لا يجوز للزوج أن يأخذ من مال زوجته بغير رضاها.',
           points: [P('لأنّ الإسلام منح المرأة حقّ التملّك والتصرّف في مالها، باعتبارها كاملة الأهليّة كالرجل.', 'حق التملك', 'تملك', 'اهليه')],
@@ -543,7 +543,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 110,
           q: 'سُمّيت (عين زبيدة) في مكّة بهذا الاسم.',
           points: [
@@ -554,7 +554,7 @@ export const rel_6_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 110,
           q: 'يحقّ للمرأة المسلمة أن تفاخر بتشريعات الإسلام وحضارته.',
           points: [

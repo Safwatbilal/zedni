@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils'
 import LessonRows from '@/module/home/components/LessonRows'
 import { FREE_LESSON, isEvalChapter } from '@/module/home/data'
 import { useOwned } from '@/module/home/store'
-import PracticeEntryCard from '@/module/lesson/components/PracticeEntryCard'
 import { LESSONS } from '@/module/lesson/content'
 import { paperSubject } from '@/module/lesson/paper-subjects'
 import { sectionKey, useProgress } from '@/module/lesson/progress'
@@ -30,14 +29,13 @@ export default function SciUnit() {
 
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={`${t('home.unit', { n: unit.n })}: ${unit.title}`} />
+      <PageHeader title={t('home.unit', { n: unit.n })} heading={unit.title} />
       {!chapters.length ? (
-        <div className="mx-4 mt-6 rounded-2xl bg-sheet-card p-6 text-center shadow-sheet-card">
+        <div className="mx-4 mt-6 rounded-2xl bg-card p-6 text-center shadow-sheet-card">
           <p className="text-lg font-black">{t('home.soon')}</p>
         </div>
       ) : (
         <>
-          <PracticeEntryCard ps={ps} unit={unit.n} className="mx-4 mt-4" />
           {ps.flat ? (
             <>
               <h3 className="px-4 pt-6 text-lg font-black">{t('religion.lessonsTitle')}</h3>
@@ -54,14 +52,14 @@ export default function SciUnit() {
               const finished = ready && c.lessons.every((l) => lessonDone(l.id))
               const row = cn(
                 'flex w-full items-center gap-3 rounded-2xl p-3 text-start',
-                ready && !locked ? 'bg-sheet-card shadow-sheet-card ring-2 ring-primary active:scale-[0.98]' : ready ? 'bg-sheet-card shadow-sheet-card active:scale-[0.98]' : 'bg-sheet-card/60',
+                ready && !locked ? 'bg-card shadow-sheet-card ring-2 ring-primary active:scale-[0.98]' : ready ? 'bg-card shadow-sheet-card active:scale-[0.98]' : 'bg-sheet-card/60',
               )
               const inner = (
                 <>
                   <span
                     className={cn(
                       'grid size-11 shrink-0 place-items-center rounded-xl text-lg font-black',
-                      finished ? 'bg-good-soft text-good' : ready && !locked ? 'bg-accent text-primary ring-1 ring-primary/20' : ready ? 'bg-surface text-primary' : 'bg-locked text-ink-3',
+                      finished ? 'bg-good-soft text-good' : ready && !locked ? 'bg-soft text-primary ring-1 ring-soft-edge' : ready ? 'bg-surface text-primary' : 'bg-locked text-ink-3',
                     )}
                   >
                     {finished ? <IconRenderer name="tick_outlined" width={22} height={22} /> : ev ? <IconRenderer name="test_outlined" width={22} height={22} /> : c.n}
@@ -69,10 +67,12 @@ export default function SciUnit() {
                   <span className="min-w-0 flex-1 leading-tight">
                     {!ev && <span className="block text-xs font-bold text-ink-3">{t('science.chapterN', { n: c.n })}</span>}
                     <span className={cn('block text-[15px] font-bold', ready ? 'text-ink' : 'text-ink-3')}>{ev ? t('science.unitEval') : c.title}</span>
+                    {!ev && <span className="mt-0.5 block text-xs text-ink-3">{t('home.lessons', { count: c.lessons.length })}</span>}
+                    {/* حالياً بلا أرقام صفحات:
                     <span className="mt-0.5 block text-xs text-ink-3">
                       {!ev && `${t('home.lessons', { count: c.lessons.length })} · `}
                       {t('lesson.pages', { from: c.pages[0], to: c.pages[1] })}
-                    </span>
+                    </span> */}
                   </span>
                   {ready && !locked ? (
                     <IconRenderer name="arrow_left_outlined" width={20} height={20} className="shrink-0 text-primary" />

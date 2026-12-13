@@ -148,7 +148,7 @@ function Subtract({ e, f }: { e: Of<'subtract'>; f: number }) {
           <div key={i} dir="ltr" className="grid animate-[pop_0.2s_ease-out] grid-cols-3 gap-1 border-t border-rule py-1.5 text-center text-lg font-bold">
             <span>{r.a}</span>
             <span>{r.b}</span>
-            <span className={cn(end && i === lastAt && 'rounded-md bg-primary/15 text-primary', end && r.r === 0 && 'rounded-md bg-good-soft text-good')}>{r.r}</span>
+            <span className={cn(end && i === lastAt && 'rounded-md bg-soft ring-1 ring-soft-edge text-primary', end && r.r === 0 && 'rounded-md bg-good-soft text-good')}>{r.r}</span>
           </div>
         ))}
       </Card>
@@ -177,7 +177,7 @@ function Euclid({ e, f }: { e: Of<'euclid'>; f: number }) {
         {rows.slice(0, shown).map((r, i) => (
           <p key={i} dir="ltr" className="animate-[pop_0.2s_ease-out] text-center text-[20px] font-bold">
             {r.a} = {r.k} × {r.b} +{' '}
-            <span className={cn('rounded-md px-1', r.r === 0 ? 'bg-good-soft text-good' : end && r.r === g ? 'bg-primary/15 text-primary' : 'bg-cream')}>{r.r}</span>
+            <span className={cn('rounded-md px-1', r.r === 0 ? 'bg-good-soft text-good' : end && r.r === g ? 'bg-soft ring-1 ring-soft-edge text-primary' : 'bg-cream')}>{r.r}</span>
           </p>
         ))}
       </Card>

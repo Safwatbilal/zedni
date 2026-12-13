@@ -118,7 +118,7 @@ export default function Banners() {
   )
 }
 
-const CARD = 'relative flex h-[150px] w-full overflow-hidden rounded-3xl bg-accent text-start transition active:scale-[0.98]'
+const CARD = 'relative flex h-[150px] w-full overflow-hidden rounded-3xl bg-promo ring-1 ring-promo-edge text-start transition active:scale-[0.98]'
 
 /** الكبسة حسب وجهة الإعلان */
 function AdLink({ ad, children }: { ad: Ad; children: ReactNode }) {
@@ -193,7 +193,7 @@ function AdCard({ ad }: { ad: Ad }) {
       </div>
 
       {/* الكعب: خط منقّط مع قصّتين نص دائرة فوق وتحت */}
-      <div className="relative grid w-[30%] shrink-0 place-items-center border-s-2 border-dashed border-primary/25">
+      <div className="relative grid w-[30%] shrink-0 place-items-center border-s-2 border-dashed border-promo-edge">
         <span aria-hidden className="absolute -top-3 -start-3 size-6 rounded-full bg-background" />
         <span aria-hidden className="absolute -bottom-3 -start-3 size-6 rounded-full bg-background" />
         <Stub ad={ad} />

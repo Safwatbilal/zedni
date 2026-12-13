@@ -7,7 +7,7 @@ import { FREE_LESSON, UNIT_LESSONS, type BookId, type Unit } from '../data'
 import { useOwned } from '../store'
 
 // وحدات الكتاب كقائمة عادية: الوحدة بتنفتح لما تكون دروسها جاهزة (بـ UNIT_LESSONS، وللعلوم والدينية لما يكون إلها فصول)
-export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion'; book?: BookId; units: Unit[] }) {
+export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion' | 'physics-chem'; book?: BookId; units: Unit[] }) {
   const t = useT()
   const owned = useOwned().includes(subject)
   const ps = paperSubject(subject)
@@ -23,14 +23,14 @@ export default function UnitList({ subject = 'math', book, units }: { subject?: 
         const locked = !owned && !hasFree
         const row = cn(
           'flex w-full items-center gap-3 rounded-2xl p-3 text-start transition',
-          open && !locked ? 'bg-sheet-card shadow-sheet-card ring-2 ring-primary active:scale-[0.98]' : open ? 'bg-sheet-card shadow-sheet-card active:scale-[0.98]' : 'bg-sheet-card/60',
+          open && !locked ? 'bg-card shadow-sheet-card ring-2 ring-primary active:scale-[0.98]' : open ? 'bg-card shadow-sheet-card active:scale-[0.98]' : 'bg-sheet-card/60',
         )
         const inner = (
           <>
             <span
               className={cn(
                 'grid size-12 shrink-0 place-items-center rounded-xl text-lg font-black',
-                open && !locked ? 'bg-accent text-primary ring-1 ring-primary/20' : open ? 'bg-surface text-primary' : 'bg-locked text-ink-3',
+                open && !locked ? 'bg-soft text-primary ring-1 ring-soft-edge' : open ? 'bg-surface text-primary' : 'bg-locked text-ink-3',
               )}
             >
               {u.n}

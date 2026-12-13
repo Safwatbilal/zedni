@@ -37,7 +37,7 @@ export default function McqItem({ item, onDone }: { item: Mcq; onDone: (perfect:
       }
     >
       <ItemHead item={item} />
-      <h2 className="mb-6 text-[21px] leading-[1.9] font-bold">
+      <h2 className="mb-5 text-[17px] leading-[1.9] font-bold">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}

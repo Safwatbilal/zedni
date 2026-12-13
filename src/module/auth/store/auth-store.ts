@@ -35,15 +35,17 @@ type AuthStore = {
   accessToken: string | null
   refreshToken: string | null
   phone: string | null
+  /** اسم الطالب (للتحية بهيدر الرئيسية) */
+  fullName: string | null
   hasHydrated: boolean
   setHasHydrated: (state: boolean) => void
-  setSession: (session: SessionTokens) => void
+  setSession: (session: SessionTokens & { fullName?: string }) => void
   /** الـ refresh token بيتبدّل: دايماً منحفظ آخر زوج. */
   setTokens: (tokens: { accessToken: string; refreshToken: string }) => void
   logout: () => void
 }
 
-type SavedSession = Pick<AuthStore, 'userId' | 'accessToken' | 'refreshToken' | 'phone'>
+type SavedSession = Pick<AuthStore, 'userId' | 'accessToken' | 'refreshToken' | 'phone' | 'fullName'>
 
 export const useAuthStore = create<AuthStore>()(
   persist(
@@ -52,17 +54,18 @@ export const useAuthStore = create<AuthStore>()(
       accessToken: null,
       refreshToken: null,
       phone: null,
+      fullName: null,
       hasHydrated: false,
       setHasHydrated: (state) => set({ hasHydrated: state }),
-      setSession: ({ userId, accessToken, refreshToken, phone }) => set({ userId, accessToken, refreshToken, phone }),
+      setSession: ({ userId, accessToken, refreshToken, phone, fullName }) => set({ userId, accessToken, refreshToken, phone, fullName: fullName ?? null }),
       setTokens: ({ accessToken, refreshToken }) => set({ accessToken, refreshToken }),
-      logout: () => set({ userId: null, accessToken: null, refreshToken: null, phone: null }),
+      logout: () => set({ userId: null, accessToken: null, refreshToken: null, phone: null, fullName: null }),
     }),
     {
       name: 'miras-auth',
       version: 1,
       storage: createJSONStorage<SavedSession>(() => (IS_APP ? secureStorage : localStorage)),
-      partialize: ({ userId, accessToken, refreshToken, phone }) => ({ userId, accessToken, refreshToken, phone }),
+      partialize: ({ userId, accessToken, refreshToken, phone, fullName }) => ({ userId, accessToken, refreshToken, phone, fullName }),
       // حتى لو فشلت القراءة: بيصير ضيف، بس ما بيعلق على "loading".
       onRehydrateStorage: () => (state) => (state ? state.setHasHydrated(true) : queueMicrotask(() => markHydrated())),
     },

@@ -24,8 +24,8 @@ export function SectionIntro({ info, count, marks, limit, onStart }: { info: Int
         <h2 className="mt-1 text-[24px] leading-tight font-black">{info.title}</h2>
         <ul className="mt-5 flex flex-col gap-2.5">
           {rows.map((r) => (
-            <li key={r.text} className="flex items-start gap-3 rounded-2xl bg-accent p-3.5 ring-1 ring-primary/12">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-primary ring-1 ring-primary/15">
+            <li key={r.text} className="flex items-start gap-3 rounded-2xl bg-soft p-3.5 ring-1 ring-soft-edge">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-primary ring-1 ring-soft-edge">
                 <IconRenderer name={r.icon} width={20} height={20} />
               </span>
               <span className="pt-1.5 text-[15px] leading-6 font-bold text-ink-2">{r.text}</span>
@@ -59,7 +59,7 @@ export function Countdown({ startedAt, limit }: { startedAt: number; limit: numb
       dir="ltr"
       className={cn(
         'flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-black tabular-nums',
-        over ? 'bg-[#b8361d] text-white' : left <= 60 ? 'bg-bad-soft text-bad' : 'bg-accent text-primary ring-1 ring-primary/15',
+        over ? 'bg-[#b8361d] text-white' : left <= 60 ? 'bg-bad-soft text-bad' : 'bg-soft text-primary ring-1 ring-soft-edge',
       )}
     >
       <IconRenderer name="time_outlined" width={15} height={15} />

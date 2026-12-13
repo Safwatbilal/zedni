@@ -22,7 +22,7 @@ export default function ExamPlan() {
 
   return (
     <section className="px-4 pt-6">
-      <div className="overflow-hidden rounded-3xl bg-sheet-card shadow-sheet-card">
+      <div className="overflow-hidden rounded-3xl bg-card shadow-sheet-card">
         {/* العدّاد: أيام · ساعات · دقائق · ثواني */}
         <div className="p-4">
           <p className="text-[15px] font-black">{t('plan.countdown', { grade: t(`grades.${grade}`) })}</p>

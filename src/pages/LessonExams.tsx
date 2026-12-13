@@ -1,16 +1,15 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useGoBack } from '@/hooks/use-go-back'
+import { useMemo } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
 import { useT } from '@/lib/i18n'
 import { questionsFor } from '@/module/exam/papers'
 import { useCanOpenLesson } from '@/module/home/store'
-import ItemView, { RunShell, SectionLine } from '@/module/lesson/components/ItemView'
-import { AnswerContext, RulesContext } from '@/module/lesson/components/rules-context'
-import SectionDone from '@/module/lesson/components/SectionDone'
+import SheetRun from '@/module/lesson/components/SheetRun'
 import { LESSONS } from '@/module/lesson/content'
-import { itemMarks } from '@/module/lesson/types'
+import type { Entry } from '@/module/lesson/practice'
 
-// /lesson/:id/exams — «أسئلة الدورات على هذا الدرس»: كل سؤال بالدورات الكاملة بيختبر الدرس، ورا بعض، بوضع التدريب (مع الشرح).
-// ما في نسخ للمحتوى: الأسئلة نفسها من papers/.
+// /lesson/:id/exams — «أسئلة الدورات على هذا الدرس»: كل سؤال بالدورات الكاملة بيختبر الدرس، على الورقة متل «تدرّب»
+// (الصح والشرح فوراً). ما في نسخ للمحتوى: الأسئلة نفسها من papers/، وفوق كل سؤال من أي دورة.
 export default function LessonExams() {
   const { id } = useParams()
   const canOpen = useCanOpenLesson()
@@ -21,53 +20,17 @@ export default function LessonExams() {
 
 function Run({ lessonId }: { lessonId: string }) {
   const t = useT()
-  const navigate = useNavigate()
-  const lesson = LESSONS[lessonId]
-  // بنود كل الأسئلة بصف واحد، ومع كل بند سؤاله
-  const steps = useMemo(() => questionsFor(lessonId).flatMap(({ paper, q }) => q.items.map((item) => ({ paper, q, item }))), [lessonId])
-  const max = useMemo(() => steps.reduce((s, x) => s + itemMarks(x.item), 0), [steps])
-  const [index, setIndex] = useState(0)
-  const [partial, setPartial] = useState(0)
-  const [score, setScore] = useState(0)
-  const [right, setRight] = useState(0)
-  const [startedAt] = useState(() => Date.now())
-  const record = useCallback((ok: boolean, mark: number, gained = 0) => (ok || gained > 0) && setScore((s) => s + (ok ? mark : gained)), [])
-  const ctx = useMemo(() => ({ record, scoring: true }), [record])
+  const goBack = useGoBack()
+  const back = `/lesson/${lessonId}`
+  // بنود كل الأسئلة بصف واحد، ومع كل بند دورته (بلا مكان بالدرس: ما بتنحفظ بالأخطاء)
+  const { entries, notes } = useMemo(() => {
+    const steps = questionsFor(lessonId).flatMap(({ paper, q }) => q.items.map((item) => ({ paper, q, item })))
+    return {
+      entries: steps.map((s): Entry => ({ item: s.item, ref: { lessonId, si: -1, ii: -1 } })),
+      notes: steps.map((s) => `${s.paper.label} · ${s.q.title}`),
+    }
+  }, [lessonId])
 
-  if (!steps.length) return <Navigate to={`/lesson/${lessonId}`} replace />
-  const done = index >= steps.length
-  const cur = steps[Math.min(index, steps.length - 1)]
-
-  return (
-    <RulesContext.Provider value={lesson.rules}>
-      <AnswerContext.Provider value={ctx}>
-        <RunShell progress={done ? 1 : (index + partial) / steps.length} count={done ? undefined : `${index + 1}/${steps.length}`} closeTo={`/lesson/${lessonId}`}>
-          {done ? (
-            <SectionDone
-              title={t('lesson.examsTitle')}
-              score={score}
-              max={max}
-              right={right}
-              seconds={Math.round((Date.now() - startedAt) / 1000)}
-              onBack={() => navigate(`/lesson/${lessonId}`, { replace: true })}
-            />
-          ) : (
-            <>
-              <SectionLine title={`${cur.paper.label} · ${cur.q.title}`} page={String(cur.item.page)} extra={<p className="truncate text-xs text-ink-3">{lesson.title}</p>} />
-              <ItemView
-                key={index}
-                item={cur.item}
-                onDone={(perfect) => {
-                  if (perfect) setRight((r) => r + 1)
-                  setPartial(0)
-                  setIndex((i) => i + 1)
-                }}
-                onProgress={setPartial}
-              />
-            </>
-          )}
-        </RunShell>
-      </AnswerContext.Provider>
-    </RulesContext.Provider>
-  )
+  if (!entries.length) return <Navigate to={back} replace />
+  return <SheetRun entries={entries} notes={notes} track={false} title={t('lesson.examsShort')} closeTo={back} onBack={() => goBack(back)} />
 }

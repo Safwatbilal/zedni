@@ -1,4 +1,6 @@
 import { useContext, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { realWhy } from '../../why'
+import { createPortal } from 'react-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -16,7 +18,10 @@ export default function ExplainSheet({
   lost = 0,
   page,
   onClose,
+  inline = false,
 }: {
+  /** جوّا الصفحة: بينفتح تحت السطر بدل الدرج، وكل شي بيضل قدّام عينو (الإجابة الصح مكتوبة أصلاً بالسطر) */
+  inline?: boolean
   explain?: Explain
   why?: string
   /** الإجابة الصح: بأول اللوحة */
@@ -27,6 +32,8 @@ export default function ExplainSheet({
   onClose: () => void
 }) {
   const t = useT()
+  // حالياً بلا أرقام صفحات: «السبب» اللي هو بس مرجع صفحة ما بيطلع
+  why = realWhy(why)
   const rules = useContext(RulesContext)
   const total = explain ? framesOf(explain) : 1
   const [f, setF] = useState(0)
@@ -50,7 +57,30 @@ export default function ExplainSheet({
     else setDrag(0)
   }
 
-  return (
+  // «من الكتاب» بس إذا في نص فعلاً (دروس الفيزياء والكيمياء والديانة لسا بلا نص القاعدة: كان الزر يفتح فاضي)
+  const hasRules = !!rules && rules.lines.length > 0
+
+  // جوّا الصفحة: الشرح كلّو دفعة وحدة (آخر إطار فيه كل شي)، بلا خطوات ولا «راجع الكتاب»، وخطّو أصغر شوي من الحل
+  if (inline)
+    return (
+      <div className="mt-2 animate-[pop_0.2s_ease-out] rounded-2xl border border-ink/12 bg-ink/[0.025] p-3 text-ink">
+        {explain && (
+          <div className="[zoom:0.82]">
+            <ExplainView e={explain} f={total - 1} />
+          </div>
+        )}
+        {why && (
+          <div className={cn('text-[13px] leading-[1.85] font-bold text-ink-2', explain && 'mt-2.5')}>
+            <p className="mb-0.5 text-[11.5px] font-black text-primary">{t('lesson.whyTitle')}</p>
+            <MathText text={why} />
+          </div>
+        )}
+        {/* بلا «فهمت»: بينفتح وبيتسكّر من نفس زر «الشرح» */}
+      </div>
+    )
+
+  // portal عالـ body: اللوحة برّا ورقة الامتحان (exam-paper) فبتاخد ألوان التطبيق مش ألوان الورقة
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={t('lesson.explainTitle')}>
       <button
         type="button"
@@ -60,89 +90,113 @@ export default function ExplainSheet({
       />
       <div
         className={cn(
-          'relative flex h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-rule bg-card pb-[env(safe-area-inset-bottom)] text-ink',
+          'relative flex h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-ink',
           'animate-[sheet-up_0.45s_cubic-bezier(0.22,1,0.36,1)]',
           !dragging && 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
         )}
         style={{ transform: drag ? `translateY(${drag}px)` : undefined }}
       >
-        <div
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          className="shrink-0 cursor-grab touch-none active:cursor-grabbing"
-        >
-          <div className="flex justify-center py-2.5">
-            <span className="h-1.5 w-10 rounded-full bg-ink/25" />
+        {/* الرأس: مقبض السحب، و«الشرح» بالنص وزر الإغلاق عالطرف (متل هيدر الصفحات)، وتحته نقاط الإطارات */}
+        <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="shrink-0 cursor-grab touch-none border-b border-border active:cursor-grabbing">
+          <div className="flex justify-center pt-2.5">
+            <span className="h-1.5 w-10 rounded-full bg-ink/20" />
           </div>
-          <div className="flex justify-center px-5 pb-3" dir="ltr">
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: total }, (_, i) => (
-                <span key={i} className={cn('h-1.5 rounded-full transition-all duration-300', i <= f ? 'w-5 bg-primary' : 'w-1.5 bg-ink/15')} />
-              ))}
+          <div className="flex items-center gap-2 px-4 pt-1.5 pb-2.5">
+            <button
+              type="button"
+              aria-label={t('home.close')}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={onClose}
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-ink-2 active:scale-95"
+            >
+              <IconRenderer name="close_outlined" width={18} height={18} />
+            </button>
+            <p className="flex-1 text-center text-[17px] font-black">{t('lesson.explainTitle')}</p>
+            <span className="w-10 shrink-0" />
+          </div>
+          {total > 1 && (
+            <div className="flex justify-center pb-3" dir="ltr">
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: total }, (_, i) => (
+                  <span key={i} className={cn('h-1.5 rounded-full transition-all duration-300', i <= f ? 'w-5 bg-primary' : 'w-1.5 bg-ink/15')} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 pb-4">
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4">
+          {/* الإجابة الصح */}
           {answer && (
-            <div className="mb-3 flex items-center gap-2 rounded-2xl bg-sheet-card px-4 py-3">
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-good/25 bg-good-soft/50 p-3.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-good-strong text-white">
+                <IconRenderer name="tick_outlined" width={18} height={18} />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-ink-3">{t('lesson.answerIs')}</p>
-                <div className="mt-0.5 text-[16px] font-bold text-good">{answer}</div>
+                <div className="mt-0.5 text-[16px] font-black text-good">{answer}</div>
               </div>
-              {lost > 0 && (
-                <span className="shrink-0 rounded-full bg-bad-soft px-2.5 py-1 text-xs font-black text-bad">{t('lesson.lostMarks', { n: lost })}</span>
-              )}
+              {lost > 0 && <span className="shrink-0 rounded-full bg-bad-soft px-2.5 py-1 text-xs font-black text-bad">{t('lesson.lostMarks', { n: lost })}</span>}
             </div>
           )}
+
           {explain && <ExplainView e={explain} f={f} />}
 
+          {/* السبب */}
           {end && why && (
-            <div className="mt-3 animate-[pop_0.25s_ease-out] rounded-2xl bg-sheet-card p-4 text-[16px] leading-[1.9] font-bold">
-              <MathText text={why} />
+            <div className="mt-4 animate-[pop_0.25s_ease-out] rounded-2xl border border-border bg-card p-4">
+              <p className="mb-1 text-xs font-black text-primary">{t('lesson.whyTitle')}</p>
+              <div className="text-[15px] leading-[1.9] font-bold">
+                <MathText text={why} />
+              </div>
             </div>
           )}
 
-          {end && page !== undefined && <p className="mt-3 text-center text-xs text-ink-3">{t('lesson.seeBook', { page })}</p>}
-
-          {end && rules && (
-            <div className="mt-3">
-              <button type="button" onClick={() => setShowRules((s) => !s)} className="flex items-center gap-1.5 text-sm font-bold text-primary">
-                <IconRenderer name="textbook_outlined" width={16} height={16} />
-                {t('lesson.fromBook', { page: rules.page })}
-                <IconRenderer name={showRules ? 'chevron_up_outlined' : 'chevron_down_outlined'} width={14} height={14} />
-              </button>
-              {showRules && (
-                <div className="mt-2 rounded-2xl bg-sheet-card p-3 text-[14px] leading-[1.9] text-ink-2">
-                  {rules.lines.map((l) => (
-                    <MathText key={l} text={l} className="block" />
-                  ))}
-                </div>
+          {/* الكتاب: الصفحة badge، و«من الكتاب» زر متل زر تبديل الصف بالهيدر (نص + سهم) بيفتح القاعدة */}
+          {/* حالياً بلا أرقام صفحات: كان (page !== undefined || hasRules) */}
+          {end && hasRules && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {/* حالياً بلا أرقام صفحات:
+              {page !== undefined && (
+                <span className="flex h-9 items-center gap-1.5 rounded-full bg-sheet-card px-3 text-[13px] font-bold text-ink-2">
+                  <IconRenderer name="textbook_outlined" width={15} height={15} />
+                  {t('lesson.seeBook', { page })}
+                </span>
+              )} */}
+              {hasRules && (
+                <button
+                  type="button"
+                  onClick={() => setShowRules((x) => !x)}
+                  aria-expanded={showRules}
+                  className="flex h-9 items-center gap-1 rounded-full border border-border bg-background ps-3.5 pe-2.5 text-[13px] font-bold transition-colors active:bg-muted"
+                >
+                  {/* حالياً بلا أرقام صفحات: {t('lesson.fromBook', { page: rules!.page })} */}
+                  {t('lesson.fromBookShort')}
+                  <IconRenderer name="caret_down_outlined" className={cn('size-4 text-muted-foreground transition-transform duration-300', showRules && 'rotate-180')} />
+                </button>
               )}
+            </div>
+          )}
+          {end && hasRules && showRules && (
+            <div className="mt-2 animate-[pop_0.2s_ease-out] rounded-2xl border border-border bg-card p-3.5 text-[14px] leading-[1.9] text-ink-2">
+              {rules!.lines.map((l) => (
+                <MathText key={l} text={l} className="block" />
+              ))}
             </div>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 px-4 pt-2 pb-4">
+        <div className="shrink-0 border-t border-border px-4 pt-3 pb-4">
           <button
             type="button"
             onClick={end ? onClose : () => setF((x) => x + 1)}
-            className="h-12 flex-1 rounded-2xl bg-primary text-base font-black text-white active:scale-[0.98]"
+            className="h-12 w-full rounded-2xl bg-primary text-base font-black text-primary-foreground active:scale-[0.98]"
           >
             {t(end ? 'lesson.gotIt' : 'lesson.next')}
           </button>
-          <button
-            type="button"
-            aria-label={t('home.close')}
-            onClick={onClose}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sheet-card text-ink-2 active:scale-95"
-          >
-            <IconRenderer name="close_outlined" width={22} height={22} />
-          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

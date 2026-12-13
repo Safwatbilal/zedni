@@ -16,6 +16,10 @@
   /* كيت الورق من هوية SYREUS (website-next/app/styles/paper.css) */
   /* كيت الورق من هوية SYREUS: القيم بـ styles/colors.css وبتتقلب بالوضع الغامق */
   --color-paper: var(--paper);
+  --color-soft: var(--soft); /* الكريمي: اللون الثانوي */
+  --color-soft-edge: var(--soft-edge);
+  --color-promo: var(--promo); /* الكريمي: الإعلانات واللمسات الخفيفة بس */
+  --color-promo-edge: var(--promo-edge);
   --color-cream: var(--cream); /* أبيض متل تيليغرام بالفاتح، خلفية الصفحة بالغامق */
   --color-sheet-card: var(--sheet-card); /* كروت رمادي فاتح كتير على الأبيض */
   --color-surface: var(--surface);
@@ -95,26 +99,30 @@
   background-blend-mode: normal, normal, normal, normal, multiply;
 }
 
-/* مقاس الهيدر الثابت بكل الصفحات: 68px + مساحة النوتش، المحتوى بالنص */
+/* الهيدر بكل الصفحات، نفس هيدر student عالموبايل (layout/_components/top-bar.tsx):
+   56px + مساحة النوتش، شفاف بأول الصفحة، والخط التحتاني الرفيع دايماً */
 @utility app-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  height: calc(env(safe-area-inset-top) + 68px);
+  height: calc(env(safe-area-inset-top) + 56px);
   padding-top: env(safe-area-inset-top);
-  padding-inline: 1rem;
-  border-end-start-radius: 22px;
-  border-end-end-radius: 22px;
+  padding-inline: max(0.75rem, env(safe-area-inset-left));
+  /* الخط التحتاني دايماً ظاهر (طلب المستخدم)، مش بس وقت السكرول */
+  border-bottom: 1px solid color-mix(in oklab, var(--color-foreground) 8%, transparent);
+  transition-property: background-color, border-color, backdrop-filter;
+  transition-duration: 200ms;
 }
 
-/* الهيدر وقت السكرول: زجاج أبيض نص شفاف والمحتوى بيبيّن مغبّش من تحتو، وخط رفيع بدل الظل */
+/* وقت السكرول: زجاج مغبّش (background/70 + blur-xl + saturate-180) وخط رفيع (foreground/8) متل iOS */
 @utility header-glass {
-  background-color: var(--header-glass);
-  backdrop-filter: blur(20px) saturate(1.8);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  box-shadow: 0 1px 0 var(--color-rule);
+  background-color: color-mix(in oklab, var(--color-background) 70%, transparent);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-bottom-color: color-mix(in oklab, var(--color-foreground) 8%, transparent);
 }
 
 /* شريط اللاصق: شفاف بأطراف ممزّقة */
@@ -126,11 +134,12 @@
 }
 
 /* ظل الكروت: خفيف كتير متل تيليغرام */
+/* البوكس: أبيض بإطار رفيع (بلا تعبئة رمادي أو كريمي) */
 @utility shadow-sheet-card {
-  box-shadow: 0 1px 2px rgb(11 14 18 / 6%);
+  box-shadow: 0 0 0 1px var(--card-edge);
 }
 
-/* زجاج شفاف (نفس liquid-glass تبع student بلا فلتر الانكسار): للقائمة السفلية */
+/* زجاج شفاف (نفس liquid-glass تبع student): للقائمة السفلية */
 @utility liquid-glass {
   position: relative;
   isolation: isolate;
@@ -143,6 +152,19 @@
     inset -1px -1px 0 0 color-mix(in oklch, var(--glass-edge), transparent 60%),
     inset 0 0 12px 0 color-mix(in oklch, var(--glass-edge), transparent 70%),
     var(--glass-shadow);
+}
+
+/* الانكسار (متل student): فلتر SVG (#glass-distortion بـ layout/BottomNav.tsx) بيلوي اللي ورا الزجاج عالأطراف.
+   كروم بس بيقبل url() جوّا backdrop-filter؛ الباقي بيرجع للضباب العادي تبع liquid-glass. */
+.liquid-glass-refract {
+  backdrop-filter: url(#glass-distortion) blur(14px) saturate(180%);
+}
+/* سفاري بيقبل الـ url() بس ما بيرسمه فالزجاج بيصير شفاف كلياً: منرجّعله الضباب العادي */
+@supports (-webkit-touch-callout: none) or (hanging-punctuation: first) {
+  .liquid-glass-refract {
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+  }
 }
 
 /* شريط تمرير أفقي بلا شريط ظاهر (المواد) */
@@ -269,4 +291,41 @@
 @utility dots-cream {
   background-image: radial-gradient(rgb(244 240 230 / 26%) 1.1px, transparent 1.5px);
   background-size: 16px 16px;
+}
+
+/*
+ * ورقة الامتحان (حل سؤال من ورقة الامتحان، ExamRun → Solver): نفس شاشات الحل بس بشكل الورقة المطبوعة.
+ * الألوان بتنقلب هون بس: ورقة بيضا بحبر أسود بالوضعين، والجواب والاختيار بالبرتقالي تبع التطبيق (بلا أزرق، 2026-12-13).
+ */
+@utility exam-paper {
+  --pen: #1d4ed8; /* حبر الطالب بورقة الامتحان: أزرق متل القلم */
+  --cream: #ffffff;
+  --background: #ffffff;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --soft: #ffffff;
+  --sheet-card: #ffffff;
+  --paper: #ffffff;
+  --ink: #111111;
+  --ink-2: #222222;
+  --ink-3: #555555;
+  --foreground: #111111;
+  --card-foreground: #111111;
+  --rule: #111111;
+  --border: #111111;
+  --soft-edge: rgb(0 0 0 / 25%);
+  --card-edge: transparent; /* بوكس نص السؤال: مطبوع عالورقة بلا إطار */
+  --good: #2f7a22;
+  --good-strong: #3f9a30;
+  --good-soft: #eaf6e5;
+  --bad: #b8361d;
+  --bad-soft: #fbe7e1;
+  --fig-ink: #111111;
+  --fig-mute: #444444;
+  --fig-axis: #555555;
+  --fig-grid: #dddddd;
+  --fig-dot: #999999;
+  --fig-fill: #e8f1fc;
+  background: #ffffff;
+  color: #111111;
 }

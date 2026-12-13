@@ -7,7 +7,7 @@ import { BOTTOM_TABS } from './nav-config'
 
 const TAB = 'relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors'
 
-// القائمة السفلية: نفس حبة الزجاج العايمة تبع student، وعدسة بتنزلق ورا التبويب الحالي.
+// القائمة السفلية: نفس ترتيب student/layout/_components/bottom-nav.tsx بالضبط (حبة زجاج عايمة بعرض 20rem، انكسار، وعدسة برتقالية خفيفة بتنزلق ورا التبويب الحالي).
 export default function BottomNav() {
   const t = useT()
   const { pathname } = useLocation()
@@ -18,16 +18,17 @@ export default function BottomNav() {
 
   return (
     <>
+      <GlassFilter />
       {/* الصفحة بتتلاشى تحت القائمة */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+env(safe-area-inset-bottom))] bg-linear-to-t from-cream from-35% via-cream/75 to-transparent"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+env(safe-area-inset-bottom))] bg-linear-to-t from-background from-35% via-background/75 to-transparent"
       />
       <nav
         aria-label="primary"
-        className="fixed inset-x-0 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-40 mx-auto w-[min(22rem,calc(100%-1.5rem))]"
+        className="fixed inset-x-0 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-40 mx-auto w-[min(20rem,calc(100%-1.5rem))]"
       >
-        <div className="liquid-glass relative flex h-16 items-stretch rounded-full p-1.5">
+        <div className="liquid-glass liquid-glass-refract relative flex h-16 items-stretch rounded-full p-1.5">
           <span
             aria-hidden
             className={cn(
@@ -67,5 +68,18 @@ export default function BottomNav() {
         </div>
       </nav>
     </>
+  )
+}
+
+/** فلتر SVG تبع .liquid-glass-refract (نفس student/components/syreus/glass-filter.tsx) */
+function GlassFilter() {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute size-0" focusable="false">
+      <filter id="glass-distortion" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="92" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2" result="blurred" />
+        <feDisplacementMap in="SourceGraphic" in2="blurred" scale="28" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
   )
 }

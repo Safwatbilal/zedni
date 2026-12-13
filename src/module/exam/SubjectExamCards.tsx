@@ -19,8 +19,8 @@ export default function SubjectExamCards() {
   const { predicted } = useMathLevel()
 
   const cards: { to: string; icon: iconName; title: string; hint: string; tone: string }[] = [
-    { to: '/exams/run', icon: 'test_outlined', title: t('exam.title'), hint: t('exam.cardHint', { minutes: EXAM_MINUTES, total: EXAM_TOTAL }), tone: 'bg-accent text-ink ring-1 ring-primary/15' },
-    { to: '/subject/math/exams', icon: 'history_outlined', title: t('exam.papers'), hint: t('exam.papersCount', { n: PAPERS.length }), tone: 'bg-accent text-ink' },
+    { to: '/exams/run', icon: 'test_outlined', title: t('exam.title'), hint: t('exam.cardHint', { minutes: EXAM_MINUTES, total: EXAM_TOTAL }), tone: 'bg-soft text-ink ring-1 ring-soft-edge' },
+    { to: '/subject/math/exams', icon: 'history_outlined', title: t('exam.papers'), hint: t('exam.papersCount', { n: PAPERS.length }), tone: 'bg-soft ring-1 ring-soft-edge text-ink' },
     {
       to: '/subject/math/level',
       icon: 'level_outlined',
@@ -37,7 +37,7 @@ export default function SubjectExamCards() {
         {cards.map((c) => {
           const inner = (
             <>
-              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${c.tone.includes('text-white') ? 'bg-white/15' : 'bg-primary/10 text-primary'}`}>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${c.tone.includes('text-white') ? 'bg-white/15' : 'bg-soft ring-1 ring-soft-edge text-primary'}`}>
                 <IconRenderer name={owned ? c.icon : 'lock_outlined'} width={24} height={24} />
               </span>
               <span className="min-w-0 flex-1 text-start leading-tight">
@@ -73,8 +73,8 @@ export default function SubjectExamCards() {
           ] as { to: string; icon: iconName; title: string; hint: string }[]
         ).map((c) => (
           <li key={c.to}>
-            <Link to={c.to} className={cn('flex h-full flex-col gap-2 rounded-2xl bg-sheet-card p-3.5 text-ink shadow-sheet-card active:scale-[0.98]')}>
-              <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Link to={c.to} className={cn('flex h-full flex-col gap-2 rounded-2xl bg-card p-3.5 text-ink shadow-sheet-card active:scale-[0.98]')}>
+              <span className="grid size-11 place-items-center rounded-xl bg-soft ring-1 ring-soft-edge text-primary">
                 <IconRenderer name={c.icon} width={24} height={24} />
               </span>
               <span className="text-[15px] leading-tight font-black">{c.title}</span>

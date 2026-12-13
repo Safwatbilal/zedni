@@ -271,7 +271,7 @@ export const rel_4_3: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 83,
           q: 'الإيمان بالقضاء والقدر واجب.',
           points: [
@@ -282,7 +282,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 83,
           q: 'يواجه المؤمن الابتلاء والمحن والشدائد بكلّ إيجابيّة.',
           points: [
@@ -293,7 +293,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 84,
           q: 'الإنسان غير مسؤول وغير محاسَب عن إنزال المطر والمرض والصحّة.',
           points: [P('لأنّها ممّا يحدث للإنسان بدون إرادة منه، فهو فيها مسيَّر.', 'بدون اراده', 'مسير')],
@@ -302,7 +302,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 84,
           q: 'الإنسان مسؤول ومحاسَب عن الصلاة والصيام وفعل المعاصي.',
           points: [P('لأنّها ممّا يحدث للإنسان وفق اختياره وإرادته، فهو فيها مخيَّر.', 'اختياره', 'مخير')],
@@ -311,7 +311,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 85,
           q: 'الإيمان بالقضاء والقدر دافع للعمل.',
           points: [
@@ -322,7 +322,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 85,
           q: 'الإيمان بالقضاء والقدر دافع على الأمل.',
           points: [
@@ -333,7 +333,7 @@ export const rel_4_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 85,
           q: 'الإيمان بالقضاء والقدر لا ينافي الأخذ بالأسباب.',
           points: [

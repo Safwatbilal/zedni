@@ -19,7 +19,7 @@ export default function Level({ back = true }: { back?: boolean }) {
       <PageHeader title={t('level.title')} back={back} />
 
       {/* الدرجة المتوقعة */}
-      <section className="relative mx-4 mt-5 rounded-3xl bg-accent p-5 text-ink shadow-sheet-card ring-1 ring-primary/15">
+      <section className="relative mx-4 mt-5 rounded-3xl bg-soft p-5 text-ink shadow-sheet-card ring-1 ring-soft-edge">
         <span aria-hidden className="tape absolute -top-3 start-8 h-6 w-20 -rotate-[4deg]" />
         <p className="text-sm font-bold text-primary">{t('level.predicted')}</p>
         {predicted !== undefined ? (
@@ -50,7 +50,7 @@ export default function Level({ back = true }: { back?: boolean }) {
         ) : (
           <ul className="flex flex-col gap-2.5">
             {weak.map((id) => (
-              <li key={id} className="flex items-center gap-3 rounded-2xl bg-sheet-card p-3 shadow-sheet-card">
+              <li key={id} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sheet-card">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-bad-soft text-sm font-black text-bad tabular-nums">
                   {Math.round((pctOf(id) ?? 0) * 100)}%
                 </span>
@@ -75,7 +75,7 @@ export default function Level({ back = true }: { back?: boolean }) {
         <ul className="flex flex-col gap-3">
           {units.map((u) => (
             <li key={u.key}>
-              <Link to={`/subject/math/unit/${u.key.split('-')[0]}/${u.n}`} className="block rounded-2xl bg-sheet-card p-3 shadow-sheet-card active:scale-[0.99]">
+              <Link to={`/subject/math/unit/${u.key.split('-')[0]}/${u.n}`} className="block rounded-2xl bg-card p-3 shadow-sheet-card active:scale-[0.99]">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate text-sm font-black">
                     <span className="text-ink-3">{t('level.unitOf', { book: u.book, n: u.n })} · </span>
@@ -83,7 +83,7 @@ export default function Level({ back = true }: { back?: boolean }) {
                   </span>
                   <span className="shrink-0 text-sm font-black tabular-nums">{u.pct === undefined ? '—' : `${Math.round(u.pct * 100)}%`}</span>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-primary/15">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-sheet-card">
                   <div
                     className={cn('h-full rounded-full', u.pct === undefined ? '' : u.pct < WEAK ? 'bg-[#b8361d]' : u.pct < 0.85 ? 'bg-[#c9851a]' : 'bg-[#3f9a30]')}
                     style={{ width: `${(u.pct ?? 0) * 100}%` }}

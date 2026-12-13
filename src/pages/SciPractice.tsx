@@ -1,15 +1,14 @@
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ScopeButton, ScopeSheet } from '@/module/lesson/components/ScopePicker'
+import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 import { useCanOpenLesson, useOwned } from '@/module/home/store'
-import ExamQuestionCard from '@/module/lesson/components/ExamQuestionCard'
-import SectionRun from '@/module/lesson/components/SectionRun'
-import { LESSONS } from '@/module/lesson/content'
+import ExamQuestionCard, { QuestionGroups } from '@/module/lesson/components/ExamQuestionCard'
+import PaperPartRun from '@/module/lesson/components/PaperPartRun'
 import { ORDINAL } from '@/module/lesson/content/science/exam-questions'
 import { paperSubject, type PaperSubject } from '@/module/lesson/paper-subjects'
-import { mixForVisit, questionEntries, scopeLessons, type Entry } from '@/module/lesson/practice'
+import { mixForVisit, questionEntries, scopeLessons, visitCount, type Entry } from '@/module/lesson/practice'
 import SubscribeStrip from '@/module/subscribe/SubscribeStrip'
 import { useSubscribeSheet } from '@/module/subscribe/store'
 
@@ -44,54 +43,46 @@ function Practice({ ps }: { ps: PaperSubject }) {
   const all = scopeLessons(ps, units)
   const open = all.filter(canOpen)
 
-  const toggle = (n: number) => {
-    const next = units.includes(n) ? units.filter((u) => u !== n) : [...units, n]
-    setParams(next.length ? { units: [...next].sort((a, b) => a - b).join(',') } : {}, { replace: true })
-  }
-  const chip = (on: boolean) =>
-    cn('h-10 shrink-0 rounded-full px-4 text-sm font-black transition active:scale-95', on ? 'bg-primary text-primary-foreground shadow-[0_3px_0_rgb(0_0_0/0.15)]' : 'bg-sheet-card text-ink-2 ring-1 ring-rule')
-
+  const [scopeOpen, setScopeOpen] = useState(false)
+  const setUnits = (next: number[]) => setParams(next.length && next.length < ps.units.length ? { units: [...next].sort((a, b) => a - b).join(',') } : {}, { replace: true })
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={t('sciExam.practiceTitle')} />
+      <PageHeader title={t('sciExam.practiceHeader')} />
       <section className="px-4 pt-4">
         {!owned && <SubscribeStrip subject={ps.id} />}
-        <h3 className="text-[15px] font-black">{t('sciExam.scope')}</h3>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" aria-pressed={!units.length} onClick={() => setParams({}, { replace: true })} className={chip(!units.length)}>
-            {t('sciExam.wholeBook')}
-          </button>
-          {ps.units.map((u) => (
-            <button key={u.n} type="button" aria-pressed={units.includes(u.n)} onClick={() => toggle(u.n)} className={chip(units.includes(u.n))}>
-              {t('sciExam.unitN', { n: u.n })}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-ink-3">
-          {units.length ? units.map((n) => ps.units.find((u) => u.n === n)?.title).join('، ') : t(`${ps.tk}.practiceText`)}
-        </p>
-        {!owned && <p className="mt-1 text-xs font-bold text-primary">{t('sciExam.freeOnly')}</p>}
+        {/* «من أين الأسئلة؟»: زر واحد بشكل زر تبديل الصف، والوحدات بلوحة من تحت */}
+        <ScopeButton
+          open={scopeOpen}
+          onClick={() => setScopeOpen(true)}
+          label={!units.length ? t('sciExam.wholeBook') : units.length === 1 ? t('sciExam.unitN', { n: units[0] }) : t('sciExam.unitsCount', { n: units.length })}
+        />
+        <ScopeSheet
+          open={scopeOpen}
+          onClose={() => setScopeOpen(false)}
+          allLabel={t('sciExam.wholeBook')}
+          groups={[{ units: ps.units.map((u) => ({ key: String(u.n), label: t('sciExam.unitN', { n: u.n }), sub: u.title })) }]}
+          value={units.map(String)}
+          onApply={(keys) => setUnits(keys.map(Number))}
+        />
+        {!owned && <p className="mt-2 text-xs font-bold text-primary">{t('sciExam.freeOnly')}</p>}
       </section>
 
       <h3 className="px-4 pt-6 text-lg font-black">{t('sciExam.questionsTitle')}</h3>
       <p className="px-4 pt-0.5 text-sm text-ink-3">{t('sciExam.questionsHint')}</p>
-      <ol className="flex flex-col gap-3 px-4 pt-3">
-        {ps.questions.map((q) => {
-          const count = questionEntries(ps, q.n, all).length
-          const openCount = questionEntries(ps, q.n, open).length
-          return (
-            <li key={q.n}>
-              <ExamQuestionCard
-                q={q}
-                count={count}
-                to={`/subject/${ps.id}/practice/${q.n}${scopeQuery(units)}`}
-                locked={openCount === 0}
-                onClick={() => showSubscribe({ subjects: [ps.id] })}
-              />
-            </li>
-          )
-        })}
-      </ol>
+      <QuestionGroups
+        rows={ps.questions}
+        question={(q) => q}
+        render={(q, sub) => (
+          <ExamQuestionCard
+            q={q}
+            sub={sub}
+            count={visitCount(questionEntries(ps, q.n, all).map((e) => e.item))}
+            to={`/subject/${ps.id}/practice/${q.n}${scopeQuery(units)}`}
+            locked={questionEntries(ps, q.n, open).length === 0}
+            onClick={() => showSubscribe({ subjects: [ps.id] })}
+          />
+        )}
+      />
     </main>
   )
 }
@@ -105,7 +96,6 @@ export function SciPracticeRun() {
 
 function PracticeRun({ ps }: { ps: PaperSubject }) {
   const t = useT()
-  const navigate = useNavigate()
   const { q: qParam } = useParams()
   const [params] = useSearchParams()
   const canOpen = useCanOpenLesson()
@@ -116,12 +106,12 @@ function PracticeRun({ ps }: { ps: PaperSubject }) {
   const [entries] = useState<Entry[]>(() => (q ? mixForVisit(ps, questionEntries(ps, q.n, scopeLessons(ps, units).filter(canOpen)), q.n) : []))
   if (!q || !entries.length) return <Navigate to={back} replace />
   return (
-    <SectionRun
+    <PaperPartRun
+      q={q}
+      kicker={q.label ?? t('sciExam.qN', { ord: ORDINAL[(q.qn ?? q.n) - 1] })}
       entries={entries}
-      title={q.label ?? t('sciExam.qN', { ord: ORDINAL[(q.qn ?? q.n) - 1] })}
-      extra={(e) => <p className="truncate text-xs font-bold text-ink-3">{LESSONS[e.ref.lessonId].title} · {q.title}</p>}
+      label={!units.length ? t('sciExam.wholeBook') : units.length === 1 ? t('sciExam.unitN', { n: units[0] }) : t('sciExam.unitsCount', { n: units.length })}
       closeTo={back}
-      onBack={() => navigate(back, { replace: true })}
     />
   )
 }

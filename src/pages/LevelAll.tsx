@@ -17,7 +17,9 @@ export default function LevelAll() {
   const grade = useHomeStore((s) => s.grade)
   const owned = useOwned()
   const math = useMathLevel()
-  const subjects = SUBJECTS_BY_GRADE[grade].filter((s) => READY_SUBJECTS[grade]?.includes(s.id))
+  // كل مواد الصف متل الرئيسية: الجاهزة أول، وبعدها اللي لسا «قريباً»
+  const isReady = (id: string) => !!READY_SUBJECTS[grade]?.some((r) => r === id)
+  const subjects = [...SUBJECTS_BY_GRADE[grade]].sort((a, b) => Number(isReady(b.id)) - Number(isReady(a.id)))
   const weak = math.weak.slice(0, 5).map((id) => ({ id, subject: 'math' as const, pct: math.pctOf(id) ?? 0 }))
   const mathUnits = math.units.filter((u) => u.pct !== undefined)
   const mastery = mathUnits.length ? mathUnits.reduce((s, u) => s + u.pct!, 0) / mathUnits.length : undefined
@@ -32,13 +34,25 @@ export default function LevelAll() {
           {subjects.map((s) => {
             const isMath = s.id === 'math'
             const mine = owned.includes(s.id)
+            if (!isReady(s.id))
+              return (
+                <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-sheet-card p-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-muted text-ink-3">
+                    <IconRenderer name={s.icon} width={26} height={26} />
+                  </span>
+                  <span className="min-w-0 flex-1 text-[16px] font-black text-ink-2">{t(`subjects.${s.id}`)}</span>
+                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-ink-3">{t('home.soonChip')}</span>
+                </li>
+              )
+            // الرياضيات بلا درجة لسا: ما منطلّع «— / 600»، بس الجملة اللي بتقول كيف تطلع
+            const score = isMath && mine && math.predicted !== undefined && math.predicted !== null
             return (
               <li key={s.id}>
                 <Link
                   to={isMath && mine ? '/subject/math/level' : `/subject/${s.id}`}
-                  className="flex items-center gap-3 rounded-2xl bg-sheet-card p-4 shadow-sheet-card active:scale-[0.99]"
+                  className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sheet-card active:scale-[0.99]"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-soft ring-1 ring-soft-edge text-primary">
                     <IconRenderer name={s.icon} width={26} height={26} />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
@@ -53,10 +67,10 @@ export default function LevelAll() {
                             : t('level.soonSubject')}
                     </span>
                   </span>
-                  {isMath && mine && (
+                  {score && (
                     <span className="shrink-0 text-end leading-none">
                       <span className="block text-2xl font-black tabular-nums" dir="ltr">
-                        {math.predicted ?? '—'}
+                        {math.predicted}
                       </span>
                       <span className="mt-1 block text-[11px] font-bold text-ink-3" dir="ltr">
                         / {EXAM_TOTAL}
@@ -79,7 +93,7 @@ export default function LevelAll() {
         ) : (
           <ul className="flex flex-col gap-2.5">
             {weak.map((w) => (
-              <li key={w.id} className="flex items-center gap-3 rounded-2xl bg-sheet-card p-3 shadow-sheet-card">
+              <li key={w.id} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sheet-card">
                 <span className={cn('grid size-11 shrink-0 place-items-center rounded-xl text-sm font-black tabular-nums', w.pct < WEAK && 'bg-bad-soft text-bad')}>
                   {Math.round(w.pct * 100)}%
                 </span>

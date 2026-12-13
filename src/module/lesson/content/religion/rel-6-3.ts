@@ -344,7 +344,7 @@ export const rel_6_3: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 112,
           q: 'خلق التواضع من أعظم مظاهر عبوديّة الإنسان تجاه خالقه.',
           points: [P('بانقياده للحقّ، وعدم التعالي عليه.', 'انقياده للحق', 'انقياد', 'عدم التعالي')],
@@ -353,7 +353,7 @@ export const rel_6_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 112,
           q: 'أوحى الله تعالى إلى نبيّه ﷺ أن يتواضع الناس.',
           points: [P('حتّى لا يفخر أحد على أحد، ولا يبغي أحد على أحد.', 'يفخر', 'يبغي')],
@@ -362,7 +362,7 @@ export const rel_6_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 114,
           q: 'لا يليق بالعبد التكبّر.',
           points: [P('لأنّ أصله من تراب.', 'تراب', 'اصله')],
@@ -371,7 +371,7 @@ export const rel_6_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 114,
           q: 'التواضع هو اللائق بالإنسان.',
           points: [
@@ -382,7 +382,7 @@ export const rel_6_3: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 113,
           q: 'التواضع سبب الرفعة في الدنيا والآخرة.',
           points: [P('لقول رسول الله ﷺ: «مَا تَوَاضَعَ أَحَدٌ لِلَّهِ إِلَّا رَفَعَهُ اللهُ».', 'رفعه الله', 'رفعه')],

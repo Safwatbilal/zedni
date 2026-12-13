@@ -15,7 +15,7 @@ function useStartSession() {
   const setSession = useAuthStore((s) => s.setSession)
   const qc = useQueryClient()
   return (session: Session) => {
-    setSession(session)
+    setSession({ ...session, fullName: session.user.fullName })
     qc.clear()
     qc.setQueryData(['me', session.userId], session.user)
   }

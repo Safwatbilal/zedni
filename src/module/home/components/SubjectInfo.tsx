@@ -17,8 +17,9 @@ export function InfoButton({ id, tone = 'dark', className }: { id: SubjectId; to
   const t = useT()
   const show = useSubjectInfo((s) => s.show)
   const grade = useHomeStore((s) => s.grade)
-  // النبض بس للمواد الجاهزة: «قريباً» ما في شي جديد يشوفه
-  const fresh = !useSubjectInfo((s) => s.seen).includes(id) && !!READY_SUBJECTS[grade]?.includes(id)
+  // النبض لزر واحد بس: أول مادة جاهزة، لحد ما يفتح الطالب أي لوحة (بعدها بيعرف شو هالزر). كانوا 3 عم ينبضوا سوا
+  const seenAny = useSubjectInfo((s) => s.seen.length > 0)
+  const fresh = !seenAny && READY_SUBJECTS[grade]?.[0] === id
   return (
     <button
       type="button"
@@ -30,8 +31,8 @@ export function InfoButton({ id, tone = 'dark', className }: { id: SubjectId; to
       }}
       className={cn(
         'relative flex h-10 shrink-0 items-center gap-1 rounded-full transition active:scale-90',
-        fresh && tone === 'light' ? 'bg-primary/10 ps-3 pe-1.5' : 'w-10 justify-center',
-        'text-primary active:bg-primary/10',
+        fresh && tone === 'light' ? 'bg-soft ring-1 ring-soft-edge ps-3 pe-1.5' : 'w-10 justify-center',
+        'text-primary active:bg-soft',
         className,
       )}
     >
@@ -44,9 +45,9 @@ export function InfoButton({ id, tone = 'dark', className }: { id: SubjectId; to
   )
 }
 
-/** أول دخلة على صفحة مادة جاهزة: اللوحة بتنفتح لحالها مرة وحدة */
+/** أول دخلة على أول مادة جاهزة بس: اللوحة بتنفتح لحالها مرة وحدة بالتطبيق كله (مو بكل مادة) */
 export function useAutoSubjectInfo(id: SubjectId, ready: boolean) {
-  const seen = useSubjectInfo((s) => s.seen.includes(id))
+  const seen = useSubjectInfo((s) => s.seen.length > 0)
   const show = useSubjectInfo((s) => s.show)
   useEffect(() => {
     if (ready && !seen) {
@@ -85,7 +86,7 @@ export default function SubjectInfoSheet() {
 
         {/* المادة */}
         <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-soft ring-1 ring-soft-edge text-primary">
             <IconRenderer name={subject.icon} width={26} height={26} />
           </span>
           <div className="min-w-0 flex-1 leading-tight">
@@ -96,7 +97,7 @@ export default function SubjectInfoSheet() {
             <IconRenderer name="close_outlined" width={18} height={18} />
           </button>
         </div>
-        <p className="mt-3 rounded-2xl bg-primary/8 px-3 py-2.5 text-[14px] leading-6 font-bold text-ink-2">{t('home.intro.lead')}</p>
+        <p className="mt-3 rounded-2xl bg-soft ring-1 ring-soft-edge px-3 py-2.5 text-[14px] leading-6 font-bold text-ink-2">{t('home.intro.lead')}</p>
 
         {/* ماذا تجد فيها؟ */}
         {isMath && (
@@ -123,8 +124,8 @@ export default function SubjectInfoSheet() {
           {STEPS.map((s, i) => (
             <li key={s} className="relative flex flex-col items-center text-center">
               <span className="grid size-8 place-items-center rounded-full bg-primary text-sm font-black text-primary-foreground ring-4 ring-card">{i + 1}</span>
+              {/* العنوان بس: الشرح الصغير تحت كل خطوة كان خط 10px وما حدا بيقراه */}
               <span className="mt-1.5 text-[12px] leading-tight font-black">{t(`home.intro.steps.${s}.title`)}</span>
-              <span className="mt-0.5 text-[10.5px] leading-snug text-ink-3">{t(`home.intro.steps.${s}.text`)}</span>
             </li>
           ))}
         </ol>

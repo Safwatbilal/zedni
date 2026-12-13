@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { DockSlotContext, RevealSlotContext } from './rules-context'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { useSpeech } from '@/lib/speech'
@@ -23,6 +25,9 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
   const [secs, setSecs] = useState(0)
   const endRef = useRef<(() => void) | undefined>(undefined)
   const on = !!voice && supported
+  // بالورقة: زر الصوت أيقونة بالشريط الثابت تحت (مع «أظهر الحل»)
+  const slot = useContext(RevealSlotContext)
+  const docked = !!useContext(DockSlotContext)
 
   // المؤقت
   useEffect(() => {
@@ -59,10 +64,50 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
     if (listening) stop()
   }
 
+  // بالشريط الثابت تحت: متل الواتس، وقت التسجيل بيصير مكان «إرسال» شريط صغير (نقطة حمرا + الوقت)، والمايك بيوقّفو
+  if (docked)
+    return (
+      <div className="flex items-center gap-3">
+        {on &&
+          slot &&
+          createPortal(
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={t(listening ? 'answer.micStop' : 'answer.mic')}
+              aria-pressed={listening}
+              className={cn(
+                'relative grid size-10 place-items-center rounded-full border',
+                listening ? 'border-primary bg-primary text-primary-foreground' : 'border-rule bg-surface text-ink-2 active:bg-sheet-card',
+              )}
+            >
+              {listening && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-primary/30" />}
+              <IconRenderer name={listening ? 'mic_filled' : 'mic_outlined'} width={18} height={18} />
+            </button>,
+            slot,
+          )}
+        {on && listening ? (
+          <span role="status" aria-label={t('answer.listening')} className="flex h-10 items-center gap-2 rounded-full bg-bad-soft px-3.5">
+            <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-bad" />
+            <span className="text-[15px] font-black text-bad tabular-nums" dir="ltr">
+              {clock(secs)}
+            </span>
+          </span>
+        ) : (
+          actions(stopFirst)
+        )}
+        {on && !listening && error && (
+          <p role="alert" className="max-w-40 text-[12px] leading-snug font-bold text-bad">
+            {t(`answer.${error}`)}
+          </p>
+        )}
+      </div>
+    )
+
   return (
     <div className="px-5 pt-1 pb-[calc(env(safe-area-inset-bottom)+12px)]">
       {on && listening && (
-        <div role="status" className="mb-2 animate-[pop_0.2s_ease-out] rounded-2xl bg-primary/8 p-3 ring-1 ring-primary/20">
+        <div role="status" className="mb-2 animate-[pop_0.2s_ease-out] rounded-2xl bg-soft p-3 ring-1 ring-soft-edge">
           <div className="flex items-center gap-2">
             <span aria-hidden className="relative flex size-2.5">
               <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" />
@@ -93,7 +138,7 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
             aria-pressed={listening}
             className={cn(
               'relative grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95',
-              listening ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary',
+              listening ? 'bg-primary text-primary-foreground' : 'bg-soft ring-1 ring-soft-edge text-primary',
             )}
           >
             {listening && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-primary/30" />}
@@ -126,7 +171,7 @@ export function AnswerBox({
 }) {
   const t = useT()
   return (
-    <div className={cn('rounded-2xl border-2 bg-surface p-2 focus-within:border-primary', active ? 'border-primary ring-4 ring-primary/15' : 'border-ink/15')}>
+    <div className={cn('rounded-2xl border-2 bg-surface p-2 focus-within:border-primary', active ? 'border-primary ring-4 ring-soft-edge' : 'border-ink/15')}>
       <textarea
         value={value}
         disabled={disabled}

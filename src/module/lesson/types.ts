@@ -91,6 +91,13 @@ export type Figure = {
   texts?: { x: number; y: number; text: string }[]
 }
 
+/**
+ * محاكاة تفاعل كيميائي فوق نص السؤال: كل جزيء صيغته f وذرّاته atoms (رمز لكل ذرّة، متل ['Ca','C','O','O','O']).
+ * الأمثال = الجزيء بينكتب أكتر من مرة. الذرّات لازم تكون نفسها بالطرفين (معادلة موزونة).
+ * over = شرط فوق السهم (متل 'Δ' أو 'تيار كهربائي')، hideRight = صيغ النواتج «؟» (لما السؤال عنها).
+ */
+export type Reaction = { left: { f: string; atoms: string[] }[]; right: { f: string; atoms: string[] }[]; over?: string; hideRight?: boolean }
+
 /** بند من دورة رسمية: السنة ورقم السؤال بالورقة */
 export type ExamRef = { year: number; q?: string }
 
@@ -106,7 +113,8 @@ export type PlotTask =
 export type PickTask = { q: string; answer: string; mark: number; tag?: StepTag; why?: string; explain?: Explain; result?: string }
 
 /** graph: معلم بيطلع مع نص السؤال، figure: شكل هندسي مع نص السؤال («في الشكل المجاور…») */
-type Base = { page: number; why?: string; explain?: Explain; exam?: ExamRef; graph?: Graph; figure?: Figure }
+/** image: صورة من الكتاب مع نص السؤال («اعتمد على الشكل…»)؛ بنود recall/label/case إلها image خاص فيها */
+type Base = { page: number; why?: string; explain?: Explain; exam?: ExamRef; graph?: Graph; figure?: Figure; image?: Img; reaction?: Reaction }
 
 /** وسم الخطوة متل السلّم */
 export type StepTag = 'method' | 'sub' | 'result'
@@ -187,7 +195,13 @@ export type Item =
    * والتصحيح كلمة كلمة على `lines` (آية آية أو جملة جملة، بالترتيب). mark = درجة السؤال كله.
    * q = نص السؤال متل الورقة (مثلاً «من قوله تعالى: ﴿…﴾ إلى قوله تعالى: ﴿…﴾»).
    */
-  | (Base & { kind: 'recite'; q: string; lines: string[]; mark: number })
+  | (Base & { kind: 'recite'; q: string; lines: string[]; mark: number; pick?: RecitePick })
+
+/**
+ * «أتمم» عشوائي متل الفحص: `lines` = نص الحفظ كلّه (آية بكل سطر)، ومع كل زيارة بيطلع منه `count` سؤال،
+ * كل واحد مقطع متّصل من min لـ max آية ببداية ونهاية جديدة. from = رقم أول آية (للشرح).
+ */
+export type RecitePick = { min: number; max: number; count: number; from: number; surah: string }
 
 /**
  * بند جواب: text = الجواب متل ما بالكتاب/دليل المعلم (بينعرض بالتصحيح).
@@ -196,8 +210,8 @@ export type Item =
  */
 export type Point = { text: string; keys: string[] }
 
-/** guide (دينية): «ما التوجيه / الدرس المستفاد من قوله تعالى»، fill: «املأ الفراغات»، answer: «أجب» (سؤال من دراسة الحديث) */
-export type RecallAsk = 'enumerate' | 'function' | 'location' | 'result' | 'reason' | 'define' | 'name' | 'explain' | 'guide' | 'fill' | 'answer'
+/** دينية: guide «ما التوجيه / الدرس المستفاد من قوله تعالى»، fill «املأ الفراغات»، answer «أجب» (سؤال من دراسة الحديث)، cause «علّل» */
+export type RecallAsk = 'enumerate' | 'function' | 'location' | 'result' | 'reason' | 'define' | 'name' | 'explain' | 'guide' | 'fill' | 'answer' | 'cause'
 
 /** صورة مقصوصة من الكتاب بـ public/. w و h بالبكسل (للنسبة) */
 export type Img = { src: string; w: number; h: number }

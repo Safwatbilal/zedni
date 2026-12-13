@@ -58,7 +58,7 @@ function RuleCard({ r }: { r: GuideRule }) {
   const t = useT()
   const lesson = r.lesson ? LESSONS[r.lesson] : undefined
   return (
-    <li className="rounded-2xl bg-sheet-card p-3.5 shadow-sheet-card">
+    <li className="rounded-2xl bg-card p-3.5 shadow-sheet-card">
       <h3 className="text-[15.5px] font-black">{r.title}</h3>
       <MathText text={r.text} className="mt-1 block text-[14px] leading-7 whitespace-pre-line text-ink-2" />
       {/* الرسمة تحت النص وبعرض مريح كرمال تنقرا أسماء النقاط */}
@@ -93,7 +93,7 @@ function FamousTable() {
   return (
     <table dir="ltr" className="mt-3 w-full overflow-hidden rounded-xl bg-surface text-center text-[15px] font-bold">
       <thead>
-        <tr className="bg-primary/10 text-primary">
+        <tr className="bg-soft ring-1 ring-soft-edge text-primary">
           <th className="py-1.5" />
           <th>30°</th>
           <th>45°</th>

@@ -38,7 +38,7 @@ export default function Formulas() {
           {group.cards.map((c) => {
             const lesson = c.lesson ? LESSONS[c.lesson] : undefined
             return (
-              <li key={c.title} className="rounded-2xl bg-sheet-card p-3.5 shadow-sheet-card">
+              <li key={c.title} className="rounded-2xl bg-card p-3.5 shadow-sheet-card">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <h3 className="text-[16px] font-black">{c.title}</h3>
@@ -65,7 +65,7 @@ export default function Formulas() {
         </ul>
 
         {group.notes && (
-          <div className="mt-3 rounded-2xl bg-primary/8 p-3.5">
+          <div className="mt-3 rounded-2xl bg-soft ring-1 ring-soft-edge p-3.5">
             <h3 className="text-[15px] font-black text-primary">{t('formulas.notes')}</h3>
             <ul className="mt-1.5 flex flex-col gap-1.5">
               {group.notes.map((n) => (

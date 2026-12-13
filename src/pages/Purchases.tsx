@@ -24,7 +24,7 @@ export default function Purchases() {
       <PageHeader title={t('purchases.title')} />
       <div className="flex flex-col gap-5 px-4 pt-5">
         {purchases.length === 0 ? (
-          <div className="rounded-3xl bg-sheet-card p-6 text-center shadow-sheet-card">
+          <div className="rounded-3xl bg-card p-6 text-center shadow-sheet-card">
             <p className="text-lg font-black">{t('purchases.empty')}</p>
             <p className="mt-1 text-sm text-ink-3">{t('subscribe.mine.empty')}</p>
             <Link to="/home" className="mt-4 inline-block text-sm font-black text-primary">
@@ -36,7 +36,7 @@ export default function Purchases() {
         )}
 
         {/* شروط كود التفعيل */}
-        <section className="rounded-3xl bg-sheet-card p-4 shadow-sheet-card">
+        <section className="rounded-3xl bg-card p-4 shadow-sheet-card">
           <h2 className="flex items-center gap-2 text-[17px] font-black">
             <IconRenderer name="password_outlined" width={22} height={22} className="text-primary" />
             {t('purchases.rules.title')}
@@ -85,7 +85,7 @@ function Receipt({ p }: { p: Purchase }) {
       <span aria-hidden className="tape absolute -top-3 start-8 h-6 w-20 -rotate-[3deg]" />
       <div className="flex items-center justify-between">
         <h2 className="text-[17px] font-black">{t('purchases.receipt')}</h2>
-        <span className="flex items-center gap-1 rounded-full bg-primary/12 px-2.5 py-1 text-xs font-black text-primary">
+        <span className="flex items-center gap-1 rounded-full bg-soft ring-1 ring-soft-edge px-2.5 py-1 text-xs font-black text-primary">
           <IconRenderer name="tick_outlined" width={14} height={14} />
           {t('subscribe.mine.active')}
         </span>

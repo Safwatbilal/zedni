@@ -11,7 +11,7 @@ export default function PracticeEntryCard({ ps, unit, className }: { ps: PaperSu
   return (
     <Link
       to={`/subject/${ps.id}/practice${unit ? `?units=${unit}` : ''}`}
-      className={cn('relative flex items-center gap-3 overflow-hidden rounded-2xl bg-accent p-4 text-ink shadow-sheet-card ring-1 ring-primary/15 active:scale-[0.98]', className)}
+      className={cn('relative flex items-center gap-3 overflow-hidden rounded-2xl bg-soft p-4 text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)}
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
         <IconRenderer name="test_outlined" width={24} height={24} />
@@ -22,7 +22,7 @@ export default function PracticeEntryCard({ ps, unit, className }: { ps: PaperSu
         {/* أرقام أسئلة الورقة متل رؤوسها */}
         <span className="mt-2 flex gap-1" dir="rtl">
           {nums.map((n) => (
-            <span key={n} className="grid size-5 place-items-center rounded-md bg-surface text-[11px] text-primary ring-1 ring-primary/15 font-black tabular-nums">
+            <span key={n} className="grid size-5 place-items-center rounded-md bg-surface text-[11px] text-primary ring-1 ring-soft-edge font-black tabular-nums">
               {n}
             </span>
           ))}

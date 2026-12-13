@@ -395,7 +395,7 @@ export const rel_6_4: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 115,
           q: 'المؤمن سلوكه مستقيم وعمله صالح.',
           points: [
@@ -406,7 +406,7 @@ export const rel_6_4: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 115,
           q: 'الإحسان مطلوب من المسلم في كلّ عمل يقوم به.',
           points: [
@@ -417,7 +417,7 @@ export const rel_6_4: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 117,
           q: 'المحسنون أعلى منزلةً عند الله تعالى.',
           points: [P('لأنّهم تمثّلوا الإحسان في الأقوال والأفعال.', 'الاقوال والافعال', 'تمثلوا')],
@@ -426,7 +426,7 @@ export const rel_6_4: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 116,
           q: 'يُبعد المسلم نفسه عن الحرام، ولا يفعل إلّا ما يرضي الله تعالى.',
           points: [

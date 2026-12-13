@@ -17,7 +17,7 @@ export default function SciChapter() {
 
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={ev ? `${t('home.unit', { n: chapter.unit })}: ${title}` : `${t('science.chapterN', { n: chapter.n })}: ${title}`} />
+      <PageHeader title={ev ? t('home.unit', { n: chapter.unit }) : t('science.chapterN', { n: chapter.n })} heading={title} />
       <h3 className="px-4 pt-6 text-lg font-black">{t('science.lessonsTitle')}</h3>
       <LessonRows subject={ps.id} rows={chapter.lessons.map((l) => ({ ...l, exercises: ev }))} />
     </main>

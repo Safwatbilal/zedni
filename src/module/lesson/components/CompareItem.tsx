@@ -59,7 +59,7 @@ export default function CompareItem({ item, onDone }: { item: Compare; onDone: (
           <tbody>
             {item.rows.map((r, ri) => (
               <tr key={ri}>
-                <th className="rounded-xl bg-primary/10 px-1.5 py-2 text-start align-middle text-[13px] leading-snug font-black break-words text-primary">
+                <th className="rounded-xl bg-soft ring-1 ring-soft-edge px-1.5 py-2 text-start align-middle text-[13px] leading-snug font-black break-words text-primary">
                   <MathText text={r.aspect} />
                 </th>
                 {r.cells.map((c, ci) => {
@@ -72,7 +72,7 @@ export default function CompareItem({ item, onDone }: { item: Compare; onDone: (
                   const k = index[ri][ci]
                   const res = results?.[k]
                   return (
-                    <td key={ci} className={cn('rounded-xl border-2 p-1 align-top', statusClass(res?.status ?? 'idle'), !res && active === k && 'border-primary ring-4 ring-primary/15')}>
+                    <td key={ci} className={cn('rounded-xl border-2 p-1 align-top', statusClass(res?.status ?? 'idle'), !res && active === k && 'border-primary ring-4 ring-soft-edge')}>
                       <div className="flex items-start gap-1">
                         <NumBadge n={k + 1} status={res?.status ?? 'idle'} className="mt-0.5 size-5 text-[11px]" />
                         {res ? (

@@ -4,7 +4,6 @@ import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import LessonRows from '@/module/home/components/LessonRows'
 import { MATH_BOOKS, UNIT_LESSONS } from '@/module/home/data'
-import { MathPracticeCard } from './MathPractice'
 
 // /subject/math/unit/:book/:n — دروس الوحدة بترتيب الكتاب، وبآخرها «تمرينات ومسائل» الوحدة
 export default function Unit() {
@@ -17,15 +16,14 @@ export default function Unit() {
 
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={`${t('home.unit', { n: unit.n })}: ${unit.title}`} />
+      <PageHeader title={t('home.unit', { n: unit.n })} heading={unit.title} />
 
       {!data ? (
-        <div className="mx-4 mt-6 rounded-2xl bg-sheet-card p-6 text-center shadow-sheet-card">
+        <div className="mx-4 mt-6 rounded-2xl bg-card p-6 text-center shadow-sheet-card">
           <p className="text-lg font-black">{t('home.soon')}</p>
         </div>
       ) : (
         <>
-        <MathPracticeCard units={[`${book.id}-${unit.n}`]} text={t('mathExam.practiceUnitText')} className="mx-4 mt-4" />
         <h3 className="px-4 pt-6 text-lg font-black">{t('lesson.lessonsTitle')}</h3>
         <LessonRows
           subject="math"
@@ -33,8 +31,8 @@ export default function Unit() {
         />
         {/* وحدة المجسّمات: قوانينها كلها بصفحة وحدة */}
         {data.lessons.some((l) => l.id?.startsWith('geo-4-')) && (
-          <Link to="/subject/math/formulas?g=solids" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-primary/8 p-3.5 active:scale-[0.98]">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary ring-1 ring-primary/20">
+          <Link to="/subject/math/formulas?g=solids" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-soft ring-1 ring-soft-edge p-3.5 active:scale-[0.98]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-primary ring-1 ring-soft-edge">
               <IconRenderer name="cube_outlined" width={24} height={24} />
             </span>
             <span className="min-w-0 flex-1 leading-tight">

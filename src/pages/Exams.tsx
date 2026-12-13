@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
@@ -22,19 +23,27 @@ export default function Exams() {
   const attempts = useExamAttempts((s) => s.attempts)
   const showSubscribe = useSubscribeSheet((s) => s.show)
   const best = attempts.reduce((m, a) => Math.max(m, a.total), 0)
+  const [openYear, setOpenYear] = useState<string | null>(null)
+  // الدورات حسب السنة («دورة 2019 — حلب» ← «دورة 2019»)
+  const groups: [string, typeof PAPERS][] = []
+  for (const p of PAPERS) {
+    const year = p.label.split(' — ')[0]
+    const g = groups.find(([y]) => y === year)
+    if (g) g[1].push(p)
+    else groups.push([year, [p]])
+  }
 
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
       <PageHeader title={t('exam.pageTitle')} />
 
-      <section className="relative mx-4 mt-5 rounded-3xl bg-accent p-5 text-ink shadow-sheet-card ring-1 ring-primary/15">
-        <span aria-hidden className="tape absolute -top-3 start-8 h-6 w-20 -rotate-[4deg]" />
+      <section className="relative mx-4 mt-5 rounded-3xl bg-soft p-5 text-ink shadow-sheet-card ring-1 ring-soft-edge">
         <p className="text-sm font-bold text-primary">{t('subjects.math')}</p>
         <h2 className="mt-1 text-2xl leading-tight font-black">{t('exam.title')}</h2>
         <p className="mt-1 text-sm text-ink-2">{t('exam.meta', { minutes: EXAM_MINUTES, total: EXAM_TOTAL })}</p>
         <ul className="mt-4 grid grid-cols-4 gap-2 text-center">
           {TEMPLATE.map((p) => (
-            <li key={p.label} className="rounded-xl bg-surface px-1 py-2 leading-tight text-primary ring-1 ring-primary/15">
+            <li key={p.label} className="rounded-xl bg-surface px-1 py-2 leading-tight text-primary ring-1 ring-soft-edge">
               <span className="block text-lg font-black" dir="ltr">{p.n}</span>
               <span className="block text-[11px] font-bold">{p.label}</span>
               <span className="block text-[10px] opacity-80">{p.w}</span>
@@ -62,8 +71,8 @@ export default function Exams() {
       </section>
       <p className="px-5 pt-2 text-xs text-ink-3">{t('exam.note')}</p>
 
-      <Link to="/subject/math/level" className="mx-4 mt-5 flex items-center gap-3 rounded-2xl bg-sheet-card p-4 shadow-sheet-card active:scale-[0.99]">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+      <Link to="/subject/math/level" className="mx-4 mt-5 flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sheet-card active:scale-[0.99]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft ring-1 ring-soft-edge text-primary">
           <IconRenderer name="star_filled" width={22} height={22} />
         </span>
         <span className="min-w-0 flex-1">
@@ -77,33 +86,33 @@ export default function Exams() {
         <h3 className="text-[17px] font-black">{t('exam.papers')}</h3>
         <p className="mt-0.5 mb-3 text-xs text-ink-3">{t('exam.papersHint')}</p>
         <ul className="grid grid-cols-2 gap-2.5">
-          {PAPERS.map((p) => {
-            const tries = attempts.filter((a) => a.paper === p.id)
-            const top = tries.reduce((m, a) => Math.max(m, a.total), -1)
-            const inner = (
-              <>
-                <span className="block text-[15px] leading-6 font-black">{p.label.split(' — ')[0]}</span>
-                {p.label.includes(' — ') && <span className="block text-sm font-bold text-primary">{p.label.split(' — ')[1]}</span>}
-                <span className="mt-1 block text-[11px] text-ink-3">{t('exam.paperMeta', { minutes: p.minutes, total: p.total })}</span>
-                <span className={cn('mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums', top >= 0 ? 'bg-primary/10 text-primary' : 'bg-surface text-ink-3')}>
-                  {top >= 0 ? t('exam.best', { best: top }) : t('exam.notTried')}
-                </span>
-              </>
-            )
-            return (
-              <li key={p.id}>
-                {owned ? (
-                  <Link to={`/exams/paper/${p.id}`} className="block h-full rounded-2xl bg-sheet-card p-3 shadow-sheet-card active:scale-[0.98]">
-                    {inner}
-                  </Link>
-                ) : (
-                  <button type="button" onClick={() => showSubscribe({ subjects: ['math'] })} className="block h-full w-full rounded-2xl bg-sheet-card p-3 text-start opacity-80">
-                    {inner}
-                  </button>
+          {groups.map(([year, papers]) =>
+            papers.length === 1 ? (
+              <li key={year}>
+                <PaperCard paper={papers[0]} owned={owned} />
+              </li>
+            ) : (
+              // سنة فيها دورة لكل محافظة (2019): كرت واحد بينفتح لأسماء المحافظات، بدل 14 كرت ورا بعض
+              <li key={year} className="col-span-2 rounded-2xl bg-card shadow-sheet-card">
+                <button type="button" onClick={() => setOpenYear(openYear === year ? null : year)} className="flex w-full items-center gap-2 p-3 text-start" aria-expanded={openYear === year}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] leading-6 font-black">{year}</span>
+                    <span className="mt-1 block text-[11px] text-ink-3">{t('exam.governorates', { n: papers.length })}</span>
+                  </span>
+                  <IconRenderer name="caret_down_outlined" width={20} height={20} className={cn('shrink-0 text-ink-3 transition-transform', openYear === year && 'rotate-180')} />
+                </button>
+                {openYear === year && (
+                  <ul className="grid grid-cols-2 gap-2 px-3 pb-3">
+                    {papers.map((p) => (
+                      <li key={p.id}>
+                        <PaperCard paper={p} owned={owned} place />
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </li>
-            )
-          })}
+            ),
+          )}
         </ul>
       </section>
 
@@ -115,7 +124,7 @@ export default function Exams() {
           </div>
           <ul className="flex flex-col gap-3">
             {attempts.map((a) => (
-              <li key={a.at} className="rounded-2xl bg-sheet-card p-3 shadow-sheet-card">
+              <li key={a.at} className="rounded-2xl bg-card p-3 shadow-sheet-card">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-lg font-black tabular-nums">
                     {a.total} <span className="text-sm text-ink-3">/ {a.max}</span>
@@ -127,7 +136,7 @@ export default function Exams() {
                 <div className="mt-2 flex gap-2">
                   {a.parts.map((p, i) => (
                     <div key={i} className="min-w-0 flex-1">
-                      <div className="h-1.5 overflow-hidden rounded-full bg-primary/15">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-sheet-card">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${p.max ? (p.score / p.max) * 100 : 0}%` }} />
                       </div>
                       <p className="mt-1 text-[11px] text-ink-3 tabular-nums">
@@ -142,5 +151,31 @@ export default function Exams() {
         </section>
       )}
     </main>
+  )
+}
+
+/** كرت دورة: اسمها (أو المحافظة بس جوّا سنتها) ووقتها، وأفضل درجة إذا انحلّت (بلا «لم تُحلّ بعد» على كل كرت) */
+function PaperCard({ paper: p, owned, place }: { paper: (typeof PAPERS)[number]; owned: boolean; place?: boolean }) {
+  const t = useT()
+  const showSubscribe = useSubscribeSheet((s) => s.show)
+  const top = useExamAttempts((s) => s.attempts.filter((a) => a.paper === p.id).reduce((m, a) => Math.max(m, a.total), -1))
+  const [year, where] = p.label.split(' — ')
+  const inner = (
+    <>
+      <span className={cn('block leading-6 font-black', place ? 'text-sm' : 'text-[15px]')}>{place ? where : year}</span>
+      {!place && where && <span className="block text-sm font-bold text-primary">{where}</span>}
+      {!place && <span className="mt-1 block text-[11px] text-ink-3">{t('exam.paperMeta', { minutes: p.minutes, total: p.total })}</span>}
+      {top >= 0 && <span className="mt-2 inline-block rounded-full bg-soft ring-1 ring-soft-edge px-2 py-0.5 text-[11px] font-black text-primary tabular-nums">{t('exam.best', { best: top })}</span>}
+    </>
+  )
+  const box = cn('block h-full w-full rounded-2xl p-3 text-start', place ? 'bg-surface ring-1 ring-rule' : 'bg-card shadow-sheet-card')
+  return owned ? (
+    <Link to={`/exams/paper/${p.id}`} className={cn(box, 'active:scale-[0.98]')}>
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" onClick={() => showSubscribe({ subjects: ['math'] })} className={cn(box, 'opacity-80')}>
+      {inner}
+    </button>
   )
 }

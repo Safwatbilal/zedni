@@ -23,7 +23,7 @@ const useParent = create<{ phone: string; setPhone: (p: string) => void }>()(
   persist((set) => ({ phone: '', setPhone: (phone) => set({ phone }) }), { name: 'miras:parent' }),
 )
 
-const card = 'rounded-3xl bg-sheet-card p-4 shadow-sheet-card'
+const card = 'rounded-3xl bg-card p-4 shadow-sheet-card'
 const btn =
   'flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-black text-primary-foreground shadow-[0_3px_0_#b8361d] active:translate-y-0.5 active:shadow-none disabled:opacity-50'
 
@@ -41,6 +41,9 @@ export default function Account() {
   const owned = useOwned()
   const purchases = useHomeStore((s) => s.purchases)
   const mine = SUBJECTS_BY_GRADE[grade].filter((s) => owned.includes(s.id))
+  // أول إيصال بهالصف = من إيمتى مشترك
+  const firstBuy = [...purchases].reverse().find((p) => p.grade === grade)
+  const since = firstBuy && new Date(firstBuy.at).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
 
   const parentLocal = normalizePhone(parent.phone)
   const w = weekStats(sections, mistakes)
@@ -75,7 +78,7 @@ export default function Account() {
       <div className="flex flex-col gap-4 px-4 pt-5">
         {/* الطالب */}
         <section className={`${card} flex items-center gap-3`}>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-soft text-primary ring-1 ring-soft-edge">
             <IconRenderer name="user_outlined" width={28} height={28} />
           </span>
           <div className="min-w-0 leading-tight">
@@ -88,42 +91,40 @@ export default function Account() {
           </div>
         </section>
 
-        {/* اشتراكاتي: شو اشترى الطالب وإيمتى، وحقّه بالتحديثات */}
+        {/* اشتراكاتي: المواد المفعّلة كشرايح صغيرة (مو سطر لكل مادة)، وتحتها المشتريات وتفعيل كود */}
         <section className={card}>
           <div className="flex items-center gap-2">
             <IconRenderer name="subscription_outlined" width={24} height={24} className="text-primary" />
-            <h2 className="text-[17px] font-black">{t('subscribe.mine.title')}</h2>
+            <h2 className="flex-1 text-[17px] font-black">{t('subscribe.mine.title')}</h2>
+            {mine.length > 0 && <span className="shrink-0 rounded-full bg-good-soft px-2.5 py-1 text-xs font-black text-good">{t('subscribe.mine.active')}</span>}
           </div>
           {mine.length ? (
-            <ul className="mt-3 flex flex-col gap-2">
-              {mine.map((s) => {
-                // أول إيصال فيه المادة = تاريخ الاشتراك فيها
-                const first = [...purchases].reverse().find((p) => p.grade === grade && p.subjects.includes(s.id))
-                return (
-                  <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-                      <IconRenderer name={s.icon} width={22} height={22} />
+            <>
+              <ul className="mt-3 grid grid-cols-2 gap-2">
+                {mine.map((s) => (
+                  <li key={s.id} className="flex min-w-0 items-center gap-2 rounded-xl bg-surface p-2">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-soft ring-1 ring-soft-edge text-primary">
+                      <IconRenderer name={s.icon} width={18} height={18} />
                     </span>
-                    <span className="min-w-0 flex-1 leading-tight">
-                      <span className="block text-[15px] font-black">{t(`subjects.${s.id}`)}</span>
-                      {first && (
-                        <span className="mt-0.5 block text-xs text-ink-3">
-                          {t('subscribe.mine.since', { date: new Date(first.at).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) })}
-                        </span>
-                      )}
-                    </span>
-                    <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-1 text-xs font-black text-primary">{t('subscribe.mine.active')}</span>
+                    <span className="truncate text-sm font-bold">{t(`subjects.${s.id}`)}</span>
                   </li>
-                )
-              })}
-            </ul>
+                ))}
+              </ul>
+              {since && <p className="mt-2 px-1 text-xs text-ink-3">{t('subscribe.mine.since', { date: since })}</p>}
+            </>
           ) : (
             <p className="mt-1 text-sm text-ink-3">{t('subscribe.mine.empty')}</p>
           )}
-          <Link to="/account/purchases" className="mt-3 flex items-center justify-between rounded-2xl bg-surface px-3 py-3 text-sm font-black text-primary">
-            {t('purchases.link')}
-            <IconRenderer name="arrow_left_outlined" width={18} height={18} />
-          </Link>
+          <div className="mt-3 flex flex-col divide-y divide-rule overflow-hidden rounded-2xl bg-surface">
+            <button type="button" onClick={() => showSubscribe({ step: 'code' })} className="flex items-center justify-between px-3 py-3 text-start text-sm font-black text-primary">
+              {t('subscribe.haveCode')}
+              <IconRenderer name="arrow_left_outlined" width={18} height={18} />
+            </button>
+            <Link to="/account/purchases" className="flex items-center justify-between px-3 py-3 text-sm font-black text-ink-2">
+              {t('purchases.link')}
+              <IconRenderer name="arrow_left_outlined" width={18} height={18} className="text-ink-3" />
+            </Link>
+          </div>
         </section>
 
         {/* التقرير الأسبوعي للأهل */}
@@ -175,8 +176,7 @@ export default function Account() {
         </section>
 
         {/* ادعُ صديقك */}
-        <section className={`${card} relative`}>
-          <span aria-hidden className="tape absolute -top-3 end-8 h-6 w-20 rotate-[4deg]" />
+        <section className={card}>
           <div className="flex items-center gap-2">
             <IconRenderer name="gift_outlined" width={24} height={24} className="text-primary" />
             <h2 className="text-[17px] font-black">{t('invite.title')}</h2>
@@ -226,12 +226,6 @@ export default function Account() {
           </div>
         </section>
 
-        {/* كود اشتراك */}
-        <button type="button" onClick={() => showSubscribe({ step: 'code' })} className={`${card} flex items-center gap-3 text-start`}>
-          <IconRenderer name="subscription_outlined" width={24} height={24} className="text-primary" />
-          <span className="flex-1 text-[15px] font-black">{t('subscribe.haveCode')}</span>
-          <IconRenderer name="arrow_left_outlined" width={18} height={18} className="text-ink-3" />
-        </button>
       </div>
     </main>
   )

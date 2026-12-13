@@ -1,3 +1,4 @@
+import { useScrollTop } from '@/hooks/use-scroll-top'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useHardwareBack } from './hooks/use-back-button'
 import AppShell from './layout/AppShell'
@@ -55,6 +56,7 @@ import RegisterVerify from './pages/register/RegisterVerify'
 // حالة خطوات التسجيل بـ module/auth/store/register-store.ts
 export default function App() {
   useHardwareBack()
+  useScrollTop()
   return (
     <Routes>
       {/* لحد ما تجهز الرئيسية، أي رابط تاني بيروح للدخول */}

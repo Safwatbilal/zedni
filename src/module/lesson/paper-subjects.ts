@@ -1,12 +1,13 @@
-import { RELIGION_UNITS, religionChapters, SCIENCE_UNITS, scienceChapters, subjectOfLesson, type Unit } from '@/module/home/data'
+import { PHYSCHEM_UNITS, physchemChapters, RELIGION_UNITS, religionChapters, SCIENCE_UNITS, scienceChapters, subjectOfLesson, type Unit } from '@/module/home/data'
 import { RELIGION_PARTS, RELIGION_SHUFFLE } from './content/religion/exam-parts'
+import { PHYSCHEM_PARTS, PHYSCHEM_SHUFFLE } from './content/physchem/exam-parts'
 import { EXAM_QUESTIONS, examQuestionOf } from './content/science/exam-questions'
 import type { LessonSection, SciChapter } from './types'
 
-// المواد اللي أقسام دروسها = أسئلة ورقة الفحص (العلوم والتربية الدينية): نفس الصفحات
+// المواد اللي أقسام دروسها = أسئلة ورقة الفحص (العلوم والتربية الدينية والفيزياء والكيمياء): نفس الصفحات
 // (الوحدة، الفصل، التدريب بأسئلة الفحص، الدرس) بتشتغل لكل وحدة منها من هون.
 
-export type PaperSubjectId = 'science' | 'religion'
+export type PaperSubjectId = 'science' | 'religion' | 'physics-chem'
 
 /** سؤال (أو جزء سؤال) من ورقة الفحص كبطاقة */
 export type PaperQuestion = {
@@ -32,7 +33,7 @@ export type PaperSubject = {
   /** الأسئلة اللي بتنخلط مع كل زيارة (ترتيب البنود وخيارات «اختر») */
   shuffle: number[]
   /** مفتاح الترجمة لنصوص التدريب الخاصة بالمادة */
-  tk: 'sciExam' | 'relExam'
+  tk: 'sciExam' | 'relExam' | 'pcExam'
 }
 
 export const PAPER_SUBJECTS: Record<PaperSubjectId, PaperSubject> = {
@@ -55,6 +56,16 @@ export const PAPER_SUBJECTS: Record<PaperSubjectId, PaperSubject> = {
     sectionQuestion: (s) => s.q ?? 0,
     shuffle: RELIGION_SHUFFLE,
     tk: 'relExam',
+  },
+  'physics-chem': {
+    id: 'physics-chem',
+    units: PHYSCHEM_UNITS,
+    chapters: physchemChapters,
+    flat: true,
+    questions: PHYSCHEM_PARTS,
+    sectionQuestion: (s) => s.q ?? 0,
+    shuffle: PHYSCHEM_SHUFFLE,
+    tk: 'pcExam',
   },
 }
 

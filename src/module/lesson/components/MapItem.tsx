@@ -24,7 +24,7 @@ function Branch({ node, num, cells, results, first, last, only }: { node: MapNod
         <>
           {!only && <span aria-hidden className={cn('absolute top-0 h-0.5 bg-ink/35', first ? 'start-1/2 end-0' : last ? 'start-0 end-1/2' : 'inset-x-0')} />}
           <span aria-hidden className="h-3 w-0.5 bg-ink/35" />
-          {node.edge && <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[12px] font-bold whitespace-nowrap text-primary">{node.edge}</span>}
+          {node.edge && <span className="rounded-md bg-soft ring-1 ring-soft-edge px-1.5 py-0.5 text-[12px] font-bold whitespace-nowrap text-primary">{node.edge}</span>}
           <span aria-hidden className="h-2.5 w-0.5 bg-ink/35" />
         </>
       )}

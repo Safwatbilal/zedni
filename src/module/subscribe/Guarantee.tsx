@@ -14,7 +14,7 @@ export default function Guarantee({ className, compact }: { className?: string; 
   const [open, setOpen] = useState(false)
   const short = compact && !open
   return (
-    <section className={cn('rounded-2xl bg-primary/6 p-3 ring-1 ring-primary/15', className)}>
+    <section className={cn('rounded-2xl bg-soft p-3 ring-1 ring-soft-edge', className)}>
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-black text-primary">
           <IconRenderer name="success_outlined" width={18} height={18} />

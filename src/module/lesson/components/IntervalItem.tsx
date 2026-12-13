@@ -5,7 +5,7 @@ import type { Explain, Item } from '../types'
 import { Card } from './explain/parts'
 import Feedback from './Feedback'
 import MathText from './MathText'
-import { ItemHead, ItemShell } from './shared'
+import { ItemHead, Printed, ItemShell } from './shared'
 
 type Interval = Extract<Item, { kind: 'interval' }>
 type Done = { pick: number; ok: boolean; gave?: boolean }
@@ -81,18 +81,20 @@ export default function IntervalItem({ item, onDone, onProgress }: { item: Inter
       }
     >
       <ItemHead item={item} />
-      <p className="mb-4 rounded-2xl bg-sheet-card p-4 text-[19px] leading-[2] font-bold shadow-sheet-card">
+      <Printed>
+      <p className="mb-4 rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}
       </p>
+      </Printed>
 
       <ol className="mb-3 flex flex-col gap-2">
         {TASKS.map((key, i) => {
           if (i > index) return null
           const d = done[i]
           return (
-            <li key={key} className={cn('flex items-center gap-2 rounded-xl px-3 py-2', i === active && 'bg-primary/8 ring-2 ring-primary/30')}>
+            <li key={key} className={cn('flex items-center gap-2 rounded-xl px-3 py-2', i === active && 'bg-soft ring-2 ring-primary/30')}>
               <span className="text-[17px] font-black text-primary">{i + 1})</span>
               <p className="flex-1 text-[17px] leading-[1.8] font-bold">{t(key)}</p>
               <span
@@ -121,7 +123,7 @@ export default function IntervalItem({ item, onDone, onProgress }: { item: Inter
               key={v}
               type="button"
               onClick={() => pick(v)}
-              className="flex flex-col items-center gap-0.5 rounded-2xl border-2 border-ink/15 bg-sheet-card px-2 py-2 active:scale-95"
+              className="flex flex-col items-center gap-0.5 rounded-xl border-[1.5px] border-rule bg-card px-2 py-2 transition-colors active:bg-sheet-card"
             >
               {/* شكل القوس متل الكتاب: بيفتح لجهة الحلول إذا مغلق، ولعكسها إذا مفتوح */}
               <span className="text-3xl leading-none font-black text-primary" dir="ltr">

@@ -1,6 +1,6 @@
 import { LESSONS } from '@/module/lesson/content'
 import { sectionKey } from '@/module/lesson/progress'
-import { MATH_BOOKS, UNIT_LESSONS } from './data'
+import { MATH_BOOKS, subjectOfLesson, UNIT_LESSONS, type SubjectId } from './data'
 
 type Sections = Record<string, unknown>
 
@@ -8,6 +8,12 @@ type Sections = Record<string, unknown>
 export const MATH_LESSON_IDS: string[] = Object.values(UNIT_LESSONS)
   .flatMap((u) => [...u.lessons.map((l) => l.id), u.exercisesId])
   .filter((id): id is string => !!id && !!LESSONS[id])
+
+/** دروس المادة الجاهزة (الرياضيات بترتيب الكتاب، والعلوم والدينية من رقم الدرس) */
+export function subjectLessonIds(sid: SubjectId): string[] {
+  if (sid === 'math') return MATH_LESSON_IDS
+  return Object.keys(LESSONS).filter((id) => subjectOfLesson(id) === sid)
+}
 
 /** الدرس بيخلص لما كل أقسامه تخلص */
 export const lessonDone = (id: string, sections: Sections) =>

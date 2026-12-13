@@ -602,7 +602,7 @@ export const rel_1_2: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 12,
           q: 'ذكر الله تعالى في القرآن قصصاً كثيرة.',
           points: [P('لتثبيت المؤمنين وترسيخ عقائدهم، كالإيمان بالبعث بعد الموت.', 'تثبيت المؤمنين', 'ترسيخ عقائدهم', 'ترسيخ')],
@@ -611,7 +611,7 @@ export const rel_1_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 14,
           q: 'استخدم القرآن الكريم أسلوب القصّة ليصل إلى عقل الإنسان وشعوره.',
           points: [P('لما للقصّة من قيمة تربويّة وقدرة على التأثير.', 'قيمه تربويه', 'التاثير')],
@@ -620,7 +620,7 @@ export const rel_1_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 14,
           q: 'القصّة القرآنيّة مصدر لإثارة الانتباه والتشويق.',
           points: [P('بسبب تنوّع الشخصيّات والأحداث فيها.', 'تنوع الشخصيات', 'تنوع')],
@@ -629,7 +629,7 @@ export const rel_1_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 14,
           q: 'يسهل فهم القصّة القرآنيّة والتفاعل معها.',
           points: [P('لأنّها تقدّم المعاني المجرّدة في وقائع محسوسة.', 'وقائع محسوسه', 'محسوسه')],
@@ -638,7 +638,7 @@ export const rel_1_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 14,
           q: 'تُفخَّم الراء في ﴿مُرْشِدًا﴾.',
           points: [P('لأنّها ساكنة وما قبلها مضموم.', 'قبلها مضموم', 'ساكنه وما قبلها مضموم')],
@@ -647,7 +647,7 @@ export const rel_1_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 14,
           q: 'تُرقَّق الراء في ﴿مِرْفَقًا﴾.',
           points: [P('لأنّها ساكنة وما قبلها مكسور.', 'قبلها مكسور', 'ساكنه وما قبلها مكسور')],

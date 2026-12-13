@@ -376,7 +376,7 @@ export const rel_4_2: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 78,
           q: 'الشهادتان أعظم أركان الإسلام.',
           points: [
@@ -388,7 +388,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 79,
           q: 'الإيمان يزيد وينقص.',
           points: [
@@ -399,7 +399,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 80,
           q: 'الإيمان أعلى مرتبة من الإسلام.',
           points: [P('لأنّه يحكم على النوايا وبواطن الأعمال.', 'النوايا', 'بواطن الاعمال')],
@@ -408,7 +408,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 79,
           q: 'الإسلام أعمّ من الإيمان.',
           points: [
@@ -419,7 +419,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 79,
           q: 'قد يُستعمل الإيمان بمعنى الإسلام، والإسلام بمعنى الإيمان.',
           points: [P('لوجود تداخل بين المعنيين.', 'تداخل')],
@@ -428,7 +428,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 78,
           q: 'شُرعت الزكاة.',
           points: [
@@ -439,7 +439,7 @@ export const rel_4_2: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 78,
           q: 'فرض الله تعالى الصيام.',
           points: [

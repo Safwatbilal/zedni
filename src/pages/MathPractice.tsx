@@ -1,3 +1,5 @@
+import { ScopeButton, ScopeSheet } from '@/module/lesson/components/ScopePicker'
+import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
@@ -50,47 +52,38 @@ export default function MathPractice() {
   const all = scopeLessons(units)
   const open = all.filter(canOpen)
 
-  const set = (next: string[]) => setParams(next.length ? { units: ALL_UNITS.filter((k) => next.includes(k)).join(',') } : {}, { replace: true })
-  const toggle = (k: string) => set(units.includes(k) ? units.filter((u) => u !== k) : [...units, k])
-  const chip = (on: boolean) =>
-    cn('h-10 shrink-0 rounded-full px-4 text-sm font-black transition active:scale-95', on ? 'bg-primary text-primary-foreground shadow-[0_3px_0_rgb(0_0_0/0.15)]' : 'bg-sheet-card text-ink-2 ring-1 ring-rule')
-
+  // كل الوحدات = «الكتابان كلّهما» (بلا units بالرابط)
+  const set = (next: string[]) => setParams(next.length && next.length < ALL_UNITS.length ? { units: ALL_UNITS.filter((k) => next.includes(k)).join(',') } : {}, { replace: true })
+  const [scopeOpen, setScopeOpen] = useState(false)
+  // نص الزر: الكل / «الجبر كلّه» / «الجبر 2» / «3 وحدات»
+  const wholeBook = MATH_BOOKS.find((b) => b.units.length === units.length && b.units.every((u) => units.includes(`${b.id}-${u.n}`)))
+  const scopeLabel = !units.length
+    ? t('mathExam.all')
+    : wholeBook
+      ? t('mathExam.wholeBook', { book: wholeBook.title })
+      : units.length === 1
+        ? `${MATH_BOOKS.find((b) => b.id === units[0].split('-')[0])?.title} ${units[0].split('-')[1]}`
+        : t('sciExam.unitsCount', { n: units.length })
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={t('mathExam.practiceTitle')} />
+      <PageHeader title={t('mathExam.practiceHeader')} />
       <section className="px-4 pt-4">
         {!owned && <SubscribeStrip subject="math" />}
-        <h3 className="text-[15px] font-black">{t('mathExam.scope')}</h3>
-        <button type="button" aria-pressed={!units.length} onClick={() => set([])} className={cn(chip(!units.length), 'mt-2')}>
-          {t('mathExam.all')}
-        </button>
-        {MATH_BOOKS.map((b) => {
-          const keys = b.units.map((u) => `${b.id}-${u.n}`)
-          const whole = keys.every((k) => units.includes(k)) && units.length === keys.length
-          return (
-            <div key={b.id} className="mt-3">
-              <div className="flex flex-wrap gap-2">
-                <button type="button" aria-pressed={whole} onClick={() => set(keys)} className={chip(whole)}>
-                  {t('mathExam.wholeBook', { book: b.title })}
-                </button>
-                {b.units.map((u) => {
-                  const k = `${b.id}-${u.n}`
-                  return (
-                    <button key={k} type="button" aria-pressed={units.includes(k)} onClick={() => toggle(k)} className={cn(chip(units.includes(k)), 'w-10 px-0')}>
-                      {u.n}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
-        <p className="mt-2 text-xs text-ink-3">
-          {units.length
-            ? units.map((k) => { const [b, n] = k.split('-'); const book = MATH_BOOKS.find((x) => x.id === b)!; return `${book.title} ${n}: ${book.units.find((u) => String(u.n) === n)?.title}` }).join('، ')
-            : t('mathExam.practiceText')}
-        </p>
-        {!owned && <p className="mt-1 text-xs font-bold text-primary">{t('mathExam.freeOnly')}</p>}
+        {/* «من أين الأسئلة؟»: زر واحد بشكل زر تبديل الصف، والكتب ووحداتها بلوحة من تحت */}
+        <ScopeButton open={scopeOpen} onClick={() => setScopeOpen(true)} label={scopeLabel} />
+        <ScopeSheet
+          open={scopeOpen}
+          onClose={() => setScopeOpen(false)}
+          allLabel={t('mathExam.all')}
+          groups={MATH_BOOKS.map((b) => ({
+            title: b.title,
+            wholeLabel: t('mathExam.wholeBook', { book: b.title }),
+            units: b.units.map((u) => ({ key: `${b.id}-${u.n}`, label: t('mathExam.unitN', { n: u.n }), sub: u.title })),
+          }))}
+          value={units}
+          onApply={set}
+        />
+        {!owned && <p className="mt-2 text-xs font-bold text-primary">{t('mathExam.freeOnly')}</p>}
       </section>
 
       <h3 className="px-4 pt-6 text-lg font-black">{t('mathExam.questionsTitle')}</h3>
@@ -141,7 +134,7 @@ export function MathPracticeCard({ units, text, className }: { units: string[]; 
   return (
     <Link
       to={`/subject/math/practice${scopeQuery(units)}`}
-      className={cn('flex items-center gap-3 rounded-2xl bg-accent p-4 text-ink shadow-sheet-card ring-1 ring-primary/15 active:scale-[0.98]', className)}
+      className={cn('flex items-center gap-3 rounded-2xl bg-soft p-4 text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)}
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
         <IconRenderer name="test_outlined" width={24} height={24} />
@@ -151,7 +144,7 @@ export function MathPracticeCard({ units, text, className }: { units: string[]; 
         <span className="mt-1 block text-[13px] text-ink-2">{text}</span>
         <span className="mt-2 flex flex-wrap gap-1">
           {MATH_QUESTIONS.map((q) => (
-            <span key={q.n} className="rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-black text-primary ring-1 ring-primary/15">
+            <span key={q.n} className="rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-black text-primary ring-1 ring-soft-edge">
               {q.short}
             </span>
           ))}

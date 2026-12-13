@@ -5,8 +5,10 @@ import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import { subjectOfLesson } from '@/module/home/data'
 import { paperOfLesson } from '@/module/lesson/paper-subjects'
+import { visitCount } from '@/module/lesson/practice'
 import { useCanOpenLesson } from '@/module/home/store'
-import ExamQuestionCard from '@/module/lesson/components/ExamQuestionCard'
+import ExamQuestionCard, { QuestionGroups } from '@/module/lesson/components/ExamQuestionCard'
+import { noMarksLesson } from '@/module/lesson/components/rules-context'
 import MistakesCard from '@/module/lesson/components/MistakesCard'
 import { MATH_QUESTIONS } from '@/module/lesson/content/math-exam'
 import MathText from '@/module/lesson/components/MathText'
@@ -53,7 +55,7 @@ export default function Lesson() {
 
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <PageHeader title={lesson.title} />
+      <PageHeader title={t('lesson.header')} heading={lesson.title} />
       {lessonMistakes > 0 && (
         <MistakesCard title={t('mistakes.lessonTitle')} count={lessonMistakes} to={`/mistakes/run?lesson=${lesson.id}`} cta={t('mistakes.fixIt')} compact />
       )}
@@ -61,18 +63,17 @@ export default function Lesson() {
         // العلوم والتربية الدينية: كل قسم سؤال (أو جزء سؤال) من ورقة الفحص بترتيبها
         <>
           <h3 className="px-4 pt-5 text-lg font-black">{t('sciExam.sectionsTitle')}</h3>
-          <p className="px-4 pt-0.5 text-sm text-ink-3">{t(ps.tk === 'relExam' ? 'relExam.sectionsHint' : 'sciExam.sectionsHint')}</p>
-          <ol className="flex flex-col gap-3 px-4 pt-3">
-            {lesson.sections.map((s, i) => {
+          <p className="px-4 pt-0.5 text-sm text-ink-3">{t(ps.tk === 'sciExam' ? 'sciExam.sectionsHint' : `${ps.tk}.sectionsHint`)}</p>
+          <QuestionGroups
+            rows={lesson.sections.flatMap((s, i) => {
               const q = ps.questions.find((x) => x.n === ps.sectionQuestion(s))
-              if (!q) return null
-              return (
-                <li key={s.title}>
-                  <ExamQuestionCard q={q} count={s.items.length} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
-                </li>
-              )
+              return q ? [{ s, i, q }] : []
             })}
-          </ol>
+            question={(r) => r.q}
+            render={({ s, i, q }, sub) => (
+              <ExamQuestionCard q={q} sub={sub} noMarks={noMarksLesson(lesson.id)} count={visitCount(s.items)} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
+            )}
+          />
         </>
       ) : (
         // الرياضيات: «تعلّم» (القاعدة من الكتاب) بكرت، وتحته أقسام ورقة الامتحان بترتيبها
@@ -86,7 +87,7 @@ export default function Lesson() {
               if (!q) return null
               return (
                 <li key={s.title}>
-                  <ExamQuestionCard q={q} label={q.label} count={s.items.length} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
+                  <ExamQuestionCard q={q} noMarks={noMarksLesson(lesson.id)} label={q.label} count={s.items.length} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
                 </li>
               )
             })}
@@ -98,9 +99,9 @@ export default function Lesson() {
       {examQs.length > 0 && (
         <Link
           to={`/lesson/${lesson.id}/exams`}
-          className="mx-4 mt-5 flex items-center gap-3 rounded-2xl bg-accent p-4 text-ink shadow-sheet-card active:scale-[0.98]"
+          className="mx-4 mt-5 flex items-center gap-3 rounded-2xl bg-soft p-4 text-ink shadow-sheet-card active:scale-[0.98]"
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-soft ring-1 ring-soft-edge text-primary">
             <IconRenderer name="certificate_outlined" width={24} height={24} />
           </span>
           <span className="min-w-0 flex-1 leading-tight">
@@ -122,19 +123,20 @@ function RulesCard({ rules }: { rules: { page: string; lines: string[] } }) {
   const [open, setOpen] = useState(false)
   if (!rules.lines.length) return null
   return (
-    <section className="mx-4 mt-4 overflow-hidden rounded-2xl bg-primary/8 ring-1 ring-primary/15">
+    <section className="mx-4 mt-4 overflow-hidden rounded-2xl bg-soft ring-1 ring-soft-edge">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 p-3.5 text-start">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-primary ring-1 ring-primary/20">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-primary ring-1 ring-soft-edge">
           <IconRenderer name="textbook_outlined" width={22} height={22} />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block text-[16px] font-black">{t('mathExam.rulesTitle')}</span>
-          <span className="mt-1 block text-[13px] text-ink-3">{t('mathExam.rulesHint', { page: rules.page })}</span>
+          {/* حالياً بلا أرقام صفحات:
+          <span className="mt-1 block text-[13px] text-ink-3">{t('mathExam.rulesHint', { page: rules.page })}</span> */}
         </span>
         <IconRenderer name={open ? 'arrow_up_outlined' : 'arrow_down_outlined'} width={18} height={18} className="shrink-0 text-primary" />
       </button>
       {open && (
-        <ul className="flex flex-col gap-2 border-t border-primary/15 bg-surface/60 px-4 py-3">
+        <ul className="flex flex-col gap-2 border-t border-soft-edge bg-surface/60 px-4 py-3">
           {rules.lines.map((l) => (
             <li key={l} className="flex gap-2 text-[14.5px] leading-7 text-ink-2">
               <span aria-hidden className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />

@@ -6,7 +6,7 @@ import { GraphLegend, GraphSvg, LINE_COLORS } from './explain/Graph'
 import { Card } from './explain/parts'
 import Feedback from './Feedback'
 import MathText from './MathText'
-import { ItemHead, ItemShell } from './shared'
+import { ItemHead, Printed, ItemShell } from './shared'
 
 type Plot = Extract<Item, { kind: 'plot' }>
 type Pt = { x: number; y: number }
@@ -119,12 +119,14 @@ export default function PlotItem({ item, onDone, onProgress }: { item: Plot; onD
       }
     >
       <ItemHead item={item} />
-      <p className="mb-4 rounded-2xl bg-sheet-card p-4 text-[19px] leading-[2] font-bold shadow-sheet-card">
+      <Printed>
+      <p className="mb-4 rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}
         <span className="mt-1 block text-[15px] text-ink-3">{t('lesson.required')}</span>
       </p>
+      </Printed>
 
       <ol className="mb-3 flex flex-col gap-2">
         {item.tasks.map((tk, i) => {
@@ -132,7 +134,7 @@ export default function PlotItem({ item, onDone, onProgress }: { item: Plot; onD
           const d = done[i]
           const active = i === index && feedback === null
           return (
-            <li key={i} className={cn('flex items-start gap-2 rounded-xl px-3 py-2', active && 'bg-primary/8 ring-2 ring-primary/30')}>
+            <li key={i} className={cn('flex items-start gap-2 rounded-xl px-3 py-2', active && 'bg-soft ring-2 ring-primary/30')}>
               <span className="text-[17px] font-black text-primary">{i + 1})</span>
               <div className="flex-1">
                 <p className="text-[17px] leading-[1.8] font-bold">

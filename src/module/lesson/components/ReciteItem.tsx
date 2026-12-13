@@ -14,14 +14,14 @@ type Recite = Extract<Item, { kind: 'recite' }>
 function ReciteLines({ r }: { r: ReciteResult }) {
   const t = useT()
   return (
-    <div className="rounded-2xl bg-sheet-card p-4 shadow-sheet-card">
+    <div className="rounded-2xl bg-card p-4 shadow-sheet-card">
       <p className="mb-2 flex items-center gap-2 text-[15px] font-black text-primary">
         {t('answer.correct')}
         <span className="ms-auto text-xs font-bold text-ink-3">{t('recite.got', { got: r.got, total: r.total })}</span>
       </p>
       <div className="flex flex-col gap-2">
         {r.lines.map((ws, i) => (
-          <p key={i} className="text-[19px] leading-[2.1] font-bold">
+          <p key={i} className="text-[18px] leading-[2.1] font-bold">
             {ws.map((w, j) => (
               <span key={j}>
                 <span className={cn(!w.ok && 'rounded-md bg-bad-soft px-0.5 text-bad underline decoration-2 underline-offset-[6px]')}>{w.word}</span>{' '}

@@ -488,7 +488,7 @@ export const rel_4_1: LessonContent = {
       items: [
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 75,
           q: 'العقيدة الإسلاميّة مبرّأة من كلّ نقص.',
           points: [
@@ -499,7 +499,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 75,
           q: 'العقيدة الإسلاميّة محفوظة بحفظ الله تعالى.',
           points: [
@@ -512,7 +512,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 75,
           q: 'العقيدة الإسلاميّة تتّفق مع العقل السليم.',
           points: [
@@ -525,7 +525,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 75,
           q: 'العقيدة الإسلاميّة تدعو لإعمال الفكر والتبصّر، ونبذ التقليد الأعمى.',
           points: [
@@ -536,7 +536,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 75,
           q: 'العقيدة الإسلاميّة موافقة للفطرة.',
           points: [
@@ -547,7 +547,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 76,
           q: 'العقيدة الإسلاميّة تجعل الإنسان قويّاً عزيزاً.',
           points: [
@@ -558,7 +558,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 76,
           q: 'العقيدة الإسلاميّة تُخرج النفس الإنسانيّة من الحيرة والقلق.',
           points: [
@@ -569,7 +569,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 76,
           q: 'العقيدة الإسلاميّة وسيلة لضبط الغرائز وتقويم السلوك.',
           points: [
@@ -580,7 +580,7 @@ export const rel_4_1: LessonContent = {
         },
         {
           kind: 'recall',
-          ask: 'reason',
+          ask: 'cause',
           page: 76,
           q: 'العقيدة الإسلاميّة تملأ وجدان الإنسان محبّة لله تعالى ورسوله ﷺ.',
           points: [

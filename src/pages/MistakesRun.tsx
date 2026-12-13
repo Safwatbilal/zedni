@@ -1,69 +1,40 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { useGoBack } from '@/hooks/use-go-back'
+import { useState } from 'react'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { useT } from '@/lib/i18n'
-import ItemView, { RunShell, SectionLine } from '@/module/lesson/components/ItemView'
-import { AnswerContext, RulesContext } from '@/module/lesson/components/rules-context'
-import SectionDone from '@/module/lesson/components/SectionDone'
+import SheetRun from '@/module/lesson/components/SheetRun'
 import { LESSONS } from '@/module/lesson/content'
 import { sortedMistakes, useMistakes } from '@/module/lesson/mistakes'
+import type { Entry } from '@/module/lesson/practice'
+import { subjectOfLesson } from '@/module/home/data'
 
-// /mistakes/run?lesson=… — تصحيح الأخطاء: البنود اللي غلط فيها الطالب، مرة وحدة.
-// اللي بينحل صح بينشال من الأخطاء، والباقي بيضل لمرة جاية. بلا درجات (الدرجة للمحاولة الأولى بس).
+// /mistakes/run?lesson=… أو ?subject=… — تصحيح الأخطاء على الورقة متل «تدرّب»: البنود اللي غلط فيها الطالب.
+// اللي بينحل صح بينشال من الأخطاء، والباقي بيضل لمرة جاية.
 export default function MistakesRun() {
   const t = useT()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const [params] = useSearchParams()
   const lessonId = params.get('lesson') ?? undefined
+  const subject = params.get('subject') ?? undefined
   const back = lessonId ? `/lesson/${lessonId}` : '/mistakes'
-  const remove = useMistakes((s) => s.remove)
   // نسخة ثابتة من الأخطاء وقت الفتح، كرمال ما تتغيّر القائمة وهو عم يحل
-  const [refs] = useState(() => sortedMistakes(useMistakes.getState().items, lessonId).filter((r) => LESSONS[r.lessonId]?.sections[r.si]?.items[r.ii]))
-  const [index, setIndex] = useState(0)
-  const [partial, setPartial] = useState(0)
-  const [fixed, setFixed] = useState(0)
-  const [startedAt] = useState(() => Date.now())
-  const [endedAt, setEndedAt] = useState(0)
-  const record = useCallback(() => {}, [])
-  const answerCtx = useMemo(() => ({ record, scoring: false }), [record])
-
-  if (!refs.length) return <Navigate to={back} replace />
-  const done = index >= refs.length
-  const ref = refs[index]
-  const lesson = ref && LESSONS[ref.lessonId]
-  const sec = ref && lesson.sections[ref.si]
-
-  const finishItem = (perfect: boolean) => {
-    if (perfect) {
-      remove(ref)
-      setFixed((n) => n + 1)
+  const [state] = useState(() => {
+    const refs = sortedMistakes(useMistakes.getState().items, lessonId).filter((r) => LESSONS[r.lessonId]?.sections[r.si]?.items[r.ii] && (!subject || subjectOfLesson(r.lessonId) === subject))
+    return {
+      entries: refs.map((r): Entry => ({ item: LESSONS[r.lessonId].sections[r.si].items[r.ii], ref: { lessonId: r.lessonId, si: r.si, ii: r.ii } })),
+      notes: lessonId ? undefined : refs.map((r) => LESSONS[r.lessonId].title),
     }
-    setPartial(0)
-    if (index + 1 >= refs.length) setEndedAt(Date.now())
-    setIndex((i) => i + 1)
-  }
+  })
 
+  if (!state.entries.length) return <Navigate to={back} replace />
   return (
-    <AnswerContext.Provider value={answerCtx}>
-      <RunShell progress={done ? 1 : (index + partial) / refs.length} count={done ? undefined : `${index + 1}/${refs.length}`} closeTo={back}>
-        {done ? (
-          <SectionDone
-            heading={t('mistakes.doneTitle')}
-            title={lessonId ? LESSONS[lessonId].title : t('mistakes.all')}
-            scoreLabel={t('mistakes.fixed')}
-            score={fixed}
-            max={refs.length}
-            right={fixed}
-            seconds={Math.round(((endedAt || Date.now()) - startedAt) / 1000)}
-            onBack={() => navigate(back, { replace: true })}
-            backLabel={t(lessonId ? 'lesson.backToLesson' : 'mistakes.backToList')}
-          />
-        ) : (
-          <RulesContext.Provider value={lesson.rules}>
-            <SectionLine title={sec.title} page={sec.page} extra={!lessonId && <p className="truncate text-xs text-ink-3">{lesson.title}</p>} />
-            <ItemView key={index} item={sec.items[ref.ii]} onDone={finishItem} onProgress={setPartial} />
-          </RulesContext.Provider>
-        )}
-      </RunShell>
-    </AnswerContext.Provider>
+    <SheetRun
+      entries={state.entries}
+      notes={state.notes}
+      title={subject ? t(`subjects.${subject}` as 'subjects.math') : t('nav.mistakes')}
+      closeTo={back}
+      onBack={() => goBack(back)}
+      doneLabel={{ heading: t('mistakes.doneTitle'), back: t(lessonId ? 'lesson.backToLesson' : 'mistakes.backToList') }}
+    />
   )
 }
