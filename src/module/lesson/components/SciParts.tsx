@@ -1,0 +1,219 @@
+import { useContext, type ReactNode } from 'react'
+import { IconRenderer } from '@/assets/icons/iconRenderer'
+import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { type CellResult, type Status } from '../grade'
+import { imgSrc, statusClass } from './sci-style'
+import type { Img, Item, Point } from '../types'
+import { VoiceDock } from './AnswerInput'
+import type { Voice } from './voice'
+import Feedback from './Feedback'
+import MathText from './MathText'
+import { AnswerContext } from './rules-context'
+import { ItemShell } from './shared'
+
+// قطع مشتركة لأسئلة العلوم: الإرسال، الألوان بعد التصحيح (أخضر صح، أحمر غلط، رمادي ما انجاوب)،
+// كرت «الإجابة الصحيحة»، الصورة، وخانات مرقّمة بيعبّيها زر الصوت تحت.
+
+/** رقم الخانة بدائرة */
+export function NumBadge({ n, status = 'idle', className }: { n: number; status?: Status | 'idle'; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'grid size-7 shrink-0 place-items-center rounded-full text-[14px] font-black tabular-nums',
+        status === 'idle' ? 'bg-primary text-primary-foreground' : status === 'ok' ? 'bg-[#3f9a30] text-white' : status === 'wrong' ? 'bg-[#b8361d] text-white' : 'bg-ink/25 text-white',
+        className,
+      )}
+    >
+      {n}
+    </span>
+  )
+}
+
+/** صورة من الكتاب بنسبتها، و children فوقها (مستطيلات المسمّيات) */
+export function SciImage({ img, children, className }: { img: Img; children?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('relative mx-auto w-full overflow-hidden rounded-2xl bg-surface ring-1 ring-rule', className)} style={{ aspectRatio: `${img.w} / ${img.h}`, maxWidth: img.w }} dir="ltr">
+      <img src={imgSrc(img)} alt="" className="absolute inset-0 size-full object-contain" draggable={false} />
+      {children}
+    </div>
+  )
+}
+
+/** نص السؤال متل باقي الأنواع: كل \n سطر */
+export function QText({ text, className }: { text: string; className?: string }) {
+  return (
+    <h2 className={cn('mb-4 text-[19px] leading-[1.9] font-bold', className)}>
+      {text.split('\n').map((line, i) => (
+        <MathText key={i} text={line} className="block" />
+      ))}
+    </h2>
+  )
+}
+
+/** «الإجابة الصحيحة»: بنود الجواب الرسمي (مرقّمة)، والخلاصة why، ودرجة الطالب */
+export function CorrectCard({ lines, why, score, max, okAt, numbered = true }: { lines: string[]; why?: string; score?: number; max?: number; okAt?: boolean[]; numbered?: boolean }) {
+  const t = useT()
+  return (
+    <div className="mt-5 animate-[pop_0.25s_ease-out] rounded-2xl bg-sheet-card p-4 shadow-sheet-card">
+      <div className="mb-2 flex items-center gap-2">
+        <IconRenderer name="textbook_outlined" width={18} height={18} className="text-primary" />
+        <p className="text-[15px] font-black text-primary">{t('answer.correct')}</p>
+        {max !== undefined && score !== undefined && (
+          <span className={cn('ms-auto rounded-full px-2.5 py-0.5 text-xs font-black text-white', score >= max ? 'bg-[#3f9a30]' : score > 0 ? 'bg-[#c9851a]' : 'bg-[#b8361d]')}>
+            {t('answer.score', { score, max })}
+          </span>
+        )}
+      </div>
+      <ol className="flex flex-col gap-1.5">
+        {lines.map((l, i) => (
+          <li key={i} className="flex items-start gap-2 text-[16px] leading-[1.8] font-bold">
+            {numbered && <span className="mt-1 min-w-5 text-center text-[13px] font-black text-ink-3 tabular-nums">{i + 1}</span>}
+            <MathText text={l} className="flex-1" />
+            {okAt?.[i] && <IconRenderer name="tick_outlined" width={18} height={18} className="mt-1.5 shrink-0 text-good-strong" />}
+          </li>
+        ))}
+      </ol>
+      {why && <p className="mt-3 border-t border-rule pt-3 text-[15px] leading-[1.9] text-ink-2"><MathText text={why} /></p>}
+    </div>
+  )
+}
+
+/** خلاصة الكتاب (why) بعد التصحيح، للأسئلة اللي جوابها الصح ظاهر بالخانات نفسها */
+export function WhyCard({ why }: { why?: string }) {
+  const t = useT()
+  if (!why) return null
+  return (
+    <div className="mt-5 animate-[pop_0.25s_ease-out] rounded-2xl bg-sheet-card p-4 shadow-sheet-card">
+      <p className="mb-1.5 flex items-center gap-2 text-[15px] font-black text-primary">
+        <IconRenderer name="magic_outlined" width={18} height={18} />
+        {t('lesson.explainTitle')}
+      </p>
+      <p className="text-[15px] leading-[1.9] text-ink-2">
+        <MathText text={why} />
+      </p>
+    </div>
+  )
+}
+
+export type Graded = { score: number; revealed: boolean }
+
+/**
+ * إطار أسئلة العلوم: قبل الإرسال «تحقّق» + «لا أعرف»، وبعده النتيجة (Feedback) بالدرجة الجزئية.
+ * الدرجة بتنسجّل بنفس طريق الرياضيات (AnswerContext)، و onDone(perfect) للأخطاء والتقدّم.
+ */
+export function SciShell({
+  item,
+  max,
+  graded,
+  canSend,
+  onSend,
+  onReveal,
+  answer,
+  onDone,
+  voice,
+  children,
+}: {
+  item: Item
+  max: number
+  graded: Graded | null
+  canSend: boolean
+  onSend: () => void
+  onReveal: () => void
+  /** الإجابة الصحيحة للوحة الشرح */
+  answer: ReactNode
+  onDone: (perfect: boolean) => void
+  /** وين بيروح الصوت (زر التسجيل بالشريط تحت) */
+  voice?: Voice
+  children: ReactNode
+}) {
+  const t = useT()
+  const exam = useContext(AnswerContext).exam
+  const ok = !!graded && graded.score >= max
+  return (
+    <ItemShell
+      bottom={
+        graded ? (
+          <Feedback ok={ok} page={item.page} mark={max} gained={graded.score} why={item.why} explain={item.explain} answer={answer} revealed={graded.revealed} onNext={() => onDone(ok)} />
+        ) : (
+          <VoiceDock
+            voice={voice}
+            actions={(stop) => (
+              <>
+                {!exam && (
+                  <button
+                    type="button"
+                    onClick={() => (stop(), onReveal())}
+                    className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-sheet-card px-4 text-[15px] font-bold text-primary active:scale-[0.98]"
+                  >
+                    <IconRenderer name="magic_outlined" width={19} height={19} />
+                    {t('lesson.showWhy')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={!canSend}
+                  onClick={() => (stop(), onSend())}
+                  className="h-12 flex-1 rounded-2xl bg-primary text-[16px] font-black text-primary-foreground shadow-[0_3px_0_#b8361d] active:translate-y-0.5 active:shadow-none disabled:opacity-40 disabled:shadow-none"
+                >
+                  {t('answer.check')}
+                </button>
+              </>
+            )}
+          />
+        )
+      }
+    >
+      {children}
+    </ItemShell>
+  )
+}
+
+/** خانات مرقّمة (رسمة/مخطط): كل خانة كتابة، وبعد التصحيح لونها وشو قال والجواب الصح */
+export function CellList({
+  cells,
+  setCells,
+  results,
+  answers,
+  onFocus,
+  active,
+}: {
+  cells: string[]
+  setCells: (c: string[]) => void
+  results: CellResult[] | null
+  answers: Point[]
+  onFocus?: (i: number) => void
+  active?: number | null
+}) {
+  const t = useT()
+  return (
+    <ol className="flex flex-col gap-2">
+      {cells.map((c, i) => {
+        const r = results?.[i]
+        return (
+          <li key={i} className={cn('flex items-start gap-2 rounded-2xl border-2 p-2', statusClass(r?.status ?? 'idle'), !r && active === i && 'border-primary ring-4 ring-primary/15')}>
+            <NumBadge n={i + 1} status={r?.status ?? 'idle'} className="mt-1.5" />
+            {r ? (
+              <div className="min-w-0 flex-1 py-1 text-[16px] leading-[1.7] font-bold">
+                {r.status === 'missing' ? <span>{t('answer.empty')}</span> : <span className={cn(r.status === 'wrong' && 'line-through decoration-2')}>{r.said}</span>}
+                {r.status !== 'ok' && (
+                  <span className="mt-0.5 block text-good">
+                    <MathText text={answers[i].text} />
+                  </span>
+                )}
+              </div>
+            ) : (
+              <input
+                value={c}
+                onFocus={() => onFocus?.(i)}
+                onChange={(e) => setCells(cells.map((x, j) => (j === i ? e.target.value : x)))}
+                placeholder={t('answer.placeholderCell')}
+                className="h-10 min-w-0 flex-1 bg-transparent px-1 text-[17px] font-bold outline-none placeholder:font-normal placeholder:text-ink-3/60"
+              />
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}

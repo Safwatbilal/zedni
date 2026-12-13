@@ -1,0 +1,144 @@
+import { useMemo, useState } from 'react'
+import { cn } from '@/lib/utils'
+import type { Blank, Item, Seg } from '../types'
+import Feedback from './Feedback'
+import MathText, { Frac } from './MathText'
+import { ItemHead, ItemShell } from './shared'
+
+type Complete = Extract<Item, { kind: 'complete' }>
+type Filled = { tile: string; ok: boolean; gave?: boolean }
+
+const isMath = (s: string) => s.split('$').every((c, i) => i % 2 === 1 || !c.trim())
+/** سطر كله رياضيات (بلا كلام عربي، ولا بفراغاته) بينعرض من اليسار لليمين */
+const isMathLine = (segs: Seg[], blanks: Blank[]) => segs.every((s) => (typeof s === 'string' ? isMath(s) : isMath(blanks[s.blank].answer)))
+
+/** بسطر فيه كلام عربي: المعادلة مع فراغاتها (اللي جوابها رقم) بتنلم بوحدة LTR وحدة،
+ *  وإلا بينقلب ترتيبها بالسطر العربي (متل «= 27/4 [6.75]» بدل «27/4 = [6.75]») */
+const segMath = (s: Seg, blanks: Blank[]) => (typeof s === 'string' ? s.trim() !== '' && isMath(s) : isMath(blanks[s.blank].answer))
+const mathRuns = (segs: Seg[], blanks: Blank[]) => {
+  const runs: { math: boolean; segs: [Seg, number][] }[] = []
+  segs.forEach((s, i) => {
+    const m = segMath(s, blanks)
+    const last = runs[runs.length - 1]
+    if (last && last.math === m) last.segs.push([s, i])
+    else runs.push({ math: m, segs: [[s, i]] })
+  })
+  return runs
+}
+
+// أكمل الفراغات: الفراغات بتتعبّى بالترتيب، كل فراغ بينفحص أول ما يكبس قطعة، وإله درجته متل السلّم
+export default function CompleteItem({ item, onDone, onProgress }: { item: Complete; onDone: (perfect: boolean) => void; onProgress?: (p: number) => void }) {
+  // القطع بترتيب عشوائي (بالمحتوى أول قطعة غالباً جواب أول فراغ)
+  const tiles = useMemo(() => {
+    const a = [...item.tiles]
+    for (let k = a.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1))
+      ;[a[k], a[r]] = [a[r], a[k]]
+    }
+    return a
+  }, [item])
+  const [filled, setFilled] = useState<Filled[]>([])
+  const [feedback, setFeedback] = useState<null | boolean>(null)
+  const index = filled.length - (feedback === null ? 0 : 1)
+  const blank = item.blanks[index]
+
+  const pick = (tile: string) => {
+    const ok = tile === blank.answer
+    setFilled((f) => [...f, { tile, ok }])
+    setFeedback(ok)
+  }
+  // «لا أعرف»: الفراغ بيتعبّى بالصح بس بينحسب غلط
+  const reveal = () => {
+    setFilled((f) => [...f, { tile: blank.answer, ok: false, gave: true }])
+    setFeedback(false)
+  }
+  const next = () => {
+    setFeedback(null)
+    onProgress?.(filled.length / item.blanks.length)
+    if (filled.length >= item.blanks.length) onDone(filled.every((f) => f.ok))
+  }
+
+  const box = (i: number) => {
+    const f = filled[i]
+    const live = i === index && feedback !== null
+    const active = i === index && feedback === null
+    // الغلط: وقت النتيجة بيبيّن شو اختار، وبعدها بيبيّن الصح
+    const text = f ? (f.ok || live ? f.tile : item.blanks[i].answer) : ''
+    return (
+      <span
+        className={cn(
+          'mx-1 inline-flex h-11 min-w-14 items-center justify-center rounded-xl border-2 px-2 align-middle text-[20px] font-bold',
+          !f && 'border-dashed border-ink/25 bg-surface',
+          active && 'animate-pulse border-primary bg-primary/8',
+          f?.ok && 'border-good-strong bg-good-soft text-good',
+          f && !f.ok && 'border-bad bg-bad-soft text-bad',
+          f && !f.ok && live && 'animate-[shake_0.3s]',
+        )}
+      >
+        <MathText text={text} />
+      </span>
+    )
+  }
+
+  return (
+    <ItemShell
+      onReveal={blank ? reveal : undefined}
+      bottom={
+        feedback !== null &&
+        blank && (
+          <Feedback
+            ok={feedback}
+            page={item.page}
+            mark={blank.mark}
+            why={blank.why ?? item.why}
+            explain={blank.explain ?? item.explain}
+            answer={<MathText text={blank.answer} />}
+            revealed={!!filled[index]?.gave}
+            onNext={next}
+          />
+        )
+      }
+    >
+      <ItemHead item={item} />
+      {item.q && (
+        <h2 className="mb-3 text-[19px] font-bold">
+          {item.q.split('\n').map((line, i) => (
+            <MathText key={i} text={line} className="block" />
+          ))}
+        </h2>
+      )}
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-sheet-card p-4 shadow-sheet-card">
+        {item.lines.map((segs, li) => {
+          const mathLine = isMathLine(segs, item.blanks)
+          const piece = (s: Seg, si: number) =>
+            typeof s === 'string' ? (
+              <MathText key={si} text={s} />
+            ) : s.den ? (
+              <Frac key={si} n={box(s.blank)} d={<span className="text-[21px]">{s.den}</span>} className="text-[1em]" />
+            ) : (
+              <span key={si}>{box(s.blank)}</span>
+            )
+          return (
+            <p key={li} dir={mathLine ? 'ltr' : undefined} className={cn('text-[21px] leading-[2.4] font-bold', mathLine && 'text-center')}>
+              {mathLine ? segs.map(piece) : mathRuns(segs, item.blanks).map((run, ri) => (run.math ? <bdi key={ri} dir="ltr">{run.segs.map(([s, si]) => piece(s, si))}</bdi> : run.segs.map(([s, si]) => piece(s, si))))}
+            </p>
+          )
+        })}
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-2.5">
+        {tiles.map((tile) => (
+          <button
+            key={tile}
+            type="button"
+            disabled={feedback !== null || !blank}
+            onClick={() => pick(tile)}
+            className="min-h-14 min-w-18 rounded-2xl border-2 border-b-[5px] border-ink/15 bg-surface px-4 text-[20px] font-bold transition-transform active:translate-y-1 active:border-b-2 disabled:opacity-50"
+          >
+            <MathText text={tile} />
+          </button>
+        ))}
+      </div>
+    </ItemShell>
+  )
+}

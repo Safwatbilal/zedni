@@ -1,0 +1,95 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
+import { useApiFormError } from '@/hooks/use-api-form-error'
+import { useT } from '@/lib/i18n'
+import { TEST_MODE } from '@/lib/test-mode'
+import { formatPhone, normalizePhone } from '@/lib/phone'
+import AuthActions from '@/module/auth/components/AuthActions'
+import AuthShell from '@/module/auth/components/AuthShell'
+import OtpInput from '@/module/auth/components/OtpInput'
+import { authBottom, fieldMessage, linkButton } from '@/module/auth/components/styles'
+import Title from '@/module/auth/components/Title'
+import { useSendOtpMutation, useVerifyOtpMutation } from '@/module/auth/hook'
+import { useSecondsUntil } from '@/module/auth/hook/use-seconds-until'
+import { otpSchema, type OtpValues } from '@/module/auth/schema'
+import { useRegisterStore } from '@/module/auth/store/register-store'
+
+// /auth/register/verify — الخطوة 2: رمز التحقق
+export default function RegisterVerify() {
+  const phone = useRegisterStore((s) => s.phone)
+  // فات على الرابط مباشرة بلا رقم → يرجع للخطوة الأولى
+  if (!phone) return <Navigate to="/auth/register" replace />
+  return <VerifyForm phone={phone} />
+}
+
+function VerifyForm({ phone }: { phone: string }) {
+  const t = useT()
+  const navigate = useNavigate()
+  const resendAt = useRegisterStore((s) => s.resendAt)
+  const seconds = useSecondsUntil(resendAt)
+
+  const form = useForm<OtpValues>({ resolver: TEST_MODE ? undefined : zodResolver(otpSchema), defaultValues: { code: '' }, mode: 'onTouched' })
+  const onError = useApiFormError(form, { 'auth.errors.wrongCode': 'code', 'auth.errors.codeExpired': 'code' })
+  const verify = useVerifyOtpMutation({ onError })
+  const resend = useSendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
+
+  const back = () => navigate('/auth/register')
+  const [resendBefore, resendAfter] = t('auth.register.resendIn').split('{seconds}')
+
+  return (
+    <AuthShell>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(({ code }) => verify.mutate({ phone, code }))} noValidate className="flex flex-1 flex-col">
+          <Title k="auth.register.otpTitle" />
+          <p className="mt-1.5 text-center text-[15px] text-muted-foreground">
+            {t('auth.register.otpSent')}{' '}
+            <span dir="ltr" className="font-bold text-ink">
+              {formatPhone(normalizePhone(phone) ?? phone)}
+            </span>
+          </p>
+
+          <FormField
+            control={form.control}
+            name="code"
+            render={({ field }) => (
+              <FormItem className="mt-2.5">
+                <FormControl>
+                  <OtpInput {...field} />
+                </FormControl>
+                <FormMessage className={`text-center ${fieldMessage}`} />
+              </FormItem>
+            )}
+          />
+
+          <div className="mt-4 text-center text-sm">
+            {seconds > 0 ? (
+              <span className="text-muted-foreground">
+                {resendBefore}
+                <span className="font-bold tabular-nums">{seconds}</span>
+                {resendAfter}
+              </span>
+            ) : (
+              <button type="button" className={linkButton} onClick={() => resend.mutate({ phone })} disabled={resend.isPending}>
+                {t('auth.register.resend')}
+              </button>
+            )}
+          </div>
+          <button type="button" className={`mt-2 self-center text-sm ${linkButton}`} onClick={back}>
+            {t('auth.register.changeNumber')}
+          </button>
+
+          <AuthActions
+            className={authBottom}
+            label="auth.register.confirm"
+            pendingLabel="auth.register.verifying"
+            pending={verify.isPending}
+            disabled={!TEST_MODE && !form.formState.isValid}
+            onBack={back}
+          />
+        </form>
+      </Form>
+    </AuthShell>
+  )
+}

@@ -1,0 +1,71 @@
+import { Link, useLocation } from 'react-router-dom'
+import { IconRenderer } from '@/assets/icons/iconRenderer'
+import { useKeyboardOpen } from '@/hooks/use-keyboard-open'
+import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { BOTTOM_TABS } from './nav-config'
+
+const TAB = 'relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors'
+
+// القائمة السفلية: نفس حبة الزجاج العايمة تبع student، وعدسة بتنزلق ورا التبويب الحالي.
+export default function BottomNav() {
+  const t = useT()
+  const { pathname } = useLocation()
+  const keyboardOpen = useKeyboardOpen()
+  const index = BOTTOM_TABS.findIndex((tab) => (tab.match ?? [tab.href]).some((m) => pathname.startsWith(m)))
+  const slots = BOTTOM_TABS.length
+  if (keyboardOpen) return null
+
+  return (
+    <>
+      {/* الصفحة بتتلاشى تحت القائمة */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+env(safe-area-inset-bottom))] bg-linear-to-t from-cream from-35% via-cream/75 to-transparent"
+      />
+      <nav
+        aria-label="primary"
+        className="fixed inset-x-0 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-40 mx-auto w-[min(22rem,calc(100%-1.5rem))]"
+      >
+        <div className="liquid-glass relative flex h-16 items-stretch rounded-full p-1.5">
+          <span
+            aria-hidden
+            className={cn(
+              'absolute inset-y-1.5 rounded-full bg-primary/12 shadow-[inset_0_1px_0_rgb(255_255_255/45%)] ring-1 ring-primary/15 transition-[inset-inline-start,opacity] duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)]',
+              index < 0 && 'opacity-0',
+            )}
+            style={{
+              width: `calc((100% - 0.75rem) / ${slots})`,
+              insetInlineStart: `calc(0.375rem + (100% - 0.75rem) / ${slots} * ${Math.max(index, 0)})`,
+            }}
+          />
+          {BOTTOM_TABS.map((tab, i) => {
+            const on = i === index
+            const inner = (
+              <>
+                <IconRenderer
+                  name={on ? tab.activeIcon : tab.icon}
+                  width={22}
+                  height={22}
+                  className={cn('transition-transform duration-300', on && 'scale-105')}
+                />
+                <span className="max-w-full truncate">{t(tab.labelKey)}</span>
+              </>
+            )
+            const cls = cn(TAB, on ? 'text-primary' : 'text-muted-foreground')
+            // الشاشات اللي لسا ما انبنت: زر بلا رابط
+            return tab.ready ? (
+              <Link key={tab.key} to={tab.href} aria-current={on ? 'page' : undefined} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <button key={tab.key} type="button" className={cls}>
+                {inner}
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+    </>
+  )
+}

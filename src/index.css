@@ -1,0 +1,272 @@
+@import 'tailwindcss';
+@import './styles/fonts.css';
+@import './styles/colors.css';
+
+/* الوضع الغامق بكلاس .dark على <html> (lib/theme.ts + سكربت index.html) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* شاشات الموبايل القصيرة: منصغّر المسافات حتى ما يصير في سكرول */
+@custom-variant short (@media (max-height: 700px));
+
+/* ربط ألوان SYREUS بكلاسات Tailwind (نفس أسماء student: bg-primary, text-muted-foreground ...) */
+@theme inline {
+  --font-sans: 'Thmanyah Sans', system-ui, sans-serif;
+  --color-brand: #dd451d;
+  --color-board: #13161b;
+  /* كيت الورق من هوية SYREUS (website-next/app/styles/paper.css) */
+  /* كيت الورق من هوية SYREUS: القيم بـ styles/colors.css وبتتقلب بالوضع الغامق */
+  --color-paper: var(--paper);
+  --color-cream: var(--cream); /* أبيض متل تيليغرام بالفاتح، خلفية الصفحة بالغامق */
+  --color-sheet-card: var(--sheet-card); /* كروت رمادي فاتح كتير على الأبيض */
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-good: var(--good);
+  --color-good-strong: var(--good-strong);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-locked: var(--locked);
+  --color-missing: var(--missing);
+  --color-ink-blue: var(--ink-blue);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+/* ورقة الرسم البياني الكريمية: لون الورق + حبيبات + شبكة 32px خفيفة + ظل خفيف عالأطراف */
+@utility paper {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(130% 90% at 50% 40%, transparent 55%, rgb(110 92 58 / 12%) 100%),
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px),
+    linear-gradient(var(--paper-wash), var(--paper-wash)),
+    url('/paper-grain.webp');
+  background-size: 100% 100%, 32px 32px, 32px 32px, 100% 100%, 600px auto;
+  background-blend-mode: normal, normal, normal, normal, multiply;
+}
+
+/* مقاس الهيدر الثابت بكل الصفحات: 68px + مساحة النوتش، المحتوى بالنص */
+@utility app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: calc(env(safe-area-inset-top) + 68px);
+  padding-top: env(safe-area-inset-top);
+  padding-inline: 1rem;
+  border-end-start-radius: 22px;
+  border-end-end-radius: 22px;
+}
+
+/* الهيدر وقت السكرول: زجاج أبيض نص شفاف والمحتوى بيبيّن مغبّش من تحتو، وخط رفيع بدل الظل */
+@utility header-glass {
+  background-color: var(--header-glass);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 1px 0 var(--color-rule);
+}
+
+/* شريط اللاصق: شفاف بأطراف ممزّقة */
+@utility tape {
+  background: linear-gradient(180deg, rgb(238 228 196 / 86%), rgb(228 216 182 / 82%));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 2%, 88% 4%, 92% 0, 96% 9%, 100% 3%, 100% 92%, 96% 100%, 92% 90%, 88% 98%, 12% 96%, 8% 100%, 4% 91%, 0 98%);
+  pointer-events: none;
+}
+
+/* ظل الكروت: خفيف كتير متل تيليغرام */
+@utility shadow-sheet-card {
+  box-shadow: 0 1px 2px rgb(11 14 18 / 6%);
+}
+
+/* زجاج شفاف (نفس liquid-glass تبع student بلا فلتر الانكسار): للقائمة السفلية */
+@utility liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 1px 1px 0 0 var(--glass-edge),
+    inset -1px -1px 0 0 color-mix(in oklch, var(--glass-edge), transparent 60%),
+    inset 0 0 12px 0 color-mix(in oklch, var(--glass-edge), transparent 70%),
+    var(--glass-shadow);
+}
+
+/* شريط تمرير أفقي بلا شريط ظاهر (المواد) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* تبديل الثيم: موجة دائرية من زاوية الشاشة (نفس student، lib/theme.ts بيحط --vt-origin) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-wave 900ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes theme-wave {
+  from { clip-path: circle(0% at var(--vt-origin-x, 100%) var(--vt-origin-y, 0%)); }
+  to { clip-path: circle(170% at var(--vt-origin-x, 100%) var(--vt-origin-y, 0%)); }
+}
+
+/* خط الماركر الأزرق بيرسم حاله */
+@keyframes pen-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* تمارين الدرس: هزّة للغلط، ونطّة للبطاقة الجديدة */
+@keyframes shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -6px; }
+  75% { translate: 6px; }
+}
+@keyframes pop {
+  from { scale: 0.85; opacity: 0; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes confetti {
+  from { translate: 0 -20px; rotate: 0deg; opacity: 1; }
+  to { translate: 0 100dvh; rotate: 540deg; opacity: 0.2; }
+}
+/* لوحة النتيجة بتطلع من تحت متل درج تحديث تطبيق الطالب */
+@keyframes sheet-up {
+  from { translate: 0 100%; }
+  to { translate: 0 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* لوغو ZEDNI بشاشة الدخول: كل شريحة بتنزل من فوق مايلة وبتستقر بنطّة صغيرة (components/zedni/ZedniLogo) */
+@keyframes zedni-drop {
+  0% { opacity: 0; transform: translateY(-46px) rotate(var(--r, 0deg)); }
+  55% { opacity: 1; transform: translateY(3px) rotate(0deg); }
+  78% { transform: translateY(-1.5px); }
+  100% { opacity: 1; transform: none; }
+}
+.zedni-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zedni-drop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) var(--d, 0ms) both;
+}
+/* نقطة الـ i: بتوقع من فوق (تسارع)، بتنضغط لما تلمس الـ i، نطّة صغيرة وبتستقر */
+@keyframes zedni-dot-drop {
+  0% { opacity: 0; transform: translateY(-120px); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  8% { opacity: 1; }
+  52% { transform: translateY(0) scale(1.25, 0.7); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  70% { transform: translateY(-9px) scale(0.92, 1.08); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  84% { transform: translateY(0) scale(1.1, 0.88); }
+  100% { opacity: 1; transform: none; }
+}
+.zedni-dot-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: zedni-dot-drop 1.1s var(--d, 0ms) both;
+}
+/* الـ i تحت النقطة: بتنضغط لحظة الوقعة (52%) وبترجع، وبتنضغط أخف بالوقعة التانية (84%) — نفس توقيت النقطة */
+@keyframes zedni-i-squash {
+  0%, 50% { transform: none; }
+  58% { transform: scale(1.08, 0.84); }
+  70% { transform: scale(0.97, 1.04); }
+  80% { transform: none; }
+  88% { transform: scale(1.03, 0.94); }
+  100% { transform: none; }
+}
+.zedni-i-squash {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: zedni-i-squash 1.1s ease-out var(--d, 0ms) both;
+}
+/* موجة رفيعة بتطلع من النقطة لحظة الوقعة (0.572s = 52% من 1.1s) */
+@keyframes zedni-dot-ripple {
+  0% { r: 4.5px; stroke-width: 1.6px; opacity: 0.9; }
+  100% { r: 15px; stroke-width: 0.3px; opacity: 0; }
+}
+.zedni-dot-ripple {
+  opacity: 0;
+  animation: zedni-dot-ripple 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--d, 0ms) + 572ms) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zedni-drop, .zedni-dot-drop, .zedni-i-squash { animation: none; }
+  .zedni-dot-ripple { display: none; }
+}
+
+/* برتقالي بنقاط كريمية خفيفة (متل بورد الموقع المنقّط بس عالبرتقالي) */
+@utility dots-cream {
+  background-image: radial-gradient(rgb(244 240 230 / 26%) 1.1px, transparent 1.5px);
+  background-size: 16px 16px;
+}
