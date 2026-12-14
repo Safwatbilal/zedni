@@ -82,7 +82,7 @@ export default function OrderItem({ item, onDone }: { item: Order; onDone: (perf
       </ol>
 
       {statuses ? (
-        <CorrectCard lines={item.steps.map((s) => s.text)} why={item.why} score={graded?.score} max={item.mark} okAt={statuses.map((s) => s === 'ok')} />
+        <CorrectCard lines={item.steps.map((s) => s.text)} why={item.why} score={graded?.score} max={item.mark} okAt={statuses.map((s) => s === 'ok')} page={item.page} />
       ) : (
         <>
           <div className="mt-4 mb-2 flex items-center gap-2">

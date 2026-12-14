@@ -11,16 +11,16 @@ import AuthShell from '@/module/auth/components/AuthShell'
 import OtpInput from '@/module/auth/components/OtpInput'
 import { authBottom, fieldMessage, linkButton } from '@/module/auth/components/styles'
 import Title from '@/module/auth/components/Title'
-import { useSendOtpMutation, useVerifyOtpMutation } from '@/module/auth/hook'
+import { useResendOtpMutation, useVerifyOtpMutation } from '@/module/auth/hook'
 import { useSecondsUntil } from '@/module/auth/hook/use-seconds-until'
 import { otpSchema, type OtpValues } from '@/module/auth/schema'
 import { useRegisterStore } from '@/module/auth/store/register-store'
 
-// /auth/register/verify — الخطوة 2: رمز التحقق
+// /auth/register/verify — step 2: the OTP (for login and register)
 export default function RegisterVerify() {
   const phone = useRegisterStore((s) => s.phone)
-  // فات على الرابط مباشرة بلا رقم → يرجع للخطوة الأولى
-  if (!phone) return <Navigate to="/auth/register" replace />
+  // Opened directly without a phone → back to step 1
+  if (!phone) return <Navigate to="/auth/login" replace />
   return <VerifyForm phone={phone} />
 }
 
@@ -28,14 +28,15 @@ function VerifyForm({ phone }: { phone: string }) {
   const t = useT()
   const navigate = useNavigate()
   const resendAt = useRegisterStore((s) => s.resendAt)
+  const from = useRegisterStore((s) => s.from)
   const seconds = useSecondsUntil(resendAt)
 
   const form = useForm<OtpValues>({ resolver: TEST_MODE ? undefined : zodResolver(otpSchema), defaultValues: { code: '' }, mode: 'onTouched' })
   const onError = useApiFormError(form, { 'auth.errors.wrongCode': 'code', 'auth.errors.codeExpired': 'code' })
   const verify = useVerifyOtpMutation({ onError })
-  const resend = useSendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
+  const resend = useResendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
 
-  const back = () => navigate('/auth/register')
+  const back = () => navigate(from)
   const [resendBefore, resendAfter] = t('auth.register.resendIn').split('{seconds}')
 
   return (

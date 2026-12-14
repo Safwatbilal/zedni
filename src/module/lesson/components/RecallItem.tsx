@@ -94,7 +94,7 @@ export default function RecallItem({ item, onDone }: { item: Recall; onDone: (pe
       {result ? (
         <>
           <RecallAnswer r={result} />
-          <CorrectCard lines={item.points.map((p) => p.text)} okAt={result.points.map((s) => s === 'ok')} why={item.why} score={graded?.score} max={item.mark} numbered={item.points.length > 1} />
+          <CorrectCard lines={item.points.map((p) => p.text)} okAt={result.points.map((s) => s === 'ok')} why={item.why} score={graded?.score} max={item.mark} numbered={item.points.length > 1} page={item.page} />
         </>
       ) : (
         <AnswerBox value={text} onChange={setText} active={active} />

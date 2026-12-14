@@ -89,7 +89,7 @@ export default function CaseItem({ item, onDone }: { item: Case; onDone: (perfec
           </section>
         ))}
       </div>
-      {results && <WhyCard why={item.why} />}
+      {results && <WhyCard why={item.why} page={item.page} />}
     </SciShell>
   )
 }

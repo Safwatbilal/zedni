@@ -1,6 +1,6 @@
 import { useT } from '@/lib/i18n'
 
-/** «بالضغط على «…» فأنت توافق على الشروط والأحكام وسياسة الخصوصية.» — action = مفتاح نص الزر */
+/** "By pressing «…» you agree to the terms and the privacy policy." `action` is the button's i18n key */
 export default function Terms({ action }: { action: string }) {
   const t = useT()
   const and = t('auth.terms.and')

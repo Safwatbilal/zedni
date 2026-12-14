@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useApiFormError } from '@/hooks/use-api-form-error'
 import { useT } from '@/lib/i18n'
@@ -12,22 +11,21 @@ import PhoneInput from '@/module/auth/components/PhoneInput'
 import { authBottom, fieldHint, fieldLabel, fieldMessage } from '@/module/auth/components/styles'
 import Terms from '@/module/auth/components/Terms'
 import Title from '@/module/auth/components/Title'
-import { useSendOtpMutation } from '@/module/auth/hook'
-import { registerPhoneSchema, type RegisterPhoneValues } from '@/module/auth/schema'
+import { useStartMutation } from '@/module/auth/hook'
+import { phoneSchema, type PhoneValues } from '@/module/auth/schema'
 import { useRegisterStore } from '@/module/auth/store/register-store'
 
-// /auth/register — الخطوة 1: رقم الموبايل
+// /auth/register — step 1: the phone (same /auth/start/ as login; a registered number just logs in)
 export default function RegisterPhone() {
   const t = useT()
-  const navigate = useNavigate()
   const savedPhone = useRegisterStore((s) => s.phone)
-  const form = useForm<RegisterPhoneValues>({
-    resolver: TEST_MODE ? undefined : zodResolver(registerPhoneSchema),
+  const form = useForm<PhoneValues>({
+    resolver: TEST_MODE ? undefined : zodResolver(phoneSchema),
     defaultValues: { phone: savedPhone ?? '' },
     mode: 'onTouched',
   })
-  const onError = useApiFormError(form, { 'auth.errors.phoneTaken': 'phone' })
-  const sendOtp = useSendOtpMutation({ onError, onSuccess: () => navigate('/auth/register/verify') })
+  const onError = useApiFormError(form)
+  const sendOtp = useStartMutation('/auth/register', { onError })
 
   return (
     <AuthShell>
@@ -45,7 +43,7 @@ export default function RegisterPhone() {
                   <PhoneInput {...field} />
                 </FormControl>
                 <FormMessage className={fieldMessage}>
-                  <span className={fieldHint}>{t('auth.register.smsHint')}</span>
+                  <span className={fieldHint}>{t('auth.register.otpHint')}</span>
                 </FormMessage>
               </FormItem>
             )}

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useT } from '@/lib/i18n'
 import { linkButton } from './styles'
 
-/** «ليس لديك حساب؟ إنشاء حساب» / «لديك حساب؟ تسجيل الدخول» — مفاتيح */
+/** "No account? Create one" / "Have an account? Log in" (i18n keys) */
 export default function AuthSwitch({ question, action, to }: { question: string; action: string; to: string }) {
   const t = useT()
   return (

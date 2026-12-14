@@ -7,24 +7,23 @@ import { TEST_MODE } from '@/lib/test-mode'
 import AuthActions from '@/module/auth/components/AuthActions'
 import AuthShell from '@/module/auth/components/AuthShell'
 import AuthSwitch from '@/module/auth/components/AuthSwitch'
-import PasswordInput from '@/module/auth/components/PasswordInput'
 import PhoneInput from '@/module/auth/components/PhoneInput'
-import { authBottom, fieldLabel, fieldMessage, linkButton } from '@/module/auth/components/styles'
+import { authBottom, fieldLabel, fieldMessage } from '@/module/auth/components/styles'
 import Terms from '@/module/auth/components/Terms'
 import Title from '@/module/auth/components/Title'
-import { useLoginMutation } from '@/module/auth/hook'
-import { loginSchema, type LoginValues } from '@/module/auth/schema'
+import { useStartMutation } from '@/module/auth/hook'
+import { phoneSchema, type PhoneValues } from '@/module/auth/schema'
 
-// /auth/login
+// /auth/login — phone only: a trusted device goes straight in, otherwise on to the code page
 export default function Login() {
   const t = useT()
-  const form = useForm<LoginValues>({
-    resolver: TEST_MODE ? undefined : zodResolver(loginSchema),
-    defaultValues: { phone: '', password: '' },
+  const form = useForm<PhoneValues>({
+    resolver: TEST_MODE ? undefined : zodResolver(phoneSchema),
+    defaultValues: { phone: '' },
     mode: 'onTouched',
   })
-  const onError = useApiFormError(form, { 'auth.errors.invalidCredentials': 'password' })
-  const login = useLoginMutation({ onError })
+  const onError = useApiFormError(form)
+  const login = useStartMutation('/auth/login', { onError })
 
   return (
     <AuthShell>
@@ -45,22 +44,6 @@ export default function Login() {
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem className="mt-5 gap-2.5 short:mt-3">
-                <FormLabel className={fieldLabel}>{t('auth.fields.password')}</FormLabel>
-                <FormControl>
-                  <PasswordInput autoComplete="current-password" {...field} />
-                </FormControl>
-                <FormMessage className={fieldMessage} />
-              </FormItem>
-            )}
-          />
-          <button type="button" className={`mt-3 self-start text-sm ${linkButton}`}>
-            {t('auth.login.forgot')}
-          </button>
 
           <div className={authBottom}>
             <Terms action="auth.login.submit" />

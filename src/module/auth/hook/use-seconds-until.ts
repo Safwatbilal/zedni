@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** كم ثانية باقية لوقت معيّن (ms)، بتتحدّث كل ثانية. لعدّاد إعادة إرسال الرمز. */
+/** Seconds left until a time (ms), updated every second. For the resend countdown. */
 export function useSecondsUntil(at: number) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {

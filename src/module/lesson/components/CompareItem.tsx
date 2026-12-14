@@ -102,7 +102,7 @@ export default function CompareItem({ item, onDone }: { item: Compare; onDone: (
           </tbody>
         </table>
       </div>
-      {results && <WhyCard why={item.why} />}
+      {results && <WhyCard why={item.why} page={item.page} />}
     </SciShell>
   )
 }

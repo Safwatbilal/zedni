@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 
-// زر «تراجع» المحدَّد جنب الزر الأساسي تحت
+// The outlined back button next to the main button at the bottom
 export default function BackButton({ onClick }: { onClick: () => void }) {
   const t = useT()
   return (

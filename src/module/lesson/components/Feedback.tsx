@@ -6,6 +6,7 @@ import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import type { Explain } from '../types'
 import ExplainSheet from './explain/ExplainSheet'
+import { BookSource } from './SciParts'
 import { AnswerContext, InlineContext, MarksContext } from './rules-context'
 
 const AUTO_NEXT_MS = 750
@@ -95,6 +96,8 @@ export default function Feedback({
           </>
         )}
       </div>
+        {/* where the correct answer comes from (the book page) */}
+        {!ok && !revealed && showAnswer && <BookSource page={page} className="-mt-1 mb-1" />}
         {open && (
           <ExplainSheet
             explain={explain}

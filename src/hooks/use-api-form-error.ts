@@ -2,8 +2,8 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
 import { applyFieldErrors, ApiError } from '@/lib/api'
 
 /**
- * معالج أخطاء الـ API لأي فورم: `fields` من الباك → على حقولها، وغير هيك → خطأ الفورم العام (FormRootMessage).
- * `byCode` بيحط كود معيّن على حقل (مثلاً auth.errors.invalidCredentials → password).
+ * API error handler for any form: the backend's `fields` go on their inputs, anything else on the form (FormRootMessage).
+ * `byCode` puts a given code on a field (e.g. auth.errors.wrongCode → code).
  */
 export function useApiFormError<T extends FieldValues>(form: UseFormReturn<T>, byCode: Record<string, Path<T>> = {}) {
   return (error: Error) => {

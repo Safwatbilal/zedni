@@ -1,11 +1,11 @@
 /**
- * مود التيست: الدخول والتسجيل بيمشوا بأي قيم (حتى فاضية) وبلا سيرفر.
- * بيشتغل بس إذا VITE_TEST_MODE=true بالـ .env؛ بلاه كل شي بيرجع طبيعي (فحص الحقول + الـ API).
+ * Test mode: login and register accept any values (even empty) without a server.
+ * Only with VITE_TEST_MODE=true in .env; without it everything is normal (field checks + the API).
  */
 export const TEST_MODE = import.meta.env.VITE_TEST_MODE === 'true'
 
 /**
- * كل الدروس والمواد مفتوحة كأنو الطالب مشترك بكل شي (للتجربة بس).
- * بيشتغل إذا VITE_UNLOCK_ALL=true بالـ .env؛ لازم يرجع false قبل الإطلاق.
+ * Every lesson and subject unlocked, as if the student had every subscription (testing only).
+ * With VITE_UNLOCK_ALL=true in .env; must be false before launch.
  */
 export const UNLOCK_ALL = import.meta.env.VITE_UNLOCK_ALL === 'true'

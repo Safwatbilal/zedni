@@ -152,17 +152,15 @@ export default function ExplainSheet({
             </div>
           )}
 
-          {/* الكتاب: الصفحة badge، و«من الكتاب» زر متل زر تبديل الصف بالهيدر (نص + سهم) بيفتح القاعدة */}
-          {/* حالياً بلا أرقام صفحات: كان (page !== undefined || hasRules) */}
-          {end && hasRules && (
+          {/* the book: page badge (where the answer comes from), and «من الكتاب» button that opens the rule */}
+          {end && (page !== undefined || hasRules) && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {/* حالياً بلا أرقام صفحات:
               {page !== undefined && (
                 <span className="flex h-9 items-center gap-1.5 rounded-full bg-sheet-card px-3 text-[13px] font-bold text-ink-2">
                   <IconRenderer name="textbook_outlined" width={15} height={15} />
-                  {t('lesson.seeBook', { page })}
+                  {t('lesson.fromBook', { page })}
                 </span>
-              )} */}
+              )}
               {hasRules && (
                 <button
                   type="button"

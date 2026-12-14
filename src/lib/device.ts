@@ -1,5 +1,5 @@
-// معرّف هالجهاز: كود الاشتراك بينربط فيه (كود واحد = جهاز واحد، ومرة وحدة).
-// بينعمل أول مرة وبينحفظ. TODO: بالتطبيق الأفضل معرّف الجهاز من Capacitor (@capacitor/device) لأنو ما بيروح لو انمسحت بيانات التطبيق.
+// This device's id: a subscription code is bound to it (one code = one device, once).
+// Made on first use and saved. TODO: in the app, prefer the Capacitor device id (@capacitor/device), which survives clearing app data.
 const KEY = 'miras:device'
 
 export function deviceId(): string {

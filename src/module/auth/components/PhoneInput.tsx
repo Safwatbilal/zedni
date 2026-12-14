@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { Input } from '@/components/ui/input'
 
-/** رقم موبايل سوري: مربع +963 مع العلم، وبعده الحقل. FormControl بيحط id و aria على الـ input. */
+/** Syrian mobile number: a +963 box with the flag, then the field. FormControl puts id and aria on the input. */
 export default function PhoneInput(props: ComponentProps<'input'>) {
   return (
     <div dir="ltr" className="flex gap-2.5">

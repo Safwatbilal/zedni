@@ -9,7 +9,7 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   length?: number
 }
 
-// 6 مربعات فوقها input واحد شفاف: بيدعم اللصق وتعبئة الكود التلقائية من الرسالة
+// Six boxes under one transparent input: supports paste and one-time-code autofill from the message
 export default function OtpInput({ value, onChange, length = 6, className, ...props }: Props) {
   const t = useT()
   return (

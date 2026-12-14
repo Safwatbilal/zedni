@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<'div'>, 'onChange'> & {
   onChange: (grade: Grade) => void
 }
 
-/** اختيار الصف: تاسع / بكالوريا علمي / بكالوريا أدبي */
+/** Grade picker: ninth / scientific bac / literary bac */
 export default function GradePicker({ value, onChange, className, ...props }: Props) {
   const t = useT()
   return (

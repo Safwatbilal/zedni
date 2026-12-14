@@ -28,10 +28,10 @@ import RegisterPhone from './pages/register/RegisterPhone'
 import RegisterVerify from './pages/register/RegisterVerify'
 
 // الروابط:
-//   /auth/login                  تسجيل الدخول
+//   /auth/login                  تسجيل الدخول: الرقم بس (جهاز موثوق بيدخل فوراً)
 //   /auth/register               إنشاء حساب: رقم الموبايل
-//   /auth/register/verify        رمز التحقق
-//   /auth/register/details       الاسم والصف وكلمة المرور
+//   /auth/register/verify        رمز التحقق (للدخول والتسجيل)
+//   /auth/register/details       الاسم والصف (رقم جديد بس)
 //   /home                        الرئيسية (جوّا AppShell مع القائمة السفلية)
 //   /subject/:id                 صفحة المادة: الكتب والوحدات
 //   /subject/math/unit/:book/:n  دروس الوحدة

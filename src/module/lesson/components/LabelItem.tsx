@@ -58,7 +58,7 @@ export default function LabelItem({ item, onDone }: { item: Label; onDone: (perf
         })}
       </SciImage>
       <CellList cells={cells} setCells={setCells} onFocus={setFocus} active={active} results={results} answers={answers} />
-      {results && <WhyCard why={item.why} />}
+      {results && <WhyCard why={item.why} page={item.page} />}
     </SciShell>
   )
 }

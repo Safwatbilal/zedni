@@ -87,7 +87,7 @@ export default function MapItem({ item, onDone }: { item: MapQ; onDone: (perfect
         </div>
       </div>
       <CellList cells={cells} setCells={setCells} onFocus={setFocus} active={active} results={results} answers={blanks} />
-      {results && <WhyCard why={item.why} />}
+      {results && <WhyCard why={item.why} page={item.page} />}
     </SciShell>
   )
 }
