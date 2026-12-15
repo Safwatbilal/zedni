@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { gradeRecall, type RecallResult } from '../grade'
 import type { Item, Point } from '../types'
 import { AnswerBox } from './AnswerInput'
-import { joinText, type Voice } from './voice'
+import { joinText, voiceLang, type Voice } from './voice'
 import MathText from './MathText'
 import { CorrectCard, NumBadge, QText, SciImage, SciShell, type Graded } from './SciParts'
 import { statusClass } from './sci-style'
@@ -62,6 +62,7 @@ export default function RecallItem({ item, onDone }: { item: Recall; onDone: (pe
   const [active, setActive] = useState(false)
   // الصوت بينضاف بعد اللي مكتوب
   const voice: Voice = {
+    lang: voiceLang(item.q),
     begin: () => {
       const base = text
       setActive(true)

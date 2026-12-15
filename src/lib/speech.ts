@@ -3,7 +3,7 @@ import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
 import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 
 // التسميع بالصوت: بالتطبيق (أندرويد) بالبلَغِن، وبالمتصفح (وقت التطوير) بـ Web Speech API.
-// اللغة ar-SY، ولو الجهاز ما بيدعمها منرجع لـ ar. النص الجزئي بيطلع لايف، وبيتضاف لآخر النص الموجود
+// اللغة ar-SY (أو اللي بيمرقها السؤال، متل en-US للإنكليزي)، ولو الجهاز ما بيدعمها منرجع لـ ar. النص الجزئي بيطلع لايف، وبيتضاف لآخر النص الموجود
 // (الطالب بيقدر يسكت ويرجع يكبس الميك ويكمّل، وبيقدر يعدّل النص قبل ما يبعت).
 
 const NATIVE = Capacitor.isNativePlatform()
@@ -37,7 +37,7 @@ const join = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join
  * ميك واحد: start(base, onText) بيبلّش يسمع، وكل نتيجة (جزئية أو نهائية) بتوصل كـ base + الكلام.
  * listening = عم يسمع هلق. error = 'denied' (ما في إذن) أو 'unavailable' أو 'failed'.
  */
-export function useSpeech() {
+export function useSpeech(langs: string[] = LANGS) {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState<null | 'denied' | 'unavailable' | 'failed'>(null)
   const webRef = useRef<WebRecognition | null>(null)
@@ -86,7 +86,7 @@ export function useSpeech() {
           if (d.status === 'stopped') setListening(false)
         }),
       )
-      for (const language of LANGS) {
+      for (const language of langs) {
         try {
           await SpeechRecognition.start({ language, partialResults: true, popup: false, maxResults: 1 })
           setListening(true)
@@ -116,7 +116,7 @@ export function useSpeech() {
       if (!Ctor) return setError('unavailable')
       const rec = new Ctor()
       webRef.current = rec
-      rec.lang = LANGS[langIndex]
+      rec.lang = langs[langIndex]
       rec.continuous = true
       rec.interimResults = true
       rec.onresult = (e) => {
@@ -125,7 +125,7 @@ export function useSpeech() {
         onText(join(base, text))
       }
       rec.onerror = (e) => {
-        if (e.error === 'language-not-supported' && langIndex + 1 < LANGS.length) {
+        if (e.error === 'language-not-supported' && langIndex + 1 < langs.length) {
           rec.onend = null
           listen(langIndex + 1)
           return

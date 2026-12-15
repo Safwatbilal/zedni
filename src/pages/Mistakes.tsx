@@ -25,7 +25,7 @@ export default function Mistakes() {
   ) as [SubjectId, typeof all][]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('nav.mistakes')} back={false} />
       {all.length === 0 && !practiced ? (
         <div className="flex flex-col items-center px-8 pt-16 text-center">

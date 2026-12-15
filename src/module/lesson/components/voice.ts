@@ -14,7 +14,12 @@ export type Voice = {
   begin: () => { apply: (spoken: string) => void; note?: string }
   /** خلص التسجيل */
   end?: () => void
+  /** لغة التعرّف على الكلام (افتراضي العربي)؛ أسئلة الإنكليزي: ['en-US', 'en'] */
+  lang?: string[]
 }
+
+/** لغة الصوت لسؤال: نص إنكليزي ← تعرّف إنكليزي */
+export const voiceLang = (q: string) => (/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q) ? ['en-US', 'en'] : undefined)
 
 /**
  * الصوت لخانات مرقّمة: إذا الطالب قال أرقام («واحد كذا، اتنين كذا») كل كلام بيروح لخانته،

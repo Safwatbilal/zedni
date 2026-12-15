@@ -4,7 +4,6 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { useApiFormError } from '@/hooks/use-api-form-error'
 import { useT } from '@/lib/i18n'
-import { TEST_MODE } from '@/lib/test-mode'
 import { formatPhone, normalizePhone } from '@/lib/phone'
 import AuthActions from '@/module/auth/components/AuthActions'
 import AuthShell from '@/module/auth/components/AuthShell'
@@ -31,7 +30,7 @@ function VerifyForm({ phone }: { phone: string }) {
   const from = useRegisterStore((s) => s.from)
   const seconds = useSecondsUntil(resendAt)
 
-  const form = useForm<OtpValues>({ resolver: TEST_MODE ? undefined : zodResolver(otpSchema), defaultValues: { code: '' }, mode: 'onTouched' })
+  const form = useForm<OtpValues>({ resolver: zodResolver(otpSchema), defaultValues: { code: '' }, mode: 'onTouched' })
   const onError = useApiFormError(form, { 'auth.errors.wrongCode': 'code', 'auth.errors.codeExpired': 'code' })
   const verify = useVerifyOtpMutation({ onError })
   const resend = useResendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
@@ -77,6 +76,8 @@ function VerifyForm({ phone }: { phone: string }) {
               </button>
             )}
           </div>
+          {/* The code comes on WhatsApp: a number without WhatsApp gets nothing, and the API can't tell */}
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('auth.register.whatsappHint')}</p>
           <button type="button" className={`mt-2 self-center text-sm ${linkButton}`} onClick={back}>
             {t('auth.register.changeNumber')}
           </button>
@@ -86,7 +87,7 @@ function VerifyForm({ phone }: { phone: string }) {
             label="auth.register.confirm"
             pendingLabel="auth.register.verifying"
             pending={verify.isPending}
-            disabled={!TEST_MODE && !form.formState.isValid}
+            disabled={!form.formState.isValid}
             onBack={back}
           />
         </form>

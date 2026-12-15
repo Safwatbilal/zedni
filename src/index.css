@@ -125,6 +125,33 @@
   border-bottom-color: color-mix(in oklab, var(--color-foreground) 8%, transparent);
 }
 
+/* Page column: full width on phones, a centred readable column from tablets up (AppShell + full-screen runs) */
+@utility app-column {
+  width: 100%;
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    max-width: 42rem;
+  }
+  @media (width >= 80rem) {
+    max-width: 48rem;
+  }
+}
+
+/* Bottom sheets: slide up from the bottom on phones, a centred window from tablets up */
+@utility sheet-wrap {
+  @media (width >= 48rem) {
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+}
+@utility sheet-panel {
+  @media (width >= 48rem) {
+    max-width: 32rem;
+    border-radius: 1.5rem;
+  }
+}
+
 /* شريط اللاصق: شفاف بأطراف ممزّقة */
 @utility tape {
   background: linear-gradient(180deg, rgb(238 228 196 / 86%), rgb(228 216 182 / 82%));

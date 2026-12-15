@@ -72,7 +72,7 @@ export default function ExplainSheet({
         {why && (
           <div className={cn('text-[13px] leading-[1.85] font-bold text-ink-2', explain && 'mt-2.5')}>
             <p className="mb-0.5 text-[11.5px] font-black text-primary">{t('lesson.whyTitle')}</p>
-            <MathText text={why} />
+            {why.split('\n').map((l, i) => <MathText key={i} text={l} className="block" />)}
           </div>
         )}
         {/* بلا «فهمت»: بينفتح وبيتسكّر من نفس زر «الشرح» */}
@@ -81,7 +81,7 @@ export default function ExplainSheet({
 
   // portal عالـ body: اللوحة برّا ورقة الامتحان (exam-paper) فبتاخد ألوان التطبيق مش ألوان الورقة
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={t('lesson.explainTitle')}>
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('lesson.explainTitle')}>
       <button
         type="button"
         aria-label={t('home.close')}
@@ -90,7 +90,7 @@ export default function ExplainSheet({
       />
       <div
         className={cn(
-          'relative flex h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-ink',
+          'relative flex h-[88dvh] w-full sheet-panel flex-col overflow-hidden rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-ink',
           'animate-[sheet-up_0.45s_cubic-bezier(0.22,1,0.36,1)]',
           !dragging && 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
         )}
@@ -147,7 +147,8 @@ export default function ExplainSheet({
             <div className="mt-4 animate-[pop_0.25s_ease-out] rounded-2xl border border-border bg-card p-4">
               <p className="mb-1 text-xs font-black text-primary">{t('lesson.whyTitle')}</p>
               <div className="text-[15px] leading-[1.9] font-bold">
-                <MathText text={why} />
+                {/* كل سطر لحالو (الإنكليزي: «المعنى: …» بسطر تحت السبب) */}
+                {why.split('\n').map((l, i) => <MathText key={i} text={l} className="block" />)}
               </div>
             </div>
           )}

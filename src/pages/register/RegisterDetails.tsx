@@ -6,7 +6,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { useApiFormError } from '@/hooks/use-api-form-error'
 import { useT } from '@/lib/i18n'
-import { TEST_MODE } from '@/lib/test-mode'
 import AuthActions from '@/module/auth/components/AuthActions'
 import AuthShell from '@/module/auth/components/AuthShell'
 import GradePicker from '@/module/auth/components/GradePicker'
@@ -29,7 +28,7 @@ function DetailsForm({ verificationToken }: { verificationToken: string }) {
   const t = useT()
   const navigate = useNavigate()
   const form = useForm<RegisterDetailsValues>({
-    resolver: TEST_MODE ? undefined : zodResolver(registerDetailsSchema),
+    resolver: zodResolver(registerDetailsSchema),
     defaultValues: { fullName: '', grade: undefined },
     mode: 'onTouched',
   })
@@ -80,7 +79,7 @@ function DetailsForm({ verificationToken }: { verificationToken: string }) {
             label="auth.register.create"
             pendingLabel="auth.register.creating"
             pending={register.isPending}
-            disabled={!TEST_MODE && !form.formState.isValid}
+            disabled={!form.formState.isValid}
             onBack={() => navigate('/auth/register/verify')}
           />
         </form>

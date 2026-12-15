@@ -72,9 +72,9 @@ export default function SubscribeSheet() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={t('subscribe.title')}>
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('subscribe.title')}>
       <button type="button" aria-label={t('home.close')} onClick={close} className="absolute inset-0 bg-black/40" />
-      <div className="relative max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl bg-cream px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+20px)] text-ink shadow-[0_-6px_18px_rgb(0_0_0/0.15)]">
+      <div className="relative max-h-[94dvh] w-full sheet-panel overflow-y-auto rounded-t-3xl bg-cream px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+20px)] text-ink shadow-[0_-6px_18px_rgb(0_0_0/0.15)]">
         <span className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-rule" />
 
         {step === 'how' ? (

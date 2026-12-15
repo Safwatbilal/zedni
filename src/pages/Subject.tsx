@@ -32,7 +32,7 @@ export default function Subject() {
   const ps = paperSubject(subject.id)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader
         title={t(`subjects.${subject.id}`)}
         icon={<IconRenderer name={subject.icon} width={24} height={24} className="text-primary" />}

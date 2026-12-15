@@ -53,7 +53,8 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       <div
         className={cn(
           'relative flex min-h-0 flex-1 flex-col transition-[margin] duration-500 ease-out motion-reduce:transition-none',
-          '-mt-4',
+          // Tablets and up: the paper is a centred column, not edge to edge
+          '-mt-4 md:mx-auto md:w-full md:max-w-md',
         )}
       >
         {/* Tape on the paper's top edge, on the logo side */}

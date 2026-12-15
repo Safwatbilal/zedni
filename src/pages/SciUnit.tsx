@@ -28,7 +28,7 @@ export default function SciUnit() {
   const chapterHref = (c: SciChapter) => (isEvalChapter(c.key) && c.lessons.length === 1 ? `/lesson/${c.lessons[0].id}` : `/subject/${ps.id}/chapter/${c.key}`)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('home.unit', { n: unit.n })} heading={unit.title} />
       {!chapters.length ? (
         <div className="mx-4 mt-6 rounded-2xl bg-card p-6 text-center shadow-sheet-card">

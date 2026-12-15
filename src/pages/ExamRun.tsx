@@ -170,8 +170,10 @@ export function ExamRunner({
           again={again}
         />
         {review && (
-          <div className="fixed inset-0 z-50">
-            <Review paper={paper} at={review} back={back} onClose={() => setReview(null)} />
+          <div className="fixed inset-0 z-50 bg-cream">
+            <div className="app-column">
+              <Review paper={paper} at={review} back={back} onClose={() => setReview(null)} />
+            </div>
           </div>
         )}
       </>

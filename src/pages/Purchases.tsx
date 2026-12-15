@@ -20,7 +20,7 @@ export default function Purchases() {
   const purchases = useHomeStore((s) => s.purchases)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('purchases.title')} />
       <div className="flex flex-col gap-5 px-4 pt-5">
         {purchases.length === 0 ? (

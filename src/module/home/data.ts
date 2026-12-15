@@ -3,6 +3,8 @@ import type { Grade } from '@/module/auth/types'
 import { SCIENCE_CHAPTERS } from '@/module/lesson/content/science'
 import { RELIGION_BOOK_UNITS, RELIGION_CHAPTERS } from '@/module/lesson/content/religion'
 import { PHYSCHEM_BOOK_UNITS, PHYSCHEM_CHAPTERS } from '@/module/lesson/content/physchem'
+import { SOCIAL_BOOK_UNITS, SOCIAL_CHAPTERS } from '@/module/lesson/content/social'
+import { ENGLISH_BOOK_UNITS, ENGLISH_CHAPTERS } from '@/module/lesson/content/english'
 
 // بيانات مؤقتة للواجهة بس، لحد ما يجهز الباك إند.
 // وحدات الرياضيات بأسمائها من الكتاب (proposals/miras-math/units.json)، والمواد التانية لسا فاضية.
@@ -72,12 +74,23 @@ export const SUBJECT_PRICE = 25_000
 /** باقة كل مواد الصف: أرخص من مجموع أسعار موادها */
 export const BUNDLE_PRICE: Record<Grade, number> = { ninth: 150_000, 'bac-sci': 150_000, 'bac-lit': 140_000 }
 /** المواد اللي محتواها جاهز (الباقي «قريباً») */
-export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem'] }
+export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem', 'social', 'english'] }
 /** أول درس بكل مادة مفتوح مجاناً قبل الاشتراك */
-export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1' }
+export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1', social: 'his-1-1', english: 'eng-1' }
 
-/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، والباقي (alg-/geo-) رياضيات */
-export const subjectOfLesson = (id: string): SubjectId => (id.startsWith('bio-') ? 'science' : id.startsWith('rel-') ? 'religion' : id.startsWith('phy-') || id.startsWith('chem-') ? 'physics-chem' : 'math')
+/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، his-/geog-… اجتماعيات، eng-… إنكليزي، والباقي (alg-/geo-) رياضيات */
+export const subjectOfLesson = (id: string): SubjectId =>
+  id.startsWith('bio-')
+    ? 'science'
+    : id.startsWith('rel-')
+      ? 'religion'
+      : id.startsWith('phy-') || id.startsWith('chem-')
+        ? 'physics-chem'
+        : id.startsWith('his-') || id.startsWith('geog-')
+          ? 'social'
+          : id.startsWith('eng-')
+            ? 'english'
+            : 'math'
 
 export type Unit = { n: number; title: string; lessons: number }
 export type BookId = 'algebra' | 'geometry'
@@ -236,3 +249,15 @@ export const PHYSCHEM_UNITS: Unit[] = PHYSCHEM_BOOK_UNITS.map((u) => ({ ...u, le
 
 /** «فصل» وحدة الفيزياء والكيمياء (واحد بكل وحدة) */
 export const physchemChapters = (unit: number) => PHYSCHEM_CHAPTERS.filter((c) => c.unit === unit)
+
+/** وحدات الاجتماعيات للتاسع: 1 – 5 تاريخ و 6 – 10 جغرافيا (بلا فصول: دروس الوحدة مباشرة) */
+export const SOCIAL_UNITS: Unit[] = SOCIAL_BOOK_UNITS.map((u) => ({ ...u, lessons: SOCIAL_CHAPTERS.find((c) => c.unit === u.n)?.lessons.length ?? 0 }))
+
+/** «فصل» وحدة الاجتماعيات (واحد بكل وحدة) */
+export const socialChapters = (unit: number) => SOCIAL_CHAPTERS.filter((c) => c.unit === unit)
+
+/** وحدات الإنكليزي للتاسع: الوحدة = Module من الكتاب (بلا فصول: دروسها Units الكتاب مباشرة) */
+export const ENGLISH_UNITS: Unit[] = ENGLISH_BOOK_UNITS.map((u) => ({ ...u, lessons: ENGLISH_CHAPTERS.find((c) => c.unit === u.n)?.lessons.length ?? 0 }))
+
+/** «فصل» وحدة الإنكليزي (واحد بكل Module) */
+export const englishChapters = (unit: number) => ENGLISH_CHAPTERS.filter((c) => c.unit === unit)

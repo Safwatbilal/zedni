@@ -19,7 +19,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  */
 export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: () => void) => ReactNode }) {
   const t = useT()
-  const { listening, error, start, stop, supported } = useSpeech()
+  const { listening, error, start, stop, supported } = useSpeech(voice?.lang)
   const [spoken, setSpoken] = useState('')
   const [note, setNote] = useState<string | undefined>()
   const [secs, setSecs] = useState(0)
@@ -173,6 +173,7 @@ export function AnswerBox({
   return (
     <div className={cn('rounded-2xl border-2 bg-surface p-2 focus-within:border-primary', active ? 'border-primary ring-4 ring-soft-edge' : 'border-ink/15')}>
       <textarea
+        dir="auto"
         value={value}
         disabled={disabled}
         rows={rows}

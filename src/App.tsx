@@ -1,5 +1,5 @@
 import { useScrollTop } from '@/hooks/use-scroll-top'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useHardwareBack } from './hooks/use-back-button'
 import AppShell from './layout/AppShell'
 import Account from './pages/Account'
@@ -89,14 +89,27 @@ export default function App() {
         <Route path="account/purchases" element={<Purchases />} />
       </Route>
       {/* التدريب بشاشة كاملة بلا القائمة السفلية */}
-      <Route path="lesson/:id/exams" element={<LessonExams />} />
-      <Route path="subject/:sid/practice/:q" element={<SciPracticeRun />} />
-      <Route path="subject/math/practice/:q" element={<MathPracticeRun />} />
-      <Route path="lesson/:id/:section" element={<LessonSection />} />
-      <Route path="mistakes/run" element={<MistakesRun />} />
-      <Route path="exams/run" element={<ExamRun />} />
-      <Route path="exams/paper/:id" element={<ExamRun />} />
+      <Route element={<FullScreen />}>
+        <Route path="lesson/:id/exams" element={<LessonExams />} />
+        <Route path="subject/:sid/practice/:q" element={<SciPracticeRun />} />
+        <Route path="subject/math/practice/:q" element={<MathPracticeRun />} />
+        <Route path="lesson/:id/:section" element={<LessonSection />} />
+        <Route path="mistakes/run" element={<MistakesRun />} />
+        <Route path="exams/run" element={<ExamRun />} />
+        <Route path="exams/paper/:id" element={<ExamRun />} />
+      </Route>
       <Route path="*" element={<Navigate to="/auth/login" replace />} />
     </Routes>
+  )
+}
+
+/** Full-screen runs: phones unchanged; from tablets up the run sits in the same centred column as the app pages */
+function FullScreen() {
+  return (
+    <div className="min-h-dvh bg-cream">
+      <div className="app-column">
+        <Outlet />
+      </div>
+    </div>
   )
 }

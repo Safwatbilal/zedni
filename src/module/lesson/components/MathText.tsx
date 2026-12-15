@@ -87,8 +87,11 @@ function MathRun({ src }: { src: string }) {
 /** نص عربي فيه رياضيات بين $...$ */
 export default function MathText({ text, className }: { text: string; className?: string }) {
   const chunks = text.split('$')
+  // نص إنكليزي كامل (أسئلة مادة الإنكليزي): من اليسار لليمين، ولو كان بلوك بيبلّش من اليسار
+  const latin = /[A-Za-z]/.test(text) && !/[\u0600-\u06FF]/.test(text) && !text.includes('$')
   return (
-    <span className={className}>
+    // نص عربي بلا معادلات: dir=auto، كرمال الشرح العربي جوّا سؤال إنكليزي (حاوية ltr) يضل من اليمين
+    <span className={cn(className, latin && 'text-start')} dir={latin ? 'ltr' : text.includes('$') ? undefined : 'auto'}>
       {/* المسافة قبل «:» و«؛» و«؟» و«،» ما بتنكسر، كرمال ما تنزل العلامة لحالها عسطر جديد (بعد المعادلة: «$2x + 3$ ، مساحته») */}
       {chunks.map((c, i) => (i % 2 ? <MathRun key={i} src={c} /> : <Fragment key={i}>{c.replace(/ ([:؛؟،])/g, ' $1')}</Fragment>))}
     </span>

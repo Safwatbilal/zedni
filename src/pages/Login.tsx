@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useApiFormError } from '@/hooks/use-api-form-error'
 import { useT } from '@/lib/i18n'
-import { TEST_MODE } from '@/lib/test-mode'
 import AuthActions from '@/module/auth/components/AuthActions'
 import AuthShell from '@/module/auth/components/AuthShell'
 import AuthSwitch from '@/module/auth/components/AuthSwitch'
@@ -18,7 +17,7 @@ import { phoneSchema, type PhoneValues } from '@/module/auth/schema'
 export default function Login() {
   const t = useT()
   const form = useForm<PhoneValues>({
-    resolver: TEST_MODE ? undefined : zodResolver(phoneSchema),
+    resolver: zodResolver(phoneSchema),
     defaultValues: { phone: '' },
     mode: 'onTouched',
   })
@@ -52,7 +51,7 @@ export default function Login() {
               label="auth.login.submit"
               pendingLabel="auth.login.pending"
               pending={login.isPending}
-              disabled={!TEST_MODE && !form.formState.isValid}
+              disabled={!form.formState.isValid}
             />
             <AuthSwitch question="auth.login.noAccount" action="auth.login.createAccount" to="/auth/register" />
           </div>

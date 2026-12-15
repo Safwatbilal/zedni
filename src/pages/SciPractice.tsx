@@ -46,7 +46,7 @@ function Practice({ ps }: { ps: PaperSubject }) {
   const [scopeOpen, setScopeOpen] = useState(false)
   const setUnits = (next: number[]) => setParams(next.length && next.length < ps.units.length ? { units: [...next].sort((a, b) => a - b).join(',') } : {}, { replace: true })
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('sciExam.practiceHeader')} />
       <section className="px-4 pt-4">
         {!owned && <SubscribeStrip subject={ps.id} />}

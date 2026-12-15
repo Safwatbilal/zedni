@@ -34,7 +34,7 @@ export default function Exams() {
   }
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('exam.pageTitle')} />
 
       <section className="relative mx-4 mt-5 rounded-3xl bg-soft p-5 text-ink shadow-sheet-card ring-1 ring-soft-edge">

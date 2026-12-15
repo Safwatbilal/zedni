@@ -45,6 +45,8 @@ import { toExamForm } from './math-exam'
 import { SCIENCE_LESSONS } from './science'
 import { RELIGION_LESSONS } from './religion'
 import { PHYSCHEM_LESSONS } from './physchem'
+import { SOCIAL_LESSONS } from './social'
+import { ENGLISH_LESSONS } from './english'
 
 /** الدروس اللي إلها تمارين جاهزة (والـ «تمرينات ومسائل» تبع كل وحدة كمان) */
 export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
@@ -100,5 +102,8 @@ export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
     ...RELIGION_LESSONS,
     // الفيزياء والكيمياء: دروسها من physchem/ وأقسامها أجزاء ورقة الفحص
     ...PHYSCHEM_LESSONS,
+    ...SOCIAL_LESSONS,
+    // الإنكليزي: دروسها من english/ وأقسامها أجزاء ورقة الفحص (A – F)
+    ...ENGLISH_LESSONS,
   ].map((l) => [l.id, l]),
 )

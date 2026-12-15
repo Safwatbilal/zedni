@@ -5,9 +5,10 @@ import { sessionReady, sessionSaved, useAuthStore } from '@/module/auth/store/au
 /**
  * The one HTTP client for the API (same as student's lib/api.ts). Every `module/*\/api` file goes
  * through it: it attaches the access token, refreshes it once on a 401 and turns error responses
- * into `ApiError`s whose `message` is an i18n key. The URL comes from VITE_API_URL (.env); defaults to dev.
+ * into `ApiError`s whose `message` is an i18n key. The URL comes from VITE_API_URL (.env); defaults to the Zedni dev server.
+ * Contract: docs/zedni-api.md.
  */
-export const API_URL = (import.meta.env.VITE_API_URL || 'https://api-dev.syreus.sy/api/v1/').replace(/\/$/, '')
+export const API_URL = (import.meta.env.VITE_API_URL || 'https://api-dev.zedni.189-31-40-140.sslip.io/api/v1').replace(/\/$/, '')
 
 export const api = axios.create({ baseURL: API_URL })
 
@@ -17,14 +18,20 @@ export class ApiError extends Error {
   status: number
   fields: Record<string, string>
   detail: string
+  /** Wrong OTP: tries left before the code dies (4 → 0). */
+  attemptsLeft?: number
+  /** 429: seconds until the next try is allowed. */
+  retryAfter?: number
 
-  constructor(code: string, status: number, fields: Record<string, string> = {}, detail = '') {
+  constructor(code: string, status: number, fields: Record<string, string> = {}, detail = '', extra: { attemptsLeft?: number; retryAfter?: number } = {}) {
     super(code)
     this.name = 'ApiError'
     this.code = code
     this.status = status
     this.fields = fields
     this.detail = detail
+    this.attemptsLeft = extra.attemptsLeft
+    this.retryAfter = extra.retryAfter
   }
 }
 
@@ -35,14 +42,14 @@ export interface Paginated<T> {
   results: T[]
 }
 
-/** Where the call comes from. Only the app sends it; a missing header means `web`. */
-const CLIENT_PLATFORM = Capacitor.isNativePlatform() ? Capacitor.getPlatform() : null
+/** Where the call comes from: labels the student's trusted devices (android / ios / web). */
+const CLIENT_PLATFORM = Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web'
 
 api.interceptors.request.use(async (cfg) => {
   await sessionReady() // in the app the session loads from Keychain / Keystore, async
   const token = useAuthStore.getState().accessToken
   if (token) cfg.headers.Authorization = `Bearer ${token}`
-  if (CLIENT_PLATFORM) cfg.headers['X-Client-Platform'] = CLIENT_PLATFORM
+  cfg.headers['X-Client-Platform'] = CLIENT_PLATFORM
   return cfg
 })
 
@@ -72,7 +79,7 @@ function refreshAccessToken(staleToken: string | null): Promise<string> {
     if (accessToken && accessToken !== staleToken) return accessToken
     if (!refreshToken) throw new SessionExpired()
     try {
-      const headers = CLIENT_PLATFORM ? { 'X-Client-Platform': CLIENT_PLATFORM } : undefined
+      const headers = { 'X-Client-Platform': CLIENT_PLATFORM }
       const { data } = await axios.post<{ accessToken: string; refreshToken: string }>(`${API_URL}/auth/token/refresh/`, { refreshToken }, { headers })
       setTokens(data)
       await sessionSaved() // on disk before anyone uses it: an app killed now still has the live pair
@@ -92,7 +99,9 @@ function refreshAccessToken(staleToken: string | null): Promise<string> {
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
-api.interceptors.response.use(undefined, async (failure: AxiosError<{ code?: string; message?: string; fields?: Record<string, string> }>) => {
+type ErrorBody = { code?: string; message?: string; fields?: Record<string, string>; attemptsLeft?: number; retryAfter?: number }
+
+api.interceptors.response.use(undefined, async (failure: AxiosError<ErrorBody>) => {
   let error = failure
   const original = error.config as RetryConfig | undefined
 
@@ -111,10 +120,14 @@ api.interceptors.response.use(undefined, async (failure: AxiosError<{ code?: str
     }
   }
   const status = error.response?.status ?? 0
-  const body = error.response?.data
+  // A missing route, a crash or a deploy answers HTML, not JSON: treat it as a generic error.
+  const raw = error.response?.data
+  const body: ErrorBody | undefined = raw && typeof raw === 'object' ? raw : undefined
   const code =
     body?.code ?? (status === 0 ? 'errors.network' : status === 404 ? 'errors.notFound' : status === 429 ? 'errors.rateLimited' : 'errors.server')
-  throw new ApiError(code, status, body?.fields ?? {}, body?.message ?? '')
+  const header = Number(error.response?.headers?.['retry-after'])
+  const retryAfter = body?.retryAfter ?? (Number.isFinite(header) && header > 0 ? header : undefined)
+  throw new ApiError(code, status, body?.fields ?? {}, body?.message ?? '', { attemptsLeft: body?.attemptsLeft, retryAfter })
 })
 
 /** Paginated list → its rows. */

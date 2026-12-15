@@ -7,7 +7,7 @@ import { FREE_LESSON, UNIT_LESSONS, type BookId, type Unit } from '../data'
 import { useOwned } from '../store'
 
 // وحدات الكتاب كقائمة عادية: الوحدة بتنفتح لما تكون دروسها جاهزة (بـ UNIT_LESSONS، وللعلوم والدينية لما يكون إلها فصول)
-export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion' | 'physics-chem'; book?: BookId; units: Unit[] }) {
+export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion' | 'physics-chem' | 'social' | 'english'; book?: BookId; units: Unit[] }) {
   const t = useT()
   const owned = useOwned().includes(subject)
   const ps = paperSubject(subject)

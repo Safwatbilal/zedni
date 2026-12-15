@@ -4,7 +4,7 @@ import type { Item } from '../types'
 import { GraphSvg } from './explain/Graph'
 import Feedback from './Feedback'
 import MathText from './MathText'
-import { ItemHead, ItemShell, LETTERS, optionClass, stateOf } from './shared'
+import { isLatin, ItemHead, ItemShell, LATIN_LETTERS, LETTERS, optionClass, stateOf } from './shared'
 
 type Mcq = Extract<Item, { kind: 'mcq' }>
 
@@ -14,6 +14,9 @@ export default function McqItem({ item, onDone }: { item: Mcq; onDone: (perfect:
   const [picked, setPicked] = useState<number | null>(null)
   // -1 = «لا أعرف»: ما اختار شي، والصح بينكشف
   const ok = picked === item.answer
+  // سؤال إنكليزي: خيارات a b c d ومن اليسار لليمين متل ورقة الإنكليزي
+  const en = isLatin(item.q)
+  const letters = en ? LATIN_LETTERS : LETTERS
   return (
     <ItemShell
       onReveal={() => setPicked(-1)}
@@ -27,7 +30,7 @@ export default function McqItem({ item, onDone }: { item: Mcq; onDone: (perfect:
             explain={item.explain}
             answer={
               <>
-                {LETTERS[item.answer]}) <MathText text={item.options[item.answer]} />
+                {letters[item.answer]}) <MathText text={item.options[item.answer]} />
               </>
             }
             revealed={picked === -1}
@@ -37,12 +40,12 @@ export default function McqItem({ item, onDone }: { item: Mcq; onDone: (perfect:
       }
     >
       <ItemHead item={item} />
-      <h2 className="mb-5 text-[17px] leading-[1.9] font-bold">
+      <h2 dir={en ? 'ltr' : undefined} className="mb-5 text-[17px] leading-[1.9] font-bold">
         {item.q.split('\n').map((line, i) => (
           <MathText key={i} text={line} className="block" />
         ))}
       </h2>
-      <div className="flex flex-col gap-2.5">
+      <div dir={en ? 'ltr' : undefined} className="flex flex-col gap-2.5">
         {item.options.map((o, i) => {
           const s = stateOf(i, picked, item.answer)
           return (
@@ -53,7 +56,7 @@ export default function McqItem({ item, onDone }: { item: Mcq; onDone: (perfect:
                   s === 'idle' ? 'border-primary/40 text-primary' : 'border-current',
                 )}
               >
-                {LETTERS[i]}
+                {letters[i]}
               </span>
               <MathText text={o} />
               {item.optionGraphs?.[i] && <GraphSvg graph={item.optionGraphs[i]} small className="ms-auto w-28 shrink-0 rounded-lg bg-surface" />}

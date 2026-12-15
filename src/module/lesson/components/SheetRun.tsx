@@ -3,7 +3,7 @@ import { useCallback, useContext, useMemo, useRef, useState, type ReactNode } fr
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { OptionsTable, printLines, TfTable } from '@/module/exam/PaperSheet'
+import { lettersOf, OptionsTable, printLines, TfTable } from '@/module/exam/PaperSheet'
 import { LESSONS } from '../content'
 import { useMistakes } from '../mistakes'
 import type { Entry } from '../practice'
@@ -15,7 +15,6 @@ import ItemView, { PaperFrame, RunShell } from './ItemView'
 import MathText from './MathText'
 import { AnswerContext, InlineContext, MarksContext, RulesContext, RevealSlotContext, DockSlotContext } from './rules-context'
 import SectionDone from './SectionDone'
-import { LETTERS } from './shared'
 
 // التدريب بشكل ورقة الامتحان، بس التصحيح فوري:
 //   الأسئلة مطبوعة عالورقة، 10 بكل ورقة (وبآخرها «الورقة التالية»).
@@ -288,7 +287,7 @@ function Question({
         </div>
       )}
 
-      {item.kind === 'mcq' && <OptionsTable item={item} picked={res?.pick} onPick={pick} disabled={!!res} answer={item.answer} letters={math ? undefined : LETTERS} />}
+      {item.kind === 'mcq' && <OptionsTable item={item} picked={res?.pick} onPick={pick} disabled={!!res} answer={item.answer} letters={math ? undefined : lettersOf(entry.ref.lessonId)} />}
       {item.kind === 'tf' && <TfTable picked={res?.pick} onPick={pick} disabled={!!res} answer={item.answer} />}
 
       {solving && !inLine && (
@@ -339,7 +338,7 @@ function InlineExplain({ entry, res, onClose }: { entry: Entry; res?: Res; onClo
   const answer =
     item.kind === 'mcq' ? (
       <>
-        {(subjectOfLesson(entry.ref.lessonId) === 'math' ? 'ABCD' : LETTERS.join(''))[item.answer]}) <MathText text={item.options[item.answer]} />
+        {lettersOf(entry.ref.lessonId)[item.answer]}) <MathText text={item.options[item.answer]} />
       </>
     ) : item.kind === 'tf' ? (
       t(item.answer ? 'lesson.true' : 'lesson.false')

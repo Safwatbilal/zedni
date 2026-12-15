@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { TEST_MODE } from '@/lib/test-mode'
 import { logout, register, resendOtp, start, verifyOtp } from '../api'
 import { setDeviceToken } from '../store/device-token'
 import { useAuthStore } from '../store/auth-store'
@@ -47,7 +46,7 @@ export const useStartMutation = (from: string, options?: Options) => {
         navigate(nextPath(), { replace: true })
         return
       }
-      otpSent(TEST_MODE && !phone ? '0900000000' : phone, res.resendIn, from)
+      otpSent(phone, res.resendIn, from)
       navigate('/auth/register/verify')
     },
     onError: (e) => options?.onError?.(e),

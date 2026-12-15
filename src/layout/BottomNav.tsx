@@ -22,11 +22,11 @@ export default function BottomNav() {
       {/* الصفحة بتتلاشى تحت القائمة */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+env(safe-area-inset-bottom))] bg-linear-to-t from-background from-35% via-background/75 to-transparent"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+env(safe-area-inset-bottom))] bg-linear-to-t from-background from-35% via-background/75 to-transparent md:hidden"
       />
       <nav
         aria-label="primary"
-        className="fixed inset-x-0 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-40 mx-auto w-[min(20rem,calc(100%-1.5rem))]"
+        className="fixed inset-x-0 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-40 mx-auto w-[min(20rem,calc(100%-1.5rem))] md:hidden"
       >
         <div className="liquid-glass liquid-glass-refract relative flex h-16 items-stretch rounded-full p-1.5">
           <span

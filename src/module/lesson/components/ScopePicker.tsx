@@ -83,9 +83,9 @@ export function ScopeSheet({ open, onClose, allLabel, groups, value, onApply }: 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={t('sciExam.scope')}>
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('sciExam.scope')}>
       <button type="button" aria-label={t('home.close')} onClick={onClose} className="absolute inset-0 animate-[fade-in_0.3s_ease-out] bg-black/40" />
-      <div className="relative flex max-h-[85dvh] w-full animate-[sheet-up_0.45s_cubic-bezier(0.22,1,0.36,1)] flex-col rounded-t-3xl bg-background text-ink">
+      <div className="relative flex max-h-[85dvh] w-full sheet-panel animate-[sheet-up_0.45s_cubic-bezier(0.22,1,0.36,1)] flex-col rounded-t-3xl bg-background text-ink">
         <span className="mx-auto mt-3 block h-1.5 w-10 shrink-0 rounded-full bg-ink/20" />
         <h2 className="shrink-0 px-5 pt-4 text-lg font-black">{t('sciExam.scopeTitle')}</h2>
         <p className="shrink-0 px-5 pt-1 pb-2 text-[13px] leading-5 text-ink-3">{t('sciExam.scopeHint')}</p>

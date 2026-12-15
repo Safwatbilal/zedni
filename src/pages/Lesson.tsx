@@ -54,7 +54,7 @@ export default function Lesson() {
   const examYears = [...new Set(examQs.map((x) => x.paper.year))]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('lesson.header')} heading={lesson.title} />
       {lessonMistakes > 0 && (
         <MistakesCard title={t('mistakes.lessonTitle')} count={lessonMistakes} to={`/mistakes/run?lesson=${lesson.id}`} cta={t('mistakes.fixIt')} compact />

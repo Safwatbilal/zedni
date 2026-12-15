@@ -21,9 +21,9 @@ export default function GradeSheet({ open, onClose }: { open: boolean; onClose: 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={t('home.changeGrade')}>
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('home.changeGrade')}>
       <button type="button" aria-label={t('home.close')} onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div className="relative w-full rounded-t-3xl bg-cream px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+24px)] text-ink shadow-[0_-6px_18px_rgb(0_0_0/0.15)]">
+      <div className="relative w-full sheet-panel rounded-t-3xl bg-cream px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+24px)] text-ink shadow-[0_-6px_18px_rgb(0_0_0/0.15)]">
         <span className="mx-auto mb-5 block h-1.5 w-12 rounded-full bg-rule" />
         <h2 className="mb-4 text-xl font-black">{t('home.changeGrade')}</h2>
         <GradePicker

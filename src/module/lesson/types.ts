@@ -114,7 +114,12 @@ export type PickTask = { q: string; answer: string; mark: number; tag?: StepTag;
 
 /** graph: معلم بيطلع مع نص السؤال، figure: شكل هندسي مع نص السؤال («في الشكل المجاور…») */
 /** image: صورة من الكتاب مع نص السؤال («اعتمد على الشكل…»)؛ بنود recall/label/case إلها image خاص فيها */
-type Base = { page: number; why?: string; explain?: Explain; exam?: ExamRef; graph?: Graph; figure?: Figure; image?: Img; reaction?: Reaction }
+/**
+ * tr (الإنكليزي): الترجمة العربية. بـ exercise = ترجمة النص فقرة فقرة (مفصولة بـ \n متل q)، بتنفتح بزر «عربي» وقت التدريب بس.
+ * بباقي البنود = معنى الجملة، بيطلع بالشرح بعد ما يجاوب (ما بينعرض قبل كرمال ما يفضح الجواب).
+ * trOwn: الترجمة منّا (مش من نوطة الأستاذ) — بيطلع تحتها «ترجمة زدني».
+ */
+type Base = { page: number; why?: string; explain?: Explain; exam?: ExamRef; graph?: Graph; figure?: Figure; image?: Img; reaction?: Reaction; tr?: string; trOwn?: boolean }
 
 /** وسم الخطوة متل السلّم */
 export type StepTag = 'method' | 'sub' | 'result'
@@ -123,7 +128,7 @@ export type StepTag = 'method' | 'sub' | 'result'
 /** فرع من شجرة الإمكانات: النتيجة واحتمالها، وفروعه للتجربة التانية */
 export type TreeBranch = { label: string; p: string; children?: TreeBranch[] }
 
-export type Step = { q: string; choices: string[]; answer: number; mark: number; tag?: StepTag; why?: string; explain?: Explain }
+export type Step = { q: string; choices: string[]; answer: number; mark: number; tag?: StepTag; why?: string; explain?: Explain; /** الإنكليزي: معنى السؤال بالعربي (بالشرح بعد الجواب) */ tr?: string }
 
 /** قطعة من سطر «أكمل»: نص، أو فراغ (ولو إله den بيطلع بسط كسر مقامه den) */
 export type Seg = string | { blank: number; den?: string }

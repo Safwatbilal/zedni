@@ -26,6 +26,8 @@ export function normChars(s: string): string {
     .replace(/\$/g, ' ')
     // الفاصلة العشرية بتضل جوّا الرقم: «6.75» = «٦٫٧٥»
     .replace(/(\d)[.٫](?=\d)/g, '$1p')
+    // الإنكليزي: «couldn't» = «couldnt» (الفاصلة العليا بتنحذف، ما بتصير مسافة)
+    .replace(/['’]/g, '')
     .replace(PUNCT, ' ')
     .toLowerCase()
 }

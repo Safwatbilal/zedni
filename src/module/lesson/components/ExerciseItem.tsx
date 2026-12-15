@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import type { Item, Step } from '../types'
 import ExplainSheet from './explain/ExplainSheet'
 import MathText from './MathText'
-import { ItemHead, RevealButton, keycapClass, pillClass, stateOf } from './shared'
+import { isLatin, ItemHead, RevealButton, keycapClass, pillClass, stateOf } from './shared'
 
 type Exercise = Extract<Item, { kind: 'exercise' }>
 type FlatStep = Step & { part: number }
@@ -56,15 +56,45 @@ function WrittenStep({ q, answer, ink = 'text-primary' }: { q: string; answer: s
 function Givens({ item, folded }: { item: Exercise; folded: boolean }) {
   const t = useT()
   const [open, setOpen] = useState(false)
+  // نص إنكليزي مترجم: زر «عربي» بيحط ترجمة كل فقرة تحتها (وقت التدريب بس، مش بالامتحان)
+  const { exam } = useContext(AnswerContext)
+  const [ar, setAr] = useState(false)
+  const paras = item.q.split('\n')
+  const trs = item.tr?.split('\n') ?? []
+  const canTr = !!item.tr && !exam
   // «المطلوب:» مكتوبة أصلاً بآخر نص بعض التمارين: ما منعيدها
   const body = (
     <>
       <ItemHead item={item} />
-      <div className="rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
-        {item.q.split('\n').map((line, i) => (
-          <MathText key={i} text={line} className="block" />
+      <div dir={isLatin(item.q) ? 'ltr' : undefined} className="rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
+        {canTr && (
+          <div className="mb-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setAr((v) => !v)}
+              aria-pressed={ar}
+              className={cn(
+                'flex h-8 items-center gap-1 rounded-full border px-3 text-[13px] font-black transition-colors',
+                ar ? 'border-primary bg-primary text-white' : 'border-primary/40 text-primary',
+              )}
+            >
+              <IconRenderer name="auto_translation_outlined" width={16} height={16} />
+              {t('lesson.arabic')}
+            </button>
+          </div>
+        )}
+        {paras.map((line, i) => (
+          <div key={i} className={cn(ar && i > 0 && 'mt-3 border-t border-rule pt-3')}>
+            <MathText text={line} className="block" />
+            {ar && trs[i] && (
+              <p dir="rtl" className="mt-1 animate-[pop_0.2s_ease-out] text-[14.5px] leading-[1.9] font-bold text-ink-3">
+                {trs[i]}
+              </p>
+            )}
+          </div>
         ))}
-        {!item.q.includes('المطلوب') && <span className="mt-1 block text-[15px] text-ink-3">{t('lesson.required')}</span>}
+        {ar && item.trOwn && <p dir="rtl" className="mt-3 text-[11.5px] font-bold text-ink-3/80">{t('lesson.trOwn')}</p>}
+        {!item.q.includes('المطلوب') && !isLatin(item.q) && <span className="mt-1 block text-[15px] text-ink-3">{t('lesson.required')}</span>}
       </div>
     </>
   )
@@ -167,7 +197,8 @@ export default function ExerciseItem({ item, onDone, onProgress }: { item: Exerc
   const shown = flat.map((s, i) => ({ s, i })).filter((x) => x.i <= index)
 
   return (
-    <div className={inline ? 'mt-3' : 'flex min-h-0 flex-1 flex-col'}>
+    // تمرين إنكليزي (نص + أسئلة): كلو من اليسار لليمين، والشرح العربي بيضل من اليمين (MathText dir=auto)
+    <div dir={isLatin(item.q) ? 'ltr' : undefined} className={inline ? 'mt-3' : 'flex min-h-0 flex-1 flex-col'}>
       <div className={inline ? '' : 'flex-1 overflow-y-auto px-5 pt-2 pb-5'}>
         {!inline && <Givens item={item} folded={done.length > 0} />}
 

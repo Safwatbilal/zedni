@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useApiFormError } from '@/hooks/use-api-form-error'
 import { useT } from '@/lib/i18n'
-import { TEST_MODE } from '@/lib/test-mode'
 import AuthActions from '@/module/auth/components/AuthActions'
 import AuthShell from '@/module/auth/components/AuthShell'
 import AuthSwitch from '@/module/auth/components/AuthSwitch'
@@ -20,7 +19,7 @@ export default function RegisterPhone() {
   const t = useT()
   const savedPhone = useRegisterStore((s) => s.phone)
   const form = useForm<PhoneValues>({
-    resolver: TEST_MODE ? undefined : zodResolver(phoneSchema),
+    resolver: zodResolver(phoneSchema),
     defaultValues: { phone: savedPhone ?? '' },
     mode: 'onTouched',
   })
@@ -56,7 +55,7 @@ export default function RegisterPhone() {
               label="auth.register.continue"
               pendingLabel="auth.register.sending"
               pending={sendOtp.isPending}
-              disabled={!TEST_MODE && !form.formState.isValid}
+              disabled={!form.formState.isValid}
             />
             <AuthSwitch question="auth.register.haveAccount" action="auth.register.login" to="/auth/login" />
           </div>

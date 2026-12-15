@@ -30,7 +30,7 @@ export const answeredIn = (part: PaperPart, pi: number, picks: Record<string, nu
 const LATIN = ['A', 'B', 'C', 'D']
 const ARABIC = ['أ', 'ب', 'ج', 'د']
 /** حروف الخيارات حسب مادة السؤال: A B C D بالرياضيات، أ ب ج د بالباقي */
-export const lettersOf = (lessonId?: string) => (!lessonId || subjectOfLesson(lessonId) === 'math' ? LATIN : ARABIC)
+export const lettersOf = (lessonId?: string) => (!lessonId || subjectOfLesson(lessonId) === 'math' ? LATIN : subjectOfLesson(lessonId) === 'english' ? ['a', 'b', 'c', 'd'] : ARABIC)
 const PEN = 'var(--pen, #1d4ed8)' // جواب الطالب: أزرق متل القلم
 const ACTION = 'var(--primary)' // زر «حُلَّ السؤال»: برتقالي التطبيق
 

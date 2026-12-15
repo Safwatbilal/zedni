@@ -72,7 +72,7 @@ export default function Account() {
   }
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
       <PageHeader title={t('nav.account')} back={false} />
 
       <div className="flex flex-col gap-4 px-4 pt-5">
