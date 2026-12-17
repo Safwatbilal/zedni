@@ -17,6 +17,7 @@ export default function DownloadCard({ subject, className }: { subject: string; 
   const status = useContent((s) => s.status[subject])
   const online = useContent((s) => s.online)
   const size = useContent((s) => s.manifest?.subjects.find((x) => x.id === subject)?.gzipSize)
+  const access = useContent((s) => s.manifest?.subjects.find((x) => x.id === subject)?.access)
   const download = useContent((s) => s.download)
   const loadManifest = useContent((s) => s.loadManifest)
   const known = (DOWNLOADABLE as readonly string[]).includes(subject)
@@ -25,7 +26,8 @@ export default function DownloadCard({ subject, className }: { subject: string; 
     if (known && saved === undefined) void loadManifest()
   }, [known, saved, loadManifest])
 
-  if (!known) return null
+  // Without a subscription only the free lesson has content: nothing to download (backend plan §4.4)
+  if (!known || access === 'free') return null
 
   if (status?.state === 'downloading') {
     const pct = Math.round(status.progress * 100)
@@ -54,22 +56,20 @@ export default function DownloadCard({ subject, className }: { subject: string; 
   const failed = status?.state === 'error'
   const needNet = !online && !failed
   return (
-    <div className={cn('flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sheet-card', className)}>
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-soft text-primary ring-1 ring-soft-edge">
-        <IconRenderer name="download_outlined" width={24} height={24} />
-      </span>
+    // A slim strip, not a big card: one line on what it does (+ size), and a small button
+    <div className={cn('flex items-center gap-2.5 rounded-2xl border border-rule bg-card px-3 py-2', className)}>
+      <IconRenderer name="download_outlined" width={20} height={20} className="shrink-0 text-primary" />
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block text-[16px] font-black">{t('download.title')}</span>
-        <span className={cn('mt-1 block text-[13px]', failed ? 'text-bad' : 'text-ink-2')}>
-          {failed ? t('download.failed') : needNet ? t('download.needNet') : t('download.text')}
+        <span className={cn('block text-[13px] font-bold', failed ? 'text-bad' : 'text-ink-2')}>
+          {failed ? t('download.failed') : needNet ? t('download.needNet') : t('download.short')}
         </span>
-        {size && !needNet && <span className="mt-1 block text-xs text-ink-3">{t('download.size', { kb: kb(size) })}</span>}
+        {size && !needNet && !failed && <span className="mt-0.5 block text-[11px] text-ink-3">{t('download.size', { kb: kb(size) })}</span>}
       </span>
       <button
         type="button"
         disabled={needNet}
         onClick={() => void download(subject)}
-        className="h-10 shrink-0 rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-40 active:scale-[0.97]"
+        className="h-8 shrink-0 rounded-lg bg-primary px-3 text-[13px] font-black text-primary-foreground disabled:opacity-40 active:scale-[0.97]"
       >
         {failed ? t('download.retry') : t('download.cta')}
       </button>

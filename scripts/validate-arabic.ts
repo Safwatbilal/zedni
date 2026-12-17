@@ -38,7 +38,7 @@ for (const l of ARABIC_LESSON_LIST) {
         if (!whys.some((w) => w?.startsWith('بيت من خارج الكتاب'))) err(tag, 'outside line: why must say so')
         // Real past-paper questions on a line outside the book may sit in any part
         if (!it.exam && ![1, 2, 5, 6, 7].includes(s.q ?? 0)) err(tag, 'outside line in a part where it is not allowed')
-      } else if (it.kind !== 'complete' && (!it.why || !/^(الكتاب ص|بيت من خارج الكتاب)/.test(it.why))) err(tag, `why: ${(it.why ?? '').slice(0, 40)}`)
+      } else if (it.kind !== 'complete' && (!it.why || !/^(الكتاب ص|بيت من خارج الكتاب|دورة \d{4})/.test(it.why))) err(tag, `why: ${(it.why ?? '').slice(0, 40)}`)
       if (it.kind === 'mcq') {
         if (it.answer < 0 || it.answer >= it.options.length) err(tag, 'answer out of range')
         if (new Set(it.options).size !== it.options.length) err(tag, 'duplicate options')

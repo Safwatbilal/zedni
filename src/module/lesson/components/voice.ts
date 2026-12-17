@@ -19,7 +19,12 @@ export type Voice = {
 }
 
 /** لغة الصوت لسؤال: نص إنكليزي ← تعرّف إنكليزي */
-export const voiceLang = (q: string) => (/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q) ? ['en-US', 'en'] : undefined)
+export const voiceLang = (q: string) => (/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q) ? (isFrench(q) ? ['fr-FR', 'fr'] : ['en-US', 'en']) : undefined)
+
+/** French or English? French accents, or more French little words than English ones */
+const FR_WORDS = /\b(le|la|les|des|une|est|et|du|pour|avec|dans|vous|nous|je|tu|ce|cette|qui|que|sur|au|aux|pas)\b/gi
+const EN_WORDS = /\b(the|is|are|and|of|to|in|with|you|we|he|she|it|this|that|what|was|were)\b/gi
+const isFrench = (q: string) => /[àâçéèêëîïôûùüœ]/i.test(q) || (q.match(FR_WORDS)?.length ?? 0) > (q.match(EN_WORDS)?.length ?? 0)
 
 /**
  * الصوت لخانات مرقّمة: إذا الطالب قال أرقام («واحد كذا، اتنين كذا») كل كلام بيروح لخانته،

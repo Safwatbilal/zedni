@@ -58,13 +58,33 @@ export const AD_ICON: Record<AdKind, iconName> = {
   news: 'announcement_outlined',
 }
 
+// The last list the server sent is kept on the device, so on launch the home page already knows whether
+// there are ads: no grey placeholder that then vanishes, and no ad popping in and pushing the page (2026-12-16)
+const cacheKey = (grade: Grade) => `zedni:ads:${grade}`
+const readCache = (grade: Grade): Ad[] | undefined => {
+  try {
+    const raw = localStorage.getItem(cacheKey(grade))
+    return raw ? (JSON.parse(raw) as Ad[]) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function useAds(grade: Grade) {
   return useQuery({
     queryKey: ['ads', grade],
     queryFn: async (): Promise<Ad[]> => {
       const { data } = await api.get<Ad[]>('/ads/', { params: { grade } })
+      try {
+        localStorage.setItem(cacheKey(grade), JSON.stringify(data))
+      } catch {
+        // storage full: the next launch just waits for the server
+      }
       return data
     },
+    // The saved list shows at once, and is refreshed from the server straight away (updatedAt 0 = stale)
+    initialData: () => readCache(grade),
+    initialDataUpdatedAt: 0,
     staleTime: 5 * 60_000,
     // A failed request (the endpoint isn't on the backend yet) only hides the ads; home works as usual
     retry: 1,

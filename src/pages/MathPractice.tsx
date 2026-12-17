@@ -64,6 +64,8 @@ export default function MathPractice() {
       : units.length === 1
         ? `${MATH_BOOKS.find((b) => b.id === units[0].split('-')[0])?.title} ${units[0].split('-')[1]}`
         : t('sciExam.unitsCount', { n: units.length })
+  // «تدرّب وامتحن نفسك» is for subscribers only (2026-12-16)
+  if (!owned) return <Navigate to="/subject/math" replace />
   return (
     <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('mathExam.practiceHeader')} />
@@ -108,6 +110,7 @@ export default function MathPractice() {
 
 export function MathPracticeRun() {
   const t = useT()
+  const owned = useOwned().includes('math')
   const { q: qParam } = useParams()
   const [params] = useSearchParams()
   const canOpen = useCanOpenLesson()
@@ -115,6 +118,7 @@ export function MathPracticeRun() {
   const back = `/subject/math/practice${scopeQuery(units)}`
   const q = MATH_QUESTIONS.find((x) => String(x.n) === qParam)
   const entries = q ? questionEntries(q.n, scopeLessons(units).filter(canOpen)) : []
+  if (!owned) return <Navigate to="/subject/math" replace />
   if (!q || !entries.length) return <Navigate to={back} replace />
   return (
     <PartRun
@@ -129,15 +133,16 @@ export function MathPracticeRun() {
 }
 
 /** مدخل التدريب: بصفحة المادة (كتاب الجبر أو الهندسة كله) وبصفحة الوحدة (هالوحدة) */
+// Locked without a subscription to the subject (even the free lesson's questions): tapping opens the subscribe page (2026-12-16)
 export function MathPracticeCard({ units, text, className }: { units: string[]; text: string; className?: string }) {
   const t = useT()
-  return (
-    <Link
-      to={`/subject/math/practice${scopeQuery(units)}`}
-      className={cn('flex items-center gap-3 rounded-2xl bg-soft p-4 text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)}
-    >
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <IconRenderer name="test_outlined" width={24} height={24} />
+  const owned = useOwned().includes('math')
+  const showSubscribe = useSubscribeSheet((s) => s.show)
+  const cls = cn('flex w-full items-center gap-3 rounded-2xl bg-soft p-4 text-start text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)
+  const inner = (
+    <>
+      <span className={cn('grid size-12 shrink-0 place-items-center rounded-xl', owned ? 'bg-primary text-primary-foreground' : 'bg-locked text-ink-3')}>
+        <IconRenderer name={owned ? 'test_outlined' : 'lock_outlined'} width={24} height={24} />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-[16px] font-black">{t('mathExam.practiceTitle')}</span>
@@ -151,6 +156,15 @@ export function MathPracticeCard({ units, text, className }: { units: string[]; 
         </span>
       </span>
       <IconRenderer name="arrow_left_outlined" width={20} height={20} className="shrink-0 text-primary" />
+    </>
+  )
+  return owned ? (
+    <Link to={`/subject/math/practice${scopeQuery(units)}`} className={cls}>
+      {inner}
     </Link>
+  ) : (
+    <button type="button" onClick={() => showSubscribe({ subjects: ['math'] })} className={cls}>
+      {inner}
+    </button>
   )
 }

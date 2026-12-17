@@ -10,6 +10,7 @@ import { LocaleProvider } from './lib/i18n'
 import { initContent } from './module/content/store'
 import { startSync } from './module/progress/sync'
 import { startSubscriptionsSync } from './module/subscribe/subscriptions'
+import { startSubscribeLinks } from './module/subscribe/link'
 
 // الثيم: فاتح افتراضياً، والطالب بيغيّره من «حسابي» (lib/theme.ts). الاستيراد بيرجّع الثيم المحفوظ.
 import './lib/theme'
@@ -19,6 +20,7 @@ import './lib/theme'
 void Promise.race([initContent(), new Promise((r) => setTimeout(r, 3000))]).then(() => {
 startSync()
 startSubscriptionsSync()
+startSubscribeLinks()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

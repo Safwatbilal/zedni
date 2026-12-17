@@ -37,7 +37,7 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
     return () => clearInterval(id)
   }, [listening])
 
-  // خلص التسجيل (بالزر أو لحاله بعد السكوت) أو ما قدر يبلّش (ما في إذن…)
+  // خلص التسجيل (بزر «إنهاء»؛ السكوت ما عاد يوقّفه) أو ما قدر يبلّش (ما في إذن…)
   const was = useRef(false)
   useEffect(() => {
     const ended = (was.current && !listening) || (!listening && !!error)
@@ -87,11 +87,20 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
             slot,
           )}
         {on && listening ? (
-          <span role="status" aria-label={t('answer.listening')} className="flex h-10 items-center gap-2 rounded-full bg-bad-soft px-3.5">
+          // Recording: the timer, then a clear "finish" button. Silence no longer ends it, only this button does
+          <span role="status" aria-label={t('answer.listening')} className="flex h-10 items-center gap-2 rounded-full bg-bad-soft ps-3.5 pe-1">
             <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-bad" />
             <span className="text-[15px] font-black text-bad tabular-nums" dir="ltr">
               {clock(secs)}
             </span>
+            <button
+              type="button"
+              onClick={stop}
+              className="ms-1 flex h-8 items-center gap-1 rounded-full bg-bad px-3.5 text-[14px] font-black text-white active:scale-95"
+            >
+              <span aria-hidden className="size-2.5 rounded-[3px] bg-white" />
+              {t('answer.finish')}
+            </button>
           </span>
         ) : (
           actions(stopFirst)
@@ -117,11 +126,17 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
             <span className="text-[13px] font-bold text-ink-3 tabular-nums" dir="ltr">
               {clock(secs)}
             </span>
-            <button type="button" onClick={stop} className="ms-auto rounded-full bg-primary px-3.5 py-1 text-[13px] font-bold text-primary-foreground active:scale-95">
-              {t('answer.stop')}
+            <button
+              type="button"
+              onClick={stop}
+              className="ms-auto flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-[14px] font-black text-primary-foreground active:scale-95"
+            >
+              <span aria-hidden className="size-2.5 rounded-[3px] bg-white" />
+              {t('answer.finish')}
             </button>
           </div>
           <p className={cn('mt-1.5 line-clamp-3 text-[15px] leading-[1.7] font-bold', !spoken && 'text-ink-3')}>{spoken || note}</p>
+          <p className="mt-1 text-[12px] font-bold text-ink-3">{t('answer.keepTalking')}</p>
         </div>
       )}
       {on && !listening && error && (
@@ -173,7 +188,8 @@ export function AnswerBox({
   return (
     <div className={cn('rounded-2xl border-2 bg-surface p-2 focus-within:border-primary', active ? 'border-primary ring-4 ring-soft-edge' : 'border-ink/15')}>
       <textarea
-        dir="auto"
+        /* empty: page direction (an empty dir=auto falls to LTR and put the placeholder on the left) */
+        dir={value ? 'auto' : undefined}
         value={value}
         disabled={disabled}
         rows={rows}

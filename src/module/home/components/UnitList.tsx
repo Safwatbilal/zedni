@@ -3,11 +3,11 @@ import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { paperSubject } from '@/module/lesson/paper-subjects'
-import { FREE_LESSON, UNIT_LESSONS, type BookId, type Unit } from '../data'
-import { useOwned } from '../store'
+import { UNIT_LESSONS, type BookId, type Unit } from '../data'
+import { isFreeLesson, useOwned } from '../store'
 
 // وحدات الكتاب كقائمة عادية: الوحدة بتنفتح لما تكون دروسها جاهزة (بـ UNIT_LESSONS، وللعلوم والدينية لما يكون إلها فصول)
-export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion' | 'physics-chem' | 'social' | 'english' | 'arabic'; book?: BookId; units: Unit[] }) {
+export default function UnitList({ subject = 'math', book, units }: { subject?: 'math' | 'science' | 'religion' | 'physics-chem' | 'social' | 'english' | 'arabic' | 'french'; book?: BookId; units: Unit[] }) {
   const t = useT()
   const owned = useOwned().includes(subject)
   const ps = paperSubject(subject)
@@ -18,8 +18,7 @@ export default function UnitList({ subject = 'math', book, units }: { subject?: 
         const data = sci ? undefined : UNIT_LESSONS[`${book}-${u.n}`]
         const open = sci ? sci.length > 0 : !!data
         // قبل الاشتراك: الوحدة بتنفتح لتشوف دروسها، بس مقفلة إلا وحدة الدرس المجاني
-        const free = FREE_LESSON[subject]
-        const hasFree = sci ? sci.some((c) => c.lessons.some((l) => l.id === free)) : !!data?.lessons.some((l) => l.id === free)
+        const hasFree = sci ? sci.some((c) => c.lessons.some((l) => isFreeLesson(subject, l.id))) : !!data?.lessons.some((l) => isFreeLesson(subject, l.id))
         const locked = !owned && !hasFree
         const row = cn(
           'flex w-full items-center gap-3 rounded-2xl p-3 text-start transition',
@@ -33,7 +32,7 @@ export default function UnitList({ subject = 'math', book, units }: { subject?: 
                 open && !locked ? 'bg-soft text-primary ring-1 ring-soft-edge' : open ? 'bg-surface text-primary' : 'bg-locked text-ink-3',
               )}
             >
-              {u.n}
+              {u.num ?? u.n}
             </span>
             <span className="min-w-0 flex-1 leading-tight">
               <span className={cn('block text-[15px] font-bold', open ? 'text-ink' : 'text-ink-3')}>{u.title}</span>

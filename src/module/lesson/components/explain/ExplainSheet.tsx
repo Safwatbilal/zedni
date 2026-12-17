@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { realWhy } from '../../why'
+import { ownSource, realWhy } from '../../why'
 import { createPortal } from 'react-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
@@ -33,6 +33,8 @@ export default function ExplainSheet({
 }) {
   const t = useT()
   // حالياً بلا أرقام صفحات: «السبب» اللي هو بس مرجع صفحة ما بيطلع
+  // the why names its own source (another book, an exam text): no «من الكتاب · ص N» badge
+  if (ownSource(why)) page = undefined
   why = realWhy(why)
   const rules = useContext(RulesContext)
   const total = explain ? framesOf(explain) : 1
@@ -61,7 +63,9 @@ export default function ExplainSheet({
   const hasRules = !!rules && rules.lines.length > 0
 
   // جوّا الصفحة: الشرح كلّو دفعة وحدة (آخر إطار فيه كل شي)، بلا خطوات ولا «راجع الكتاب»، وخطّو أصغر شوي من الحل
-  if (inline)
+  if (inline) {
+    // No explanation: nothing to open (a page number alone is not an explanation)
+    if (!explain && !why) return null
     return (
       <div className="mt-2 animate-[pop_0.2s_ease-out] rounded-2xl border border-ink/12 bg-ink/[0.025] p-3 text-ink">
         {explain && (
@@ -75,9 +79,17 @@ export default function ExplainSheet({
             {why.split('\n').map((l, i) => <MathText key={i} text={l} className="block" />)}
           </div>
         )}
+        {/* Where it is in the book (theory subjects: the explanation is the book's text, so its page goes with it) */}
+        {page !== undefined && (
+          <span className={cn('inline-flex h-7 items-center gap-1.5 rounded-full bg-sheet-card px-2.5 text-[12px] font-bold text-ink-2', (explain || why) && 'mt-2')}>
+            <IconRenderer name="textbook_outlined" width={14} height={14} />
+            {t('lesson.fromBook', { page })}
+          </span>
+        )}
         {/* بلا «فهمت»: بينفتح وبيتسكّر من نفس زر «الشرح» */}
       </div>
     )
+  }
 
   // portal عالـ body: اللوحة برّا ورقة الامتحان (exam-paper) فبتاخد ألوان التطبيق مش ألوان الورقة
   return createPortal(

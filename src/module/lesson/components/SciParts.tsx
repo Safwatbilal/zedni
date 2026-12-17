@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react'
-import { realWhy } from '../why'
+import { ownSource, realWhy } from '../why'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -57,9 +57,9 @@ export function QText({ text, className }: { text: string; className?: string })
 }
 
 /** Where the correct answer comes from: the textbook page, so the student can check it in the book */
-export function BookSource({ page, className }: { page?: number; className?: string }) {
+export function BookSource({ page, why, className }: { page?: number; why?: string; className?: string }) {
   const t = useT()
-  if (!page) return null
+  if (!page || ownSource(why)) return null
   return (
     <p className={cn('flex items-center gap-1.5 text-[13px] font-bold text-ink-3', className)}>
       <IconRenderer name="textbook_outlined" width={15} height={15} className="shrink-0" />
@@ -69,10 +69,10 @@ export function BookSource({ page, className }: { page?: number; className?: str
 }
 
 /** «الإجابة الصحيحة»: بنود الجواب الرسمي (مرقّمة)، والخلاصة why، ودرجة الطالب */
-export function CorrectCard({ lines, why, score, max, okAt, numbered = true, page }: { lines: string[]; why?: string; score?: number; max?: number; okAt?: boolean[]; numbered?: boolean; page?: number }) {
+export function CorrectCard({ lines, why: rawWhy, score, max, okAt, numbered = true, page }: { lines: string[]; why?: string; score?: number; max?: number; okAt?: boolean[]; numbered?: boolean; page?: number }) {
   const t = useT()
   const marks = useContext(MarksContext)
-  why = realWhy(why)
+  const why = realWhy(rawWhy)
   return (
     <div className="mt-5 animate-[pop_0.25s_ease-out] rounded-2xl bg-card p-4 shadow-sheet-card">
       <div className="mb-2 flex items-center gap-2">
@@ -94,7 +94,7 @@ export function CorrectCard({ lines, why, score, max, okAt, numbered = true, pag
         ))}
       </ol>
       {why && <p className="mt-3 border-t border-rule pt-3 text-[15px] leading-[1.9] text-ink-2"><MathText text={why} /></p>}
-      <BookSource page={page} className="mt-3" />
+      <BookSource page={page} why={rawWhy} className="mt-3" />
     </div>
   )
 }
@@ -103,7 +103,7 @@ export function CorrectCard({ lines, why, score, max, okAt, numbered = true, pag
 export function WhyCard({ why: raw, page }: { why?: string; page?: number }) {
   const t = useT()
   const why = realWhy(raw)
-  if (!why) return <BookSource page={page} className="mt-4" />
+  if (!why) return <BookSource page={page} why={raw} className="mt-4" />
   return (
     <div className="mt-5 animate-[pop_0.25s_ease-out] rounded-2xl bg-card p-4 shadow-sheet-card">
       <p className="mb-1.5 flex items-center gap-2 text-[15px] font-black text-primary">
@@ -113,7 +113,7 @@ export function WhyCard({ why: raw, page }: { why?: string; page?: number }) {
       <p className="text-[15px] leading-[1.9] text-ink-2">
         <MathText text={why} />
       </p>
-      <BookSource page={page} className="mt-3" />
+      <BookSource page={page} why={raw} className="mt-3" />
     </div>
   )
 }

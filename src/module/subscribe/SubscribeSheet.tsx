@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import type { PriceLine } from './pricing'
 import { activateCode, CodeError } from './api'
+import { refreshContent } from '@/module/content/store'
 import { waitText } from '@/lib/error-text'
 import { useAuthStore } from '@/module/auth/store/auth-store'
 import Guarantee from './Guarantee'
@@ -62,7 +63,10 @@ export default function SubscribeSheet() {
   // only the ready ones can be ticked, the others show as "soon"
   const ready = READY_SUBJECTS[grade] ?? []
   const notOwned = SUBJECTS_BY_GRADE[grade].filter((s) => !owned?.includes(s.id))
-  const choices = notOwned.map((s) => s.id).filter((id) => ready.includes(id))
+  // The subject the sheet was opened from (e.g. physics) comes first: in the cards and in the WhatsApp message (2026-12-16)
+  const rank = (id: SubjectId) => (subjects.includes(id) ? 0 : ready.includes(id) ? 1 : 2)
+  const ordered = [...notOwned].sort((a, b) => rank(a.id) - rank(b.id))
+  const choices = ordered.map((s) => s.id).filter((id) => ready.includes(id))
   const wanted = choices.filter((id) => picked.includes(id))
   const toggle = (id: SubjectId) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   // With a running discount the line carries both: the old price (struck) and the one the student pays
@@ -94,6 +98,8 @@ export default function SubscribeSheet() {
     try {
       const opened = await activateCode(code)
       setActivated(opened.map((s) => s.subject))
+      // access → full: the manifest changes, and the subject comes again with every lesson
+      void refreshContent()
     } catch (e) {
       const err = e instanceof CodeError ? e : new CodeError('subscribe.code.invalid')
       setError(t(err.message, err.retryAfter ? { time: waitText(t, err.retryAfter) } : undefined))
@@ -127,11 +133,9 @@ export default function SubscribeSheet() {
             <h2 className={cn('text-xl leading-tight font-black', offers.length > 0 && 'mt-5')}>{t('subscribe.pick')}</h2>
 
             {/* Same cards as the home page with the price only, in one sideways row (no page scroll); tap to tick one or several.
-                Ready subjects first, "soon" ones at the end. */}
+                The subject it was opened from first, then the ready ones, "soon" ones at the end. */}
             <ul className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-0.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {[...notOwned]
-                .sort((a, b) => Number(ready.includes(b.id)) - Number(ready.includes(a.id)))
-                .map((s, i) => {
+              {ordered.map((s, i) => {
                   const isReady = ready.includes(s.id)
                   return (
                     <SubjectCard

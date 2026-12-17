@@ -32,8 +32,11 @@ export default function SciPractice() {
   const { sid } = useParams()
   const ps = paperSubject(sid)
   const content = useSubjectContent(sid)
+  const owned = useOwned()
   if (!ps) return <Navigate to="/home" replace />
-  if (content !== 'none' && content !== 'ready') return <ContentGatePage subject={ps.id} state={content} />
+  // «تدرّب وامتحن نفسك» is for subscribers only (2026-12-16)
+  if (!owned.includes(ps.id)) return <Navigate to={`/subject/${ps.id}`} replace />
+  if (content !== 'none' && content !== 'ready') return <ContentGatePage subject={ps.id} state={content} skeleton="questions" />
   return <Practice key={ps.id} ps={ps} />
 }
 
@@ -95,8 +98,10 @@ export function SciPracticeRun() {
   const { sid } = useParams()
   const ps = paperSubject(sid)
   const content = useSubjectContent(sid)
+  const owned = useOwned()
   if (!ps) return <Navigate to="/home" replace />
-  if (content !== 'none' && content !== 'ready') return <ContentGatePage subject={ps.id} state={content} />
+  if (!owned.includes(ps.id)) return <Navigate to={`/subject/${ps.id}`} replace />
+  if (content !== 'none' && content !== 'ready') return <ContentGatePage subject={ps.id} state={content} skeleton="run" />
   return <PracticeRun key={ps.id} ps={ps} />
 }
 

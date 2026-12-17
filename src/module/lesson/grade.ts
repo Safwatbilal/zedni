@@ -15,6 +15,11 @@ const PUNCT = /[^\p{L}\p{N}\s]/gu
 /** توحيد الحروف بلا ما نشيل «ال» (للحروف أ ب ج د ولكشف الأرقام) */
 export function normChars(s: string): string {
   return s
+    // الفرنسي: «école» = «ecole»، «cœur» = «coeur» (الحركات اللاتينية بس، العربي ما بيتأثر)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
+    .replace(/œ/gi, 'oe')
     .replace(TASHKEEL, '')
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')

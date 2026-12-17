@@ -52,7 +52,7 @@ export default function Lesson() {
   const content = useSubjectContent(sub)
   const lesson = id ? LESSONS[id] : undefined
   // A backend subject not here yet (loading online, or offline and not downloaded)
-  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} />
+  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} skeleton="questions" />
   if (!lesson) return <Navigate to="/home" replace />
   // قبل الاشتراك: الدرس المجاني بس، والباقي بيرجّع لتعريف المادة
   if (!canOpen(lesson.id)) return <Navigate to={`/subject/${subjectOfLesson(lesson.id)}`} replace />

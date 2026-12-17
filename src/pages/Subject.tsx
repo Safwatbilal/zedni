@@ -4,12 +4,11 @@ import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { InfoButton, useAutoSubjectInfo } from '@/module/home/components/SubjectInfo'
-import { useSubjectInfo } from '@/module/home/info-store'
+import { InfoButton } from '@/module/home/components/SubjectInfo'
 import { autoShowSubscribe } from '@/module/subscribe/store'
 import SubjectIntro from '@/module/home/components/SubjectIntro'
 import UnitList from '@/module/home/components/UnitList'
-import { MATH_BOOKS, READY_SUBJECTS, SUBJECTS_BY_GRADE, type SubjectId } from '@/module/home/data'
+import { MATH_BOOKS, READY_SUBJECTS, SUBJECT_TABS, SUBJECTS_BY_GRADE, type SubjectId } from '@/module/home/data'
 import { paperSubject } from '@/module/lesson/paper-subjects'
 import PracticeEntryCard from '@/module/lesson/components/PracticeEntryCard'
 import SubscribeStrip from '@/module/subscribe/SubscribeStrip'
@@ -27,20 +26,19 @@ export default function Subject() {
   const grade = useHomeStore((s) => s.grade)
   const bookId = useHomeStore((s) => s.book)
   const setBook = useHomeStore((s) => s.setBook)
+  const tabs = SUBJECT_TABS[id as SubjectId]
+  const tabIdx = useHomeStore((s) => Math.min(s.tab[id as SubjectId] ?? 0, (tabs?.length ?? 1) - 1))
+  const setTab = useHomeStore((s) => s.setTab)
   const owned = useOwned()
   // Backend subjects (religion): downloaded, or fetched online for this session
   const content = useSubjectContent(id === 'religion' ? id : undefined)
-  // أول دخلة على مادة جاهزة: لوحة «ماذا تتضمّن المادة؟» بتنفتح لحالها مرة وحدة
+  // The "what's in this subject" sheet no longer opens by itself: only from the ⓘ button (2026-12-16)
   const isReady = !!READY_SUBJECTS[grade]?.includes(id as SubjectId)
-  useAutoSubjectInfo(id as SubjectId, isReady)
-  // A locked ready subject: the subscribe page opens by itself, once per subject per app launch.
-  // Never on top of the "what's in this subject" sheet: on the very first visit that one opens first, and this follows once it's closed.
-  const infoSeen = useSubjectInfo((s) => s.seen.length > 0)
-  const infoOpen = useSubjectInfo((s) => s.id !== null)
+  // A locked ready subject: the subscribe page opens by itself, once per subject per app launch
   const locked = isReady && !owned.includes(id as SubjectId)
   useEffect(() => {
-    if (locked && infoSeen && !infoOpen) autoShowSubscribe(id as SubjectId)
-  }, [locked, infoSeen, infoOpen, id])
+    if (locked) autoShowSubscribe(id as SubjectId)
+  }, [locked, id])
 
   const subject = SUBJECTS_BY_GRADE[grade].find((s) => s.id === id)
   if (!subject) return <Navigate to="/home" replace />
@@ -89,10 +87,31 @@ export default function Subject() {
           {/* Downloaded subjects (religion): download first, then it works offline */}
           {/* Backend subjects: the card explains offline study and has the «تحميل» button */}
           <DownloadCard subject={ps.id} className="mb-4" />
-          <ContentGateBox subject={ps.id} state={content === 'offline' ? 'none' : content} className="mb-4" />
+          {/* Not downloaded and offline: the units come from the backend too, so there is nothing to list */}
+          <ContentGateBox subject={ps.id} state={content} skeleton="units" className="mb-4" />
           {/* Practice needs the lessons */}
           {(content === 'none' || content === 'ready') && <PracticeEntryCard ps={ps} className="mb-4" />}
-          <UnitList subject={ps.id} units={ps.units} />
+          {tabs && (
+            // Two-part book (social: history / geography, physics-chem: physics / chemistry)
+            <div role="tablist" className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-sheet-card p-1.5">
+              {tabs.map((tb, i) => (
+                <button
+                  key={tb.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === tabIdx}
+                  onClick={() => setTab(ps.id, i)}
+                  className={cn('h-11 rounded-xl text-base font-bold transition', i === tabIdx ? 'bg-primary text-primary-foreground' : 'text-ink-3')}
+                >
+                  {tb.title}
+                </button>
+              ))}
+            </div>
+          )}
+          <UnitList
+            subject={ps.id}
+            units={tabs ? ps.units.filter((u) => tabs[tabIdx].units.includes(u.n)).map((u, i) => ({ ...u, num: i + 1, title: u.title.replace(/^(التاريخ|الجغرافيا): /, '') })) : ps.units}
+          />
         </section>
       ) : !owned.includes(subject.id) ? (
         // مادة لسا مو جاهزة: تعريفها وسعرها و«قريباً»

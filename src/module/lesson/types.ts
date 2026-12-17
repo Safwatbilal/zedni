@@ -178,7 +178,17 @@ export type Item =
    * رسمة مفرغة: صورة من الكتاب، وكل مسمّى عليها إله مستطيل (نسب مئوية من الصورة) بيغطي الكتابة الأصلية
    * وبيصير مكانه رقم. الطالب بيكتب/بيقول «واحد كذا، اتنين كذا». markEach = درجة كل مسمّى.
    */
-  | (Base & { kind: 'label'; q: string; image: Img; labels: LabelSpot[]; markEach: number })
+  | (Base & {
+      kind: 'label'
+      q: string
+      image: Img
+      labels: LabelSpot[]
+      markEach: number
+      /** A big drawing split into parts (content/split-labels.ts): the other parts' spots, drawn as blank boxes */
+      cover?: { x: number; y: number; w: number; h: number }[]
+      /** Which part of the drawing this is */
+      part?: { n: number; of: number }
+    })
   /**
    * مقارنة: cols = الشيئين (أو أكتر) المقارنين، وكل صف وجه مقارنة (aspect) وخاناته بنفس ترتيب cols.
    * الخانة نص = معطاة (بتنعرض)، Point = فاضية والطالب بيعبيها. markEach = درجة كل خانة فاضية.
@@ -236,7 +246,8 @@ export type SciChapter = {
   n: number
   title: string
   pages: [number, number]
-  lessons: { id: string; title: string; pages: [number, number] }[]
+  /** exercises: a special part of the unit (no «الدرس n») */
+  lessons: { id: string; title: string; pages: [number, number]; exercises?: boolean }[]
 }
 
 /** قسم من الدرس باسمه بالكتاب. كل قسم بيتفتح لحاله. */

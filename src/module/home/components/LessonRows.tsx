@@ -6,8 +6,8 @@ import { LESSONS } from '@/module/lesson/content'
 import { sectionKey, useProgress } from '@/module/lesson/progress'
 import { lessonDone } from '../progress'
 import { useSubscribeSheet } from '@/module/subscribe/store'
-import { FREE_LESSON, type SubjectId } from '../data'
-import { useCanOpenLesson, useOwned } from '../store'
+import type { SubjectId } from '../data'
+import { isFreeLesson, useCanOpenLesson, useOwned } from '../store'
 import { useContent } from '@/module/content/store'
 
 export type LessonRow = { id?: string; title: string; pages: [number, number]; /** «تمرينات ومسائل» / «تقويم الوحدة»: بلا «الدرس n» */ exercises?: boolean }
@@ -30,7 +30,7 @@ export default function LessonRows({ rows, subject }: { rows: LessonRow[]; subje
       {rows.map((l, i) => {
         const ready = !!l.id && !!LESSONS[l.id]
         const open = ready && canOpen(l.id!)
-        const isFree = !owned && l.id === FREE_LESSON[subject]
+        const isFree = !owned && isFreeLesson(subject, l.id)
         const done = isDone(l)
         const next = open && l.id === nextId
         const started = next && LESSONS[l.id!].sections.some((_, si) => sections[sectionKey(l.id!, si)])

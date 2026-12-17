@@ -23,6 +23,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Links to the subscribe page's steps, sent on WhatsApp: zedni.sy/subscribe, zedni.sy/subscribe/code
+                 (src/module/subscribe/link.ts). autoVerify needs zedni.sy/.well-known/assetlinks.json with the app's signing key. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="zedni.sy" android:pathPrefix="/subscribe" />
+                <data android:scheme="https" android:host="www.zedni.sy" android:pathPrefix="/subscribe" />
+            </intent-filter>
+            <!-- Same links on the app's own scheme: zedni://subscribe/code -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="zedni" android:host="subscribe" />
+            </intent-filter>
+
         </activity>
 
         <provider

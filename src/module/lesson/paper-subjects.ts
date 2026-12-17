@@ -1,16 +1,17 @@
-import { ARABIC_UNITS, arabicChapters, ENGLISH_UNITS, englishChapters, PHYSCHEM_UNITS, physchemChapters, RELIGION_UNITS, religionChapters, SCIENCE_UNITS, scienceChapters, SOCIAL_UNITS, socialChapters, subjectOfLesson, type Unit } from '@/module/home/data'
-import { RELIGION_PARTS, RELIGION_SHUFFLE } from './content/religion/exam-parts'
+import { ARABIC_UNITS, arabicChapters, ENGLISH_UNITS, FRENCH_UNITS, frenchChapters, englishChapters, PHYSCHEM_UNITS, physchemChapters, SCIENCE_UNITS, scienceChapters, SOCIAL_UNITS, socialChapters, subjectOfLesson, type Unit } from '@/module/home/data'
+import { structureOf } from '@/module/content/structure'
 import { PHYSCHEM_PARTS, PHYSCHEM_SHUFFLE } from './content/physchem/exam-parts'
 import { SOCIAL_PARTS, SOCIAL_SHUFFLE } from './content/social/exam-parts'
 import { ENGLISH_PARTS, ENGLISH_SHUFFLE } from './content/english/exam-parts'
 import { ARABIC_PARTS, ARABIC_SHUFFLE } from './content/arabic/exam-parts'
+import { FRENCH_PARTS, FRENCH_SHUFFLE } from './content/french/exam-parts'
 import { EXAM_QUESTIONS, examQuestionOf } from './content/science/exam-questions'
 import type { LessonSection, SciChapter } from './types'
 
-// المواد اللي أقسام دروسها = أسئلة ورقة الفحص (العلوم والتربية الدينية والفيزياء والكيمياء والاجتماعيات والإنكليزي والعربي): نفس الصفحات
+// المواد اللي أقسام دروسها = أسئلة ورقة الفحص (العلوم والتربية الدينية والفيزياء والكيمياء والاجتماعيات والإنكليزي والعربي والفرنسي): نفس الصفحات
 // (الوحدة، الفصل، التدريب بأسئلة الفحص، الدرس) بتشتغل لكل وحدة منها من هون.
 
-export type PaperSubjectId = 'science' | 'religion' | 'physics-chem' | 'social' | 'english' | 'arabic'
+export type PaperSubjectId = 'science' | 'religion' | 'physics-chem' | 'social' | 'english' | 'arabic' | 'french'
 
 /** سؤال (أو جزء سؤال) من ورقة الفحص كبطاقة */
 export type PaperQuestion = {
@@ -36,7 +37,7 @@ export type PaperSubject = {
   /** الأسئلة اللي بتنخلط مع كل زيارة (ترتيب البنود وخيارات «اختر») */
   shuffle: number[]
   /** مفتاح الترجمة لنصوص التدريب الخاصة بالمادة */
-  tk: 'sciExam' | 'relExam' | 'pcExam' | 'socExam' | 'enExam' | 'arExam'
+  tk: 'sciExam' | 'relExam' | 'pcExam' | 'socExam' | 'enExam' | 'arExam' | 'frExam'
 }
 
 export const PAPER_SUBJECTS: Record<PaperSubjectId, PaperSubject> = {
@@ -50,14 +51,22 @@ export const PAPER_SUBJECTS: Record<PaperSubjectId, PaperSubject> = {
     shuffle: [1],
     tk: 'sciExam',
   },
+  // Religion comes from the backend: units, lessons, exam parts and shuffle are read from its copy each time
+  // (content/structure.ts), empty until the subject is loaded.
   religion: {
     id: 'religion',
-    units: RELIGION_UNITS,
-    chapters: religionChapters,
+    get units() {
+      return structureOf('religion').units
+    },
+    chapters: (unit) => structureOf('religion').chapters.filter((c) => c.unit === unit),
     flat: true,
-    questions: RELIGION_PARTS,
+    get questions() {
+      return structureOf('religion').parts
+    },
     sectionQuestion: (s) => s.q ?? 0,
-    shuffle: RELIGION_SHUFFLE,
+    get shuffle() {
+      return structureOf('religion').shuffle
+    },
     tk: 'relExam',
   },
   'physics-chem': {
@@ -99,6 +108,16 @@ export const PAPER_SUBJECTS: Record<PaperSubjectId, PaperSubject> = {
     sectionQuestion: (s) => s.q ?? 0,
     shuffle: ARABIC_SHUFFLE,
     tk: 'arExam',
+  },
+  french: {
+    id: 'french',
+    units: FRENCH_UNITS,
+    chapters: frenchChapters,
+    flat: true,
+    questions: FRENCH_PARTS,
+    sectionQuestion: (s) => s.q ?? 0,
+    shuffle: FRENCH_SHUFFLE,
+    tk: 'frExam',
   },
 }
 

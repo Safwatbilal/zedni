@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import SubjectInfoSheet from '@/module/home/components/SubjectInfo'
 import SubscribeSheet from '@/module/subscribe/SubscribeSheet'
+import { useOpenSubscribeLink } from '@/module/subscribe/link'
 import BottomNav from './BottomNav'
 import PullToRefresh from './PullToRefresh'
 import SideRail from './SideRail'
@@ -12,6 +13,8 @@ const WIDE = ['/home']
 
 export default function AppShell() {
   const { pathname } = useLocation()
+  // A subscribe link (zedni.sy/subscribe, …/subscribe/code) opens the page at its step
+  useOpenSubscribeLink()
   return (
     <div className="min-h-dvh bg-cream text-ink desk:ps-22">
       <PullToRefresh />

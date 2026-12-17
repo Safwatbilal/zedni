@@ -20,7 +20,7 @@ export default function LessonExams() {
   const content = useSubjectContent(sub)
   const lesson = id ? LESSONS[id] : undefined
   // A backend subject not here yet (loading online, or offline and not downloaded)
-  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} />
+  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} skeleton="questions" />
   if (!lesson || !canOpen(lesson.id)) return <Navigate to="/home" replace />
   return <Run lessonId={lesson.id} />
 }

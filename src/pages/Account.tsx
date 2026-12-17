@@ -13,6 +13,7 @@ import { useExamDate } from '@/module/home/exam-dates'
 import { useHomeStore, useOwned } from '@/module/home/store'
 import { sortedMistakes, useMistakes } from '@/module/lesson/mistakes'
 import { useProgress } from '@/module/lesson/progress'
+import { useSyncStatus } from '@/module/progress/sync'
 import { inviteCode } from '@/module/subscribe/invite'
 import { useThemeStore, type Theme } from '@/lib/theme'
 import { useSubscribeSheet } from '@/module/subscribe/store'
@@ -91,6 +92,8 @@ export default function Account() {
             )}
           </div>
         </section>
+
+        <SyncStatus />
 
         {/* اشتراكاتي: المواد المفعّلة كشرايح صغيرة (مو سطر لكل مادة)، وتحتها المشتريات وتفعيل كود */}
         <section className={card}>
@@ -229,5 +232,24 @@ export default function Account() {
 
       </div>
     </main>
+  )
+}
+
+// Is everything saved on the server? Syncing runs silently whenever there is internet; this only reports it.
+function SyncStatus() {
+  const t = useT()
+  const { waiting, online, sending } = useSyncStatus()
+  const done = waiting === 0
+  const text = done ? t('sync.done') : sending ? t('sync.sending') : t(online ? 'sync.waitingOnline' : 'sync.waitingOffline', { n: waiting })
+  return (
+    <section className={`${card} flex items-center gap-3`}>
+      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${done ? 'bg-good-soft text-good' : 'bg-soft text-primary ring-1 ring-soft-edge'}`}>
+        <IconRenderer name={done ? 'tick_outlined' : 'refresh_outlined'} width={22} height={22} className={sending ? 'animate-spin' : undefined} />
+      </span>
+      <div className="min-w-0 leading-tight">
+        <p className="text-[15px] font-black">{t('sync.title')}</p>
+        <p className="mt-1 text-sm text-ink-3">{text}</p>
+      </div>
+    </section>
   )
 }

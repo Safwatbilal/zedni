@@ -2,13 +2,16 @@ import { Network } from '@capacitor/network'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { LESSONS } from '@/module/lesson/content'
-import { toReligionLesson } from '@/module/lesson/content/religion/book'
 import type { LessonContent } from '@/module/lesson/types'
 import { migrateMistakeKeys } from '@/module/lesson/mistakes'
 import { migrateSectionKeys } from '@/module/lesson/progress'
+import { useAuthStore } from '@/module/auth/store/auth-store'
+import { useHomeStore } from '@/module/home/store'
 import { getLesson, getManifest, getSubject } from './api'
+import { lessonFlags } from './flags'
+import { buildStructure } from './structure'
 import { contentDb, type SavedSubject, type SubjectMeta } from './db'
-import type { ContentLesson, ContentManifest, ManifestSubject } from './types'
+import type { ContentExamPart, ContentLesson, ContentManifest, ManifestSubject } from './types'
 
 /**
  * Subjects whose content comes from the backend (only religion for now). Two ways:
@@ -20,8 +23,20 @@ import type { ContentLesson, ContentManifest, ManifestSubject } from './types'
  */
 export const DOWNLOADABLE = ['religion'] as const
 
-/** How a downloaded lesson becomes the lesson the pages show (per subject). */
-const SHAPE: Record<string, (l: LessonContent) => LessonContent> = { religion: toReligionLesson }
+/**
+ * The lesson as the pages show it: sections in the order of the exam paper, each titled from its part
+ * (the subject's `examParts`, sent by the backend). Empty sections are dropped.
+ */
+const shapeLesson = (parts: ContentExamPart[]) => (l: LessonContent): LessonContent => ({
+  ...l,
+  sections: [...l.sections]
+    .filter((s) => s.items.length)
+    .sort((a, b) => (a.q ?? 0) - (b.q ?? 0))
+    .map((s) => {
+      const p = parts.find((x) => x.n === s.q)
+      return p ? { ...s, title: `${p.label}: ${p.title}`, hint: s.hint || `بالفحص ${p.marks} درجة` } : s
+    }),
+})
 
 type Status = { state: 'idle' } | { state: 'downloading'; progress: number } | { state: 'error' }
 
@@ -58,7 +73,7 @@ export const useContent = create<Content>()((set, get) => ({
     if (s.saved[id] !== undefined || s.live[id] === 'loading' || s.live[id] === 'ready') return
     set((x) => ({ live: { ...x.live, [id]: 'loading' } }))
     try {
-      const subject = await getSubject(id, 0, () => {})
+      const subject = await getSubject(id, grade(), 0, () => {})
       const { units, ...rest } = subject
       // Downloaded meanwhile: the saved copy wins
       if (get().saved[id] !== undefined) return
@@ -75,7 +90,7 @@ export const useContent = create<Content>()((set, get) => ({
     setStatus({ state: 'downloading', progress: 0 })
     try {
       const m = (await fetchManifest(true))?.subjects.find((s) => s.id === id)
-      const subject = await getSubject(id, m?.gzipSize ?? 0, (progress) => setStatus({ state: 'downloading', progress }))
+      const subject = await getSubject(id, grade(), m?.gzipSize ?? 0, (progress) => setStatus({ state: 'downloading', progress }))
       const { units, ...rest } = subject
       const meta: SubjectMeta = { ...rest, metaHash: m?.metaHash, units: units.map((u) => ({ n: u.n, title: u.title })) }
       const lessons = units.flatMap((u) => u.lessons)
@@ -89,15 +104,26 @@ export const useContent = create<Content>()((set, get) => ({
   },
 }))
 
+const grade = () => useHomeStore.getState().grade
+
 /** Lesson ids currently in LESSONS for each downloaded subject. */
 const inLessons: Record<string, string[]> = {}
 
 /** Put a subject's lessons into LESSONS (replacing what was there for it). `saved` = it comes from the phone. */
 function apply({ meta, lessons }: SavedSubject, saved = true) {
-  for (const id of inLessons[meta.id] ?? []) delete LESSONS[id]
-  const shape = SHAPE[meta.id] ?? ((l) => l)
-  for (const l of lessons) LESSONS[l.id] = shape(toLesson(l))
+  for (const id of inLessons[meta.id] ?? []) {
+    delete LESSONS[id]
+    delete lessonFlags[id]
+  }
+  const shape = shapeLesson(meta.examParts ?? [])
+  for (const l of lessons) {
+    // A locked lesson stays in the list (title, pages) with no sections; the lock comes from lessonFlags
+    LESSONS[l.id] = shape(toLesson(l))
+    lessonFlags[l.id] = { free: !!l.free, locked: !!l.locked }
+  }
   inLessons[meta.id] = lessons.map((l) => l.id)
+  // Units, lessons and exam parts for the lists and exams come from this copy too
+  buildStructure(meta, lessons)
   // Scores and mistakes saved by position before (older builds) move to the section / question ids
   migrateSectionKeys(inLessons[meta.id])
   migrateMistakeKeys(inLessons[meta.id])
@@ -105,12 +131,12 @@ function apply({ meta, lessons }: SavedSubject, saved = true) {
 }
 
 /** The API lesson as the app's LessonContent (item and section ids stay on the objects, unused for now). */
-const toLesson = ({ unit: _u, n: _n, hash: _h, ...l }: ContentLesson): LessonContent => l as unknown as LessonContent
+const toLesson = ({ unit: _u, n: _n, hash: _h, kind: _k, free: _f, locked: _l, ...l }: ContentLesson): LessonContent => l as unknown as LessonContent
 
 async function fetchManifest(force = false): Promise<ContentManifest | undefined> {
   if (!force && useContent.getState().manifest) return useContent.getState().manifest
   try {
-    const manifest = await getManifest('ninth')
+    const manifest = await getManifest(grade())
     useContent.setState({ manifest, online: true })
     return manifest
   } catch (e) {
@@ -159,7 +185,8 @@ async function checkUpdates(all: SavedSubject[]) {
   if (!manifest) return
   for (const s of all) {
     const m = manifest.subjects.find((x) => x.id === s.meta.id)
-    if (m && m.version !== s.meta.version) await update(s, m).catch(() => undefined)
+    // access changes (subscribed / ended) change metaHash, not necessarily version
+    if (m && (m.version !== s.meta.version || m.metaHash !== s.meta.metaHash)) await update(s, m).catch(() => undefined)
   }
 }
 
@@ -170,6 +197,21 @@ export const retryLive = (id: string) =>
     delete live[id]
     return { live, rev: s.rev + 1 }
   })
+
+/**
+ * Ask the backend again now: after a code is activated (access → full) or after login. A downloaded subject
+ * whose `metaHash` changed downloads again; a subject studied online is fetched again on the next render.
+ */
+export async function refreshContent() {
+  useContent.setState((s) => ({ live: Object.fromEntries(Object.entries(s.live).filter(([, v]) => v === 'loading')), rev: s.rev + 1 }))
+  await fetchManifest(true).catch(() => undefined)
+  await contentDb.loadAll().then(checkUpdates).catch(() => undefined)
+}
+
+// Content needs the student's token: signing in brings the manifest and the student's own copy.
+useAuthStore.subscribe((s, prev) => {
+  if (s.accessToken && !prev.accessToken) void refreshContent()
+})
 
 /** Back online: re-check updates, and let pages waiting for an online subject try again. */
 Network.addListener('networkStatusChange', (s) => {

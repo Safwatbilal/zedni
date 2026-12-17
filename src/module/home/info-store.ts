@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { SubjectId } from './data'
 
 // لوحة «معلومات المادة» (زر ⓘ): بتنفتح من برّا (سطر المادة بالرئيسية) ومن جوّا (هيدر صفحة المادة).
-// seen: المواد اللي شاف الطالب معلوماتها. قبلها زر ⓘ بينبض، وأول دخلة على المادة بتفتح اللوحة لحالها.
+// seen: المواد اللي شاف الطالب معلوماتها. قبلها زر ⓘ بينبض (اللوحة ما عادت تنفتح لحالها).
 export const useSubjectInfo = create<{ id: SubjectId | null; seen: SubjectId[]; show: (id: SubjectId) => void; close: () => void }>()(
   persist(
     (set) => ({

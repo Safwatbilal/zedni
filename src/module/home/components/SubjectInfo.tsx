@@ -46,18 +46,6 @@ export function InfoButton({ id, tone = 'dark', className }: { id: SubjectId; to
   )
 }
 
-/** أول دخلة على أول مادة جاهزة بس: اللوحة بتنفتح لحالها مرة وحدة بالتطبيق كله (مو بكل مادة) */
-export function useAutoSubjectInfo(id: SubjectId, ready: boolean) {
-  const seen = useSubjectInfo((s) => s.seen.length > 0)
-  const show = useSubjectInfo((s) => s.show)
-  useEffect(() => {
-    if (ready && !seen) {
-      const tm = setTimeout(() => show(id), 450)
-      return () => clearTimeout(tm)
-    }
-  }, [id, ready, seen, show])
-}
-
 // لوحة من تحت بلا سكرول قدر الإمكان: المادة بجملة، ميزاتها (شبكة 2×3 مضغوطة)، وكيف تدرس فيها (4 خطوات بصف واحد)، وزر «فهمت».
 export default function SubjectInfoSheet() {
   const t = useT()
@@ -92,7 +80,7 @@ export default function SubjectInfoSheet() {
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <h2 className="text-xl font-black">{t(`subjects.${subject.id}`)}</h2>
-            <p className="mt-0.5 text-[13px] text-ink-3">{isMath ? t('home.intro.mathStats', { units, lessons }) : ready ? t('home.intro.unitsStats', { units: paperSubject(subject.id)?.units.length ?? 0 }) : t('home.intro.soonText')}</p>
+            <p className="mt-0.5 text-[13px] text-ink-3">{isMath ? t('home.intro.mathStats', { units, lessons }) : ready ? (paperSubject(subject.id)?.units.length ? t('home.intro.unitsStats', { units: paperSubject(subject.id)!.units.length }) : '') : t('home.intro.soonText')}</p>
           </div>
           <button type="button" aria-label={t('home.close')} onClick={close} className="grid size-9 shrink-0 place-items-center rounded-full bg-sheet-card text-ink-2">
             <IconRenderer name="close_outlined" width={18} height={18} />

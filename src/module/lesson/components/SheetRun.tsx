@@ -1,3 +1,4 @@
+import { realWhy } from '../why'
 import { subjectOfLesson } from '@/module/home/data'
 import { useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
@@ -14,6 +15,7 @@ import { ItemGraph } from './explain/Graph'
 import ItemView, { PaperFrame, RunShell } from './ItemView'
 import { Passage } from './ExerciseItem'
 import { isLatin } from './shared'
+import { LessonTextBox, textMode } from './LessonText'
 import MathText from './MathText'
 import { AnswerContext, InlineContext, MarksContext, RulesContext, RevealSlotContext, DockSlotContext } from './rules-context'
 import { recordAnswer } from '@/module/progress/sync'
@@ -174,7 +176,7 @@ export default function SheetRun({
               {extra && <div className="mb-3 text-[13px] font-bold text-ink-3">{extra}</div>}
               <ol className="flex flex-col divide-y divide-ink/12 [&>li]:py-5 [&>li:first-child]:pt-0">
                 {slice.map((e, j) => (
-                  <Question key={from + j} solo={solo} slots={solo ? { icon: iconSlot, dock: dockSlot } : undefined} n={from + j + 1} note={notes?.[from + j]} state={before[itemId(e.item) ?? '']?.s} entry={e} res={res[from + j]} onSettle={(r) => settle(from + j, r)} />
+                  <Question key={from + j} solo={solo} slots={solo ? { icon: iconSlot, dock: dockSlot } : undefined} n={from + j + 1} showText={textShown(slice, j)} note={notes?.[from + j]} state={before[itemId(e.item) ?? '']?.s} entry={e} res={res[from + j]} onSettle={(r) => settle(from + j, r)} />
                 ))}
               </ol>
             </div>
@@ -224,6 +226,13 @@ export default function SheetRun({
 }
 
 /** سؤال عالورقة: رقمه ونصه متل الورقة، وتحته الجواب (فوري) أو «حُلَّ السؤال» */
+// The lesson's text is printed once above a run of questions on the same text (same lesson, same diacritics mode)
+const textKey = (e: Entry) => {
+  const m = LESSONS[e.ref.lessonId]?.rules?.text && textMode(e.item)
+  return m ? `${e.ref.lessonId}:${m}` : ''
+}
+const textShown = (slice: Entry[], j: number) => !!textKey(slice[j]) && (j === 0 || textKey(slice[j - 1]) !== textKey(slice[j]))
+
 function Question({
   n,
   note,
@@ -233,8 +242,11 @@ function Question({
   onSettle,
   solo,
   slots,
+  showText,
 }: {
   n: number
+  /** Print the lesson's text (poem) above this question: first of a run on the same text */
+  showText?: boolean
   note?: string
   /** The question's state before this visit */
   state?: QState
@@ -286,6 +298,12 @@ function Question({
           <IconRenderer name={STATE_NOTE[state].icon} width={12} height={12} />
           {t(STATE_NOTE[state].key)}
         </span>
+      )}
+      {/* Arabic: which poem/text this question is about, with its numbered lines on tap */}
+      {showText && (
+        <RulesContext.Provider value={LESSONS[entry.ref.lessonId]?.rules ?? null}>
+          <LessonTextBox item={item} className="mb-3" />
+        </RulesContext.Provider>
       )}
       <div dir={latin ? 'ltr' : undefined} className="flex items-start gap-1.5 text-[14.5px] leading-[1.9] font-bold">
         <span className="shrink-0 font-black">{n})</span>
@@ -345,7 +363,7 @@ function Question({
             {marks && <span className="tabular-nums">· {res.got}/{mark}</span>}
           </span>
         )}
-        {inline && res && (
+        {inline && res && (realWhy(entry.item.why) || entry.item.explain) && (
           <button type="button" onClick={() => setWhy((v) => !v)} className="flex h-9 items-center gap-1 rounded-full border border-rule ps-3.5 pe-2.5 text-[13px] font-bold active:bg-sheet-card">
             {t('lesson.explainTitle')}
             <IconRenderer name="caret_down_outlined" className={cn('size-4 text-ink-3 transition-transform', why && 'rotate-180')} />

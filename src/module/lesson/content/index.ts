@@ -42,11 +42,13 @@ import { geo_4_2 } from './geo-4-2'
 import { geo_4_3 } from './geo-4-3'
 import { geo_4_ex } from './geo-4-ex'
 import { toExamForm } from './math-exam'
+import { splitBigLabels } from './split-labels'
 import { SCIENCE_LESSONS } from './science'
 import { PHYSCHEM_LESSONS } from './physchem'
 import { SOCIAL_LESSONS } from './social'
 import { ENGLISH_LESSONS } from './english'
 import { ARABIC_LESSONS } from './arabic'
+import { FRENCH_LESSONS } from './french'
 
 /** الدروس اللي إلها تمارين جاهزة (والـ «تمرينات ومسائل» تبع كل وحدة كمان) */
 export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
@@ -106,5 +108,9 @@ export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
     ...ENGLISH_LESSONS,
     // العربي: دروسها من arabic/ وأقسامها أجزاء ورقة الفحص (13 جزء)
     ...ARABIC_LESSONS,
-  ].map((l) => [l.id, l]),
+    // الفرنسي: دروسها من french/ وأقسامها أجزاء ورقة الفحص (6 أجزاء)
+    ...FRENCH_LESSONS,
+  ]
+    .map(splitBigLabels)
+    .map((l) => [l.id, l]),
 )

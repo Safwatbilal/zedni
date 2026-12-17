@@ -1,25 +1,41 @@
 import axios from 'axios'
 import { App } from '@capacitor/app'
+import { create } from 'zustand'
 import { Network } from '@capacitor/network'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/module/auth/store/auth-store'
-import { MOCK } from '@/module/content/api'
 import type { Item } from '@/module/lesson/types'
 import { useMistakes } from '@/module/lesson/mistakes'
 import { useProgress, type Score } from '@/module/lesson/progress'
-import { enqueue, pending, removeRecords, type AnswerRecord } from './outbox'
+import { enqueue, pending, pendingCount, removeRecords, type AnswerRecord } from './outbox'
 import { itemId, useQStates, type QState, type QStateEntry } from './states'
 
 /**
  * Answers → question states (on the phone, at once) → outbox → backend (when there is internet).
  * Same triggers as tredro-mandoub/components/layout/sync-on-reconnect.tsx: launch, back online, back to the
  * foreground, and every 20 s while connected and something is waiting.
- * While VITE_CONTENT_MOCK is on there is no backend: records stay in the outbox and are sent once it is off.
+ * Progress is step 3 of the backend's plan and not live yet: until VITE_PROGRESS_LIVE=true nothing is sent or pulled,
+ * and records wait in the outbox (sending to a missing endpoint would answer 404, and a 4xx deletes the batch).
  * Contract: docs/backend-content.md (progress).
  */
 
+const LIVE = import.meta.env.VITE_PROGRESS_LIVE === 'true'
 const RETRY_MS = 20_000
 const BATCH = 100
+
+/**
+ * What the profile shows about syncing. Syncing itself is silent (no notifications): it runs whenever the app
+ * is open with internet, and the profile only says whether everything is saved.
+ */
+export const useSyncStatus = create<{ waiting: number; online: boolean; sending: boolean }>(() => ({
+  waiting: 0,
+  online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  sending: false,
+}))
+
+async function refreshWaiting() {
+  useSyncStatus.setState({ waiting: await pendingCount() })
+}
 
 const uuid = () =>
   globalThis.crypto?.randomUUID?.() ??
@@ -46,20 +62,31 @@ export function recordAnswer(a: { item: Item; lessonId: string; correct: boolean
   if (!id) return
   const at = Date.now()
   useQStates.getState().apply(id, a.correct, at)
-  void enqueue({ type: 'answer', id: uuid(), itemId: id, lessonId: a.lessonId, correct: a.correct, score: a.score, max: a.max, answeredAt: isoLocal(at), mode: a.mode }).then(() => void flush())
+  void enqueue({ type: 'answer', id: uuid(), itemId: id, lessonId: a.lessonId, correct: a.correct, score: a.score, max: a.max, answeredAt: isoLocal(at), mode: a.mode }).then(() => {
+    void refreshWaiting()
+    void flush()
+  })
 }
 
 /** A finished section of downloaded content (called by the progress store when it saves the score). */
 export function recordSection(a: { sectionId: string; lessonId: string; score: number; max: number; at: number }) {
-  void enqueue({ type: 'section', id: uuid(), sectionId: a.sectionId, lessonId: a.lessonId, score: a.score, max: a.max, finishedAt: isoLocal(a.at) }).then(() => void flush())
+  void enqueue({ type: 'section', id: uuid(), sectionId: a.sectionId, lessonId: a.lessonId, score: a.score, max: a.max, finishedAt: isoLocal(a.at) }).then(() => {
+    void refreshWaiting()
+    void flush()
+  })
 }
 
 let inFlight: Promise<void> | null = null
 
 /** Send what is waiting, oldest first, in batches. One run at a time. */
 export function flush(): Promise<void> {
-  if (MOCK || !useAuthStore.getState().accessToken) return Promise.resolve()
-  return (inFlight ??= run().finally(() => (inFlight = null)))
+  if (!LIVE || !useAuthStore.getState().accessToken) return Promise.resolve()
+  if (!inFlight) useSyncStatus.setState({ sending: true })
+  return (inFlight ??= run().finally(() => {
+    inFlight = null
+    useSyncStatus.setState({ sending: false })
+    void refreshWaiting()
+  }))
 }
 
 async function run() {
@@ -91,7 +118,7 @@ type RemoteSection = { score: number; max: number; finishedAt: string }
  * Merged with the phone's: the newer one wins. Mistakes follow the states (wrong = in «صحّح الأخطاء»).
  */
 async function pullProgress() {
-  if (MOCK || !useAuthStore.getState().accessToken) return
+  if (!LIVE || !useAuthStore.getState().accessToken) return
   try {
     const { data } = await api.get<{ states?: Record<string, RemoteState>; sections?: Record<string, RemoteSection> }>('/progress/', { timeout: 10_000 })
     const states: Record<string, QStateEntry> = {}
@@ -117,12 +144,17 @@ let started = false
 export function startSync() {
   if (started) return
   started = true
+  void refreshWaiting()
+  void Network.getStatus()
+    .then((n) => useSyncStatus.setState({ online: n.connected }))
+    .catch(() => undefined)
   void pullProgress().then(flush)
   // Signed in during this session (or a new phone): bring the states, then send what waits.
   useAuthStore.subscribe((s, prev) => {
     if (s.accessToken && !prev.accessToken) void pullProgress().then(flush)
   })
   Network.addListener('networkStatusChange', (s) => {
+    useSyncStatus.setState({ online: s.connected })
     if (s.connected) void flush()
   }).catch(() => undefined)
   App.addListener('appStateChange', (s) => {

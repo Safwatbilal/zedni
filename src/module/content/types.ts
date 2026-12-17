@@ -1,5 +1,5 @@
 // The content API shapes: what the backend serves and what the app stores on the phone (SQLite).
-// The full contract for the backend: docs/backend-content.md.
+// The contract: docs/backend-content.md, as changed by the backend's plan (docs/backend-content-progress-plan.md).
 import type { Item, LessonContent, LessonSection } from '../lesson/types'
 
 /** An exam part of the subject's paper (religion: 12 parts, `q` on a section points to one). */
@@ -15,8 +15,14 @@ export type ContentSection = Omit<LessonSection, 'items'> & { id: string; items:
 export type ContentLesson = Omit<LessonContent, 'sections'> & {
   /** Unit number in the book (1 …). */
   unit: number
-  /** Lesson number inside its unit (1 …). */
-  n: number
+  /** Lesson number inside its unit (1 …); null for a special part. */
+  n: number | null
+  /** `special`: a special part of the unit (math «تمرينات ومسائل», maps…), always after the lessons. Missing = lesson. */
+  kind?: 'lesson' | 'special'
+  /** Open without a subscription. */
+  free?: boolean
+  /** The student has no access: `sections` is empty. */
+  locked?: boolean
   hash: string
   sections: ContentSection[]
 }
@@ -37,6 +43,8 @@ export type ContentSubject = {
 export type ManifestSubject = {
   id: string
   version: number
+  /** `full`: running subscription to the subject. `free`: only the free lessons have content (no «تحميل»). */
+  access?: 'full' | 'free'
   /** Bytes of the full subject JSON, and what actually goes over the network (gzip). */
   size: number
   gzipSize: number

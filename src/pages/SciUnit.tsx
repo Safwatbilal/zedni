@@ -4,7 +4,7 @@ import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import LessonRows from '@/module/home/components/LessonRows'
-import { ContentGateBox } from '@/module/content/ContentGate'
+import ContentGatePage, { ContentGateBox } from '@/module/content/ContentGate'
 import { useSubjectContent } from '@/module/content/store'
 import { FREE_LESSON, isEvalChapter } from '@/module/home/data'
 import { useOwned } from '@/module/home/store'
@@ -23,6 +23,8 @@ export default function SciUnit() {
   const content = useSubjectContent(sid) // backend subjects: downloaded or fetched online; re-renders when lessons arrive
   const owned = useOwned().includes(ps?.id ?? 'science')
   const unit = ps?.units.find((u) => String(u.n) === n)
+  // A backend subject's units arrive with its content: wait for it (or say it is offline) before deciding the unit is missing
+  if (ps && !unit && content !== 'none' && content !== 'ready') return <ContentGatePage subject={ps.id} state={content} skeleton="lessons" />
   if (!ps || !unit) return <Navigate to={`/subject/${sid ?? 'science'}`} replace />
   const chapters = ps.chapters(unit.n)
   const lessonDone = (id: string) => !!LESSONS[id] && LESSONS[id].sections.every((_, i) => progress[sectionKey(id, i)])
@@ -41,7 +43,7 @@ export default function SciUnit() {
         <>
           {ps.flat ? (
             <>
-              <ContentGateBox subject={ps.id} state={content} className="mx-4 mt-4" />
+              <ContentGateBox subject={ps.id} state={content} skeleton="lessons" className="mx-4 mt-4" />
               <h3 className="px-4 pt-6 text-lg font-black">{t('religion.lessonsTitle')}</h3>
               <LessonRows subject={ps.id} rows={chapters.flatMap((c) => c.lessons)} />
             </>

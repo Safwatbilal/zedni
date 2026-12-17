@@ -32,6 +32,7 @@ const eq = (name: string, got: unknown, want: unknown) => {
 eq('tashkeel+hamza', normalize('الأُذُنُ الوُسْطى'), 'اذن وسطي')
 eq('ta marbuta + digits', normalize('الخليّة ١٢ و۳'), 'خليه 12 و3')
 eq('wal/bil/lil', normalize('والقلب بالدم للجسم'), 'قلب دم جسم')
+eq('french accents', normalize('L’école, le cœur à Paris'), 'lecole le coeur a paris')
 eq('tatweel', normalize('الدمـــاغ'), 'دماغ')
 
 // ── المفتاح ──

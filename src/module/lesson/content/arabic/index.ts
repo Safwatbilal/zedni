@@ -122,7 +122,7 @@ export const ARABIC_CHAPTERS: SciChapter[] = BOOK.map((u) => ({
 }))
 
 /** اسم النص فوق السؤال: عنوان الدرس بلا «(مطالعة)» / «(استماع)» */
-const textTitle = (id: string) => ARABIC_CHAPTERS.flatMap((c) => c.lessons).find((x) => x.id === id)?.title.replace(/\s*\(.*\)$/, '') ?? ''
+const textTitle = (id: string) => ARABIC_CHAPTERS.flatMap((c) => c.lessons).find((x) => x.id === id)?.title.replace(/\s*\(.*\)$/, '').replace(/^تدريبات.*/, '') ?? ''
 
 /** أقسام الدرس بترتيب أجزاء الورقة، وكل قسم عنوانه جزء الورقة. نص القصيدة/المطالعة بيروح مع rules لكل سؤال */
 export const ARABIC_LESSONS: LessonContent[] = ARABIC_LESSON_LIST.map((l) => ({

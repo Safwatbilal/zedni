@@ -45,7 +45,7 @@ parts 4–5 (memorisation) only in the 4 lessons of unit 2; parts 8–12 are in 
 ### 1.3 From TypeScript to JSON
 The content was written as TypeScript inside the app (`src/module/lesson/content/religion/rel-*.ts`).
 `npx tsx scripts/export-content.ts` turns it into JSON in the shapes of §5. That JSON is:
-- what the app downloads **today** (from `public/mock-api/content/`, standing in for the backend),
+- what the app downloads **today** (from `content-export/`, standing in for the backend),
 - **the first upload** for the backend. Nobody types the content again.
 
 The export added three things that were not in the TypeScript:
@@ -472,9 +472,9 @@ The edited question kept its id, so its state and her mistakes on it stay.
 
 ### Built on the app side, waiting for the backend
 Requests 1 – 5 above. **What we need first, in this order:**
-1. Requests 1 – 3 (content), on the dev server, serving the JSON in `public/mock-api/content/` as the first upload.
+1. Requests 1 – 3 (content), on the dev server, serving the JSON in `content-export/` as the first upload.
 2. Requests 4 – 5 (progress).
-When they answer on the dev server, tell us: we switch `VITE_CONTENT_MOCK=false` and remove the JSON files from the app.
+Done: the app now reads the backend, and the JSON files are no longer shipped with it (they stay in `content-export/`).
 
 ### Not built on the app side yet
 - Grading `recall` and `recite` on the backend (cases 4 – 5) and the «اعتراض» (case 6): the requests are not defined yet.
@@ -485,9 +485,9 @@ When they answer on the dev server, tell us: we switch `VITE_CONTENT_MOCK=false`
 
 | Where | What |
 |---|---|
-| `public/mock-api/content/manifest.json` | request 1 |
-| `public/mock-api/content/subjects/religion.json` | request 2: 7 units, 32 lessons, 1600 questions |
-| `public/mock-api/content/lessons/*.json` | request 3: 32 files |
+| `content-export/manifest.json` | request 1 |
+| `content-export/subjects/religion.json` | request 2: 7 units, 32 lessons, 1600 questions |
+| `content-export/lessons/*.json` | request 3: 32 files |
 | `src/module/content/types.ts` | the same shapes as TypeScript types |
 | `scripts/export-content.ts` | how the JSON, ids, hashes and versions are made |
 

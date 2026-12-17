@@ -1,5 +1,6 @@
 import { useScrollTop } from '@/hooks/use-scroll-top'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { PrivateRoute } from './guards/private-route'
 import { PublicRoute } from './guards/public-route'
 import { useHardwareBack } from './hooks/use-back-button'
 import AppShell from './layout/AppShell'
@@ -53,6 +54,7 @@ import RegisterVerify from './pages/register/RegisterVerify'
 //   /exams/paper/:id             دورة كاملة متل ما انطرحت (بشاشة كاملة)
 //   /account                     حسابي: اشتراكاتي، تقرير الأهل، ادعُ صديقك، كود الاشتراك
 //   /account/purchases           مشترياتي: إيصال لكل كود انفعّل + شروط الكود
+//   /subscribe[/code]            رابط لخطوة من صفحة الاشتراك (بتنفتح فوق الرئيسية، module/subscribe/link.ts)
 //   /mistakes/run?lesson=…       تصحيح الأخطاء (بشاشة كاملة)؛ بلا lesson = كل الأخطاء
 // حالة خطوات التسجيل بـ module/auth/store/register-store.ts
 export default function App() {
@@ -60,7 +62,7 @@ export default function App() {
   useScrollTop()
   return (
     <Routes>
-      {/* متل student: الكل بيبدأ من الرئيسية، وصفحات الدخول بتحوّل المسجّل للرئيسية (guards/public-route.tsx) */}
+      {/* Sign-in required: guests go to /auth/login (guards/private-route.tsx); signed-in students skip the auth pages (guards/public-route.tsx) */}
       <Route index element={<Navigate to="/home" replace />} />
       <Route path="auth" element={<PublicRoute />}>
         <Route path="login" element={<Login />} />
@@ -70,34 +72,38 @@ export default function App() {
           <Route path="details" element={<RegisterDetails />} />
         </Route>
       </Route>
-      <Route element={<AppShell />}>
-        <Route path="home" element={<Home />} />
-        <Route path="subject/:id" element={<Subject />} />
-        <Route path="subject/math/unit/:book/:n" element={<Unit />} />
-        <Route path="subject/:sid/unit/:n" element={<SciUnit />} />
-        <Route path="subject/:sid/chapter/:key" element={<SciChapter />} />
-        <Route path="subject/:sid/practice" element={<SciPractice />} />
-        <Route path="lesson/:id" element={<Lesson />} />
-        <Route path="mistakes" element={<Mistakes />} />
-        <Route path="subject/math/exams" element={<Exams />} />
-        <Route path="subject/math/level" element={<Level />} />
-        <Route path="subject/math/guide" element={<GeoGuide />} />
-        <Route path="subject/math/formulas" element={<Formulas />} />
-        <Route path="subject/math/practice" element={<MathPractice />} />
-        <Route path="level" element={<LevelAll />} />
-        <Route path="exams" element={<Navigate to="/subject/math/exams" replace />} />
-        <Route path="account" element={<Account />} />
-        <Route path="account/purchases" element={<Purchases />} />
-      </Route>
-      {/* التدريب بشاشة كاملة بلا القائمة السفلية */}
-      <Route element={<FullScreen />}>
-        <Route path="lesson/:id/exams" element={<LessonExams />} />
-        <Route path="subject/:sid/practice/:q" element={<SciPracticeRun />} />
-        <Route path="subject/math/practice/:q" element={<MathPracticeRun />} />
-        <Route path="lesson/:id/:section" element={<LessonSection />} />
-        <Route path="mistakes/run" element={<MistakesRun />} />
-        <Route path="exams/run" element={<ExamRun />} />
-        <Route path="exams/paper/:id" element={<ExamRun />} />
+      <Route element={<PrivateRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="home" element={<Home />} />
+          <Route path="subject/:id" element={<Subject />} />
+          <Route path="subject/math/unit/:book/:n" element={<Unit />} />
+          <Route path="subject/:sid/unit/:n" element={<SciUnit />} />
+          <Route path="subject/:sid/chapter/:key" element={<SciChapter />} />
+          <Route path="subject/:sid/practice" element={<SciPractice />} />
+          <Route path="lesson/:id" element={<Lesson />} />
+          <Route path="mistakes" element={<Mistakes />} />
+          <Route path="subject/math/exams" element={<Exams />} />
+          <Route path="subject/math/level" element={<Level />} />
+          <Route path="subject/math/guide" element={<GeoGuide />} />
+          <Route path="subject/math/formulas" element={<Formulas />} />
+          <Route path="subject/math/practice" element={<MathPractice />} />
+          <Route path="level" element={<LevelAll />} />
+          <Route path="exams" element={<Navigate to="/subject/math/exams" replace />} />
+          <Route path="account" element={<Account />} />
+          <Route path="account/purchases" element={<Purchases />} />
+          {/* Links to the subscribe page's steps (module/subscribe/link.ts): the page opens over home */}
+          <Route path="subscribe/*" element={<Navigate to="/home" replace />} />
+        </Route>
+        {/* التدريب بشاشة كاملة بلا القائمة السفلية */}
+        <Route element={<FullScreen />}>
+          <Route path="lesson/:id/exams" element={<LessonExams />} />
+          <Route path="subject/:sid/practice/:q" element={<SciPracticeRun />} />
+          <Route path="subject/math/practice/:q" element={<MathPracticeRun />} />
+          <Route path="lesson/:id/:section" element={<LessonSection />} />
+          <Route path="mistakes/run" element={<MistakesRun />} />
+          <Route path="exams/run" element={<ExamRun />} />
+          <Route path="exams/paper/:id" element={<ExamRun />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>

@@ -1,11 +1,12 @@
 // Export the religion content (TypeScript in src/) to the JSON the backend will serve.
 // Run: npx tsx scripts/export-content.ts
 //
-// Writes public/mock-api/content/ (the app downloads from here while VITE_CONTENT_MOCK=true):
+// Writes content-export/ (not shipped with the app; the app reads the backend's copy):
 //   manifest.json            GET /content/manifest/          what the app checks on every launch
 //   subjects/religion.json   GET /content/subjects/religion/ the whole subject: «تحميل», and studying online without it
 //   lessons/<id>.json        GET /content/lessons/<id>/      one lesson, for updates
-// The same files are the first upload for the backend (docs/backend-content.md).
+// These files were the backend's first upload (docs/backend-content.md). The backend now owns the content: a fix is
+// made in its files, so run this only to send it a fresh export it asked for.
 //
 // Ids are deterministic on this first export (`rel-1-1.q1.3` = lesson, exam part, position), so running it twice
 // gives the same files. Once the backend owns the content it keeps these ids and never derives new ones from position.
@@ -20,7 +21,7 @@ import { RELIGION_BOOK_UNITS, RELIGION_CHAPTERS } from '../src/module/lesson/con
 import { RELIGION_LESSON_LIST } from '../src/module/lesson/content/religion/lessons'
 import type { ContentLesson, ContentManifest, ContentSubject } from '../src/module/content/types'
 
-const OUT = join(import.meta.dirname, '..', 'public', 'mock-api', 'content')
+const OUT = join(import.meta.dirname, '..', 'content-export')
 const SUBJECT = 'religion'
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16)

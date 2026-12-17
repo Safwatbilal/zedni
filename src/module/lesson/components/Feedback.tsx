@@ -97,7 +97,7 @@ export default function Feedback({
         )}
       </div>
         {/* where the correct answer comes from (the book page) */}
-        {!ok && !revealed && showAnswer && <BookSource page={page} className="-mt-1 mb-1" />}
+        {!ok && !revealed && showAnswer && <BookSource page={page} why={why} className="-mt-1 mb-1" />}
         {open && (
           <ExplainSheet
             explain={explain}

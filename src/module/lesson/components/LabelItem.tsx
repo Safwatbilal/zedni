@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { gradeCells, type CellResult } from '../grade'
 import type { Item } from '../types'
@@ -12,6 +13,7 @@ type Label = Extract<Item, { kind: 'label' }>
 // رسمة مفرغة: صورة الكتاب، وكل مسمّى عليها مغطّى بمربع أبيض برقم.
 // الطالب بيكتب بكل خانة، أو بيحكي بزر الصوت تحت (بالخانة المختارة، أو «واحد كذا، اتنين كذا»). بعد التصحيح كل رقم بيتلوّن بمكانه.
 export default function LabelItem({ item, onDone }: { item: Label; onDone: (perfect: boolean) => void }) {
+  const t = useT()
   const [cells, setCells] = useState<string[]>(() => item.labels.map(() => ''))
   const { voice, setFocus, active } = useCellVoice(cells, setCells)
   const [results, setResults] = useState<CellResult[] | null>(null)
@@ -36,8 +38,23 @@ export default function LabelItem({ item, onDone }: { item: Label; onDone: (perf
       voice={voice}
     >
       <ItemHead item={item} />
+      {/* A big drawing split into parts (content/split-labels.ts): which part this is */}
+      {item.part && (
+        <span className="mb-2 inline-flex rounded-full bg-soft px-3 py-1 text-[13px] font-black text-primary ring-1 ring-soft-edge">
+          {t('answer.labelPart', { n: item.part.n, of: item.part.of })}
+        </span>
+      )}
       <QText text={item.q} />
       <SciImage img={item.image} className="mb-4">
+        {/* The other parts' labels: still covered, without a number */}
+        {item.cover?.map((c, i) => (
+          <span
+            key={`c${i}`}
+            aria-hidden
+            className="absolute rounded-md border border-ink/15 bg-surface"
+            style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${c.w}%`, height: `${c.h}%`, minWidth: 22, minHeight: 20 }}
+          />
+        ))}
         {item.labels.map((l, i) => {
           const s = results?.[i].status
           return (

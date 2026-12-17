@@ -1,11 +1,11 @@
 import type { iconName } from '@/assets/icons/iconRenderer/types'
 import type { Grade } from '@/module/auth/types'
 import { SCIENCE_CHAPTERS } from '@/module/lesson/content/science'
-import { RELIGION_BOOK_UNITS, RELIGION_CHAPTERS } from '@/module/lesson/content/religion/book'
 import { PHYSCHEM_BOOK_UNITS, PHYSCHEM_CHAPTERS } from '@/module/lesson/content/physchem'
 import { SOCIAL_BOOK_UNITS, SOCIAL_CHAPTERS } from '@/module/lesson/content/social'
 import { ENGLISH_BOOK_UNITS, ENGLISH_CHAPTERS } from '@/module/lesson/content/english'
 import { ARABIC_BOOK_UNITS, ARABIC_CHAPTERS } from '@/module/lesson/content/arabic'
+import { FRENCH_BOOK_UNITS, FRENCH_CHAPTERS } from '@/module/lesson/content/french'
 
 // بيانات مؤقتة للواجهة بس، لحد ما يجهز الباك إند.
 // وحدات الرياضيات بأسمائها من الكتاب (proposals/miras-math/units.json)، والمواد التانية لسا فاضية.
@@ -73,11 +73,11 @@ export const REVIEW_DAYS = 14
 /** سعر المادة الواحدة بالليرة السورية */
 export const SUBJECT_PRICE = 25_000
 /** المواد اللي محتواها جاهز (الباقي «قريباً») */
-export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem', 'social', 'english', 'arabic'] }
+export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem', 'social', 'english', 'arabic', 'french'] }
 /** أول درس بكل مادة مفتوح مجاناً قبل الاشتراك */
-export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1', social: 'his-1-1', english: 'eng-1', arabic: 'ar-1-1' }
+export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1', social: 'his-1-1', english: 'eng-1', arabic: 'ar-1-1', french: 'fr-1-1' }
 
-/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، his-/geog-… اجتماعيات، eng-… إنكليزي، ar-… عربي، والباقي (alg-/geo-) رياضيات */
+/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، his-/geog-… اجتماعيات، eng-… إنكليزي، ar-… عربي، fr-… فرنسي، والباقي (alg-/geo-) رياضيات */
 export const subjectOfLesson = (id: string): SubjectId =>
   id.startsWith('bio-')
     ? 'science'
@@ -91,9 +91,25 @@ export const subjectOfLesson = (id: string): SubjectId =>
             ? 'english'
             : id.startsWith('ar-')
               ? 'arabic'
-              : 'math'
+              : id.startsWith('fr-')
+                ? 'french'
+                : 'math'
 
-export type Unit = { n: number; title: string; lessons: number }
+/** `num`: the number shown on the card when it differs from `n` (a tab's units count from 1) */
+export type Unit = { n: number; title: string; lessons: number; num?: number }
+
+/** Subjects whose book has two parts: a tab per part on the subject page, each with its own units */
+export type SubjectTab = { title: string; units: number[] }
+export const SUBJECT_TABS: Partial<Record<SubjectId, SubjectTab[]>> = {
+  social: [
+    { title: 'التاريخ', units: [1, 2, 3, 4, 5] },
+    { title: 'الجغرافيا', units: [6, 7, 8, 9, 10] },
+  ],
+  'physics-chem': [
+    { title: 'الفيزياء', units: [1, 2, 3] },
+    { title: 'الكيمياء', units: [4, 5, 6] },
+  ],
+}
 export type BookId = 'algebra' | 'geometry'
 export type Book = { id: BookId; title: string; units: Unit[] }
 
@@ -239,11 +255,7 @@ export function isEvalChapter(key: string) {
 export const scienceChapters = (unit: number) =>
   SCIENCE_CHAPTERS.filter((c) => c.unit === unit).sort((a, b) => Number(isEvalChapter(a.key)) - Number(isEvalChapter(b.key)) || a.n - b.n)
 
-/** وحدات كتاب التربية الدينية للتاسع (بلا فصول: دروس الوحدة مباشرة) */
-export const RELIGION_UNITS: Unit[] = RELIGION_BOOK_UNITS.map((u) => ({ ...u, lessons: RELIGION_CHAPTERS.find((c) => c.unit === u.n)?.lessons.length ?? 0 }))
-
-/** «فصل» وحدة التربية الدينية (واحد بكل وحدة) */
-export const religionChapters = (unit: number) => RELIGION_CHAPTERS.filter((c) => c.unit === unit)
+// التربية الدينية: وحداتها ودروسها من الباك اند (content/structure.ts عبر paper-subjects.ts)، مو من هون.
 
 /** وحدات كتاب الفيزياء والكيمياء للتاسع (بلا فصول: دروس الوحدة مباشرة، وأسئلة الوحدة بآخرها) */
 export const PHYSCHEM_UNITS: Unit[] = PHYSCHEM_BOOK_UNITS.map((u) => ({ ...u, lessons: PHYSCHEM_CHAPTERS.find((c) => c.unit === u.n)?.lessons.filter((l) => !l.id.endsWith('-eval')).length ?? 0 }))
@@ -268,3 +280,9 @@ export const ARABIC_UNITS: Unit[] = ARABIC_BOOK_UNITS.map((u) => ({ ...u, lesson
 
 /** «فصل» وحدة العربي (واحد بكل وحدة) */
 export const arabicChapters = (unit: number) => ARABIC_CHAPTERS.filter((c) => c.unit === unit)
+
+/** وحدات الفرنسي (Unités)، وكل وحدة درسين */
+export const FRENCH_UNITS: Unit[] = FRENCH_BOOK_UNITS.map((u) => ({ ...u, lessons: FRENCH_CHAPTERS.find((c) => c.unit === u.n)?.lessons.length ?? 0 }))
+
+/** فصل الوحدة (الوحدة كلها «فصل» واحد) */
+export const frenchChapters = (unit: number) => FRENCH_CHAPTERS.filter((c) => c.unit === unit)

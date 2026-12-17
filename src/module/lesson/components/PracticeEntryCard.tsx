@@ -2,19 +2,22 @@ import { Link } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { useOwned } from '@/module/home/store'
+import { useSubscribeSheet } from '@/module/subscribe/store'
 import type { PaperSubject } from '../paper-subjects'
 
 // مدخل «تدرّب على أسئلة الفحص» (العلوم، التربية الدينية): بصفحة المادة (الكتاب كله) وبصفحة الوحدة (هالوحدة محددة)
+// Locked without a subscription to the subject (even the free lesson's questions): tapping opens the subscribe page (2026-12-16)
 export default function PracticeEntryCard({ ps, unit, className }: { ps: PaperSubject; unit?: number; className?: string }) {
   const t = useT()
   const nums = [...new Set(ps.questions.map((q) => q.qn ?? q.n))]
-  return (
-    <Link
-      to={`/subject/${ps.id}/practice${unit ? `?units=${unit}` : ''}`}
-      className={cn('relative flex items-center gap-3 overflow-hidden rounded-2xl bg-soft p-4 text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)}
-    >
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <IconRenderer name="test_outlined" width={24} height={24} />
+  const owned = useOwned().includes(ps.id)
+  const showSubscribe = useSubscribeSheet((s) => s.show)
+  const cls = cn('relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-soft p-4 text-start text-ink shadow-sheet-card ring-1 ring-soft-edge active:scale-[0.98]', className)
+  const inner = (
+    <>
+      <span className={cn('grid size-12 shrink-0 place-items-center rounded-xl', owned ? 'bg-primary text-primary-foreground' : 'bg-locked text-ink-3')}>
+        <IconRenderer name={owned ? 'test_outlined' : 'lock_outlined'} width={24} height={24} />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-[16px] font-black">{t('sciExam.practiceTitle')}</span>
@@ -29,6 +32,15 @@ export default function PracticeEntryCard({ ps, unit, className }: { ps: PaperSu
         </span>
       </span>
       <IconRenderer name="arrow_left_outlined" width={20} height={20} className="shrink-0 text-primary" />
+    </>
+  )
+  return owned ? (
+    <Link to={`/subject/${ps.id}/practice${unit ? `?units=${unit}` : ''}`} className={cls}>
+      {inner}
     </Link>
+  ) : (
+    <button type="button" onClick={() => showSubscribe({ subjects: [ps.id] })} className={cls}>
+      {inner}
+    </button>
   )
 }
