@@ -6,14 +6,15 @@ import { cn } from '@/lib/utils'
 import { useSubscribeSheet } from '@/module/subscribe/store'
 import { AD_ICON, useAds, type Ad } from '../ads'
 import { SUBJECTS_BY_GRADE } from '../data'
-import { useHomeStore, useOwned } from '../store'
+import { useHomeStore } from '../store'
+import { HtmlAd } from './HtmlAd'
+import { usePricing } from '@/module/subscribe/pricing'
 
 const AUTO_MS = 5000
 /** بعد ما الطالب يسحب بإيده، منستنى هالقد قبل ما يرجع التقليب التلقائي */
 const PAUSE_MS = 8000
 const DAY = 86_400_000
 
-const num = (n: number) => n.toLocaleString('en-US')
 const dateFmt = new Intl.DateTimeFormat('ar-SY-u-nu-latn', { day: 'numeric', month: 'long' })
 const weekdayFmt = new Intl.DateTimeFormat('ar-SY-u-nu-latn', { weekday: 'long' })
 const dayFmt = new Intl.DateTimeFormat('ar-SY-u-nu-latn', { day: 'numeric' })
@@ -23,7 +24,8 @@ const timeFmt = new Intl.DateTimeFormat('ar-SY-u-nu-latn', { hour: 'numeric', mi
 // إعلانات الأدمن تحت الهيدر: كروت تذكرة بلا صور (AdCard). بتتقلّب لحالها وبتنسحب بالإصبع.
 export default function Banners() {
   const grade = useHomeStore((s) => s.grade)
-  const owned = useOwned()
+  // Real subscriptions only: test mode (VITE_UNLOCK_ALL) opens lessons, it mustn't hide the subscribe ads
+  const owned = useHomeStore((s) => s.owned[s.grade]) ?? []
   const { data, isPending } = useAds(grade)
   const track = useRef<HTMLDivElement>(null)
   const pausedUntil = useRef(0)
@@ -35,7 +37,9 @@ export default function Banners() {
   const ads = (data ?? []).filter((ad) => {
     if (ad.endsAt && Date.parse(ad.endsAt) < now) return false
     if (ad.grades?.length && !ad.grades.includes(grade)) return false
+    // every subject it covers doesn't see it (it would only rub in that they paid full price)
     if (ad.target.type === 'subscribe') {
+      // Hidden from a student who already owns all it offers (a discount ad too: it would only show they paid more)
       const wanted = ad.target.bundle || !ad.target.subjects?.length ? subjects : ad.target.subjects
       return wanted.some((id) => !owned.includes(id))
     }
@@ -89,10 +93,16 @@ export default function Banners() {
         className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4"
       >
         {ads.map((ad) => (
-          <div key={ad.id} className={cn('shrink-0 snap-start', ads.length > 1 ? 'w-[88%]' : 'w-full')}>
-            <AdLink ad={ad}>
-              <AdCard ad={ad} />
-            </AdLink>
+          <div key={ad.id} className={cn('shrink-0 snap-start', ads.length > 1 ? 'w-[88%] md:w-[49%]' : 'w-full')}>
+            {ad.design === 'html' && ad.html ? (
+              <AdLink ad={ad} className={HTML_SLOT}>
+                <HtmlAd html={ad.html} css={ad.css ?? ''} />
+              </AdLink>
+            ) : (
+              <AdLink ad={ad}>
+                <AdCard ad={ad} />
+              </AdLink>
+            )}
           </div>
         ))}
       </div>
@@ -119,15 +129,17 @@ export default function Banners() {
 }
 
 const CARD = 'relative flex h-[150px] w-full overflow-hidden rounded-3xl bg-promo ring-1 ring-promo-edge text-start transition active:scale-[0.98]'
+/** An admin-designed (html) ad brings its own look: only the slot's shape and the press effect */
+const HTML_SLOT = 'relative block h-full w-full overflow-hidden rounded-3xl text-start transition active:scale-[0.98]'
 
 /** الكبسة حسب وجهة الإعلان */
-function AdLink({ ad, children }: { ad: Ad; children: ReactNode }) {
+function AdLink({ ad, children, className = CARD }: { ad: Ad; children: ReactNode; className?: string }) {
   const showSubscribe = useSubscribeSheet((s) => s.show)
   const t = ad.target
   switch (t.type) {
     case 'subscribe':
       return (
-        <button type="button" className={CARD} onClick={() => showSubscribe({ subjects: t.subjects, bundle: t.bundle })}>
+        <button type="button" className={className} onClick={() => showSubscribe({ subjects: t.bundle ? undefined : t.subjects })}>
           {children}
         </button>
       )
@@ -135,25 +147,25 @@ function AdLink({ ad, children }: { ad: Ad; children: ReactNode }) {
     case 'lesson':
     case 'page':
       return (
-        <Link to={t.type === 'subject' ? `/subject/${t.subject}` : t.type === 'lesson' ? `/lesson/${t.lesson}` : t.path} className={CARD}>
+        <Link to={t.type === 'subject' ? `/subject/${t.subject}` : t.type === 'lesson' ? `/lesson/${t.lesson}` : t.path} className={className}>
           {children}
         </Link>
       )
     case 'url':
       return (
-        <a href={t.url} target="_blank" rel="noreferrer" className={CARD}>
+        <a href={t.url} target="_blank" rel="noreferrer" className={className}>
           {children}
         </a>
       )
     default:
-      return <div className={CARD}>{children}</div>
+      return <div className={className}>{children}</div>
   }
 }
 
 // كرت على شكل تذكرة: النص على جهة، وكعب مفصول بخط منقّط بيحمل أهم شي بالإعلان (النسبة، التاريخ، أو أيقونة النوع)
 function AdCard({ ad }: { ad: Ad }) {
   const t = useT()
-  const d = ad.discount
+  // A discount ad's endsAt is its discount's end: the card counts down to it
   const meta = ad.kind !== 'event' && ad.endsAt ? endsLabel(ad.endsAt, t) : null
 
   return (
@@ -181,14 +193,6 @@ function AdCard({ ad }: { ad: Ad }) {
               <IconRenderer name="arrow_left_outlined" width={13} height={13} />
             </span>
           )}
-          {d?.price ? (
-            <span className="flex items-baseline gap-1.5">
-              <span className="text-sm font-black whitespace-nowrap text-ink">
-                {num(d.price)} {t('home.ads.currency')}
-              </span>
-              {d.oldPrice ? <s className="text-[11px] text-ink-2">{num(d.oldPrice)}</s> : null}
-            </span>
-          ) : null}
         </div>
       </div>
 
@@ -204,11 +208,14 @@ function AdCard({ ad }: { ad: Ad }) {
 
 function Stub({ ad }: { ad: Ad }) {
   const t = useT()
-  if (ad.kind === 'discount' && ad.discount?.percent)
+  // The percent of a discount ad comes from the live prices (GET /subjects/), never typed twice
+  const grade = useHomeStore((s) => s.grade)
+  const percent = usePricing(grade).discount(ad.discountId ?? -1)?.percent
+  if (ad.kind === 'discount' && percent)
     return (
       <span className="flex flex-col items-center text-primary">
         <span dir="ltr" className="text-[34px] leading-none font-black">
-          {ad.discount.percent}%
+          {percent}%
         </span>
         <span className="mt-1 text-xs font-black">{t('home.ads.off')}</span>
       </span>

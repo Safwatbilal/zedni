@@ -4,32 +4,29 @@ import type { Grade } from '@/module/auth/types'
 import { UNLOCK_ALL } from '@/lib/test-mode'
 import { FREE_LESSON, SUBJECTS_BY_GRADE, subjectOfLesson, type BookId, type SubjectId } from './data'
 
-// اختيارات الطالب: الصف (بالرئيسية) والكتاب (بصفحة المادة)، والمواد المشترك فيها، محفوظين بالجهاز.
-// لما يجي الباك إند، الصف والاشتراكات بيجوا من حساب الطالب.
+// اختيارات الطالب: الصف (بالرئيسية) والكتاب (بصفحة المادة)، محفوظين بالجهاز.
+// The subscriptions come from the server (GET /subscriptions/, module/subscribe/subscriptions.ts) and are
+// kept here too, so the app knows what is open offline and at once on launch.
 
 type HomeStore = {
   grade: Grade
   book: BookId
+  /** Subjects open per grade, worked out from `subscriptions` */
   owned: Partial<Record<Grade, SubjectId[]>>
-  /** مشتريات الطالب: كل تفعيل كود = إيصال (شو اشترى، بكم، إيمتى، على أي جهاز) */
-  purchases: Purchase[]
+  /** The student's running subscriptions, as the server last sent them */
+  subscriptions: Subscription[]
   setGrade: (grade: Grade) => void
   setBook: (book: BookId) => void
-  /** بيفتح المواد بعد ما يتفعّل كود الاشتراك (module/subscribe) */
-  subscribe: (p: Omit<Purchase, 'at' | 'grade'>) => void
+  /** Replaces the subscriptions with the server's list (launch, sign-in, after activating a code) */
+  setSubscriptions: (list: Subscription[]) => void
 }
 
-export type Purchase = {
-  at: number
+/** One subject the student subscribed to, until `expiresAt` (the grade's season end; null = no end) */
+export type Subscription = {
+  subject: SubjectId
   grade: Grade
-  subjects: SubjectId[]
-  /** باقة كل المواد؟ */
-  bundle: boolean
-  price: number
-  /** كود التفعيل (بيستعمل مرة وحدة) */
-  code: string
-  /** الجهاز اللي انفعّل عليه الكود */
-  device: string
+  startsAt: string
+  expiresAt: string | null
 }
 
 export const useHomeStore = create<HomeStore>()(
@@ -38,16 +35,20 @@ export const useHomeStore = create<HomeStore>()(
       grade: 'ninth',
       book: 'algebra',
       owned: {},
-      purchases: [],
+      subscriptions: [],
       setGrade: (grade) => set({ grade }),
       setBook: (book) => set({ book }),
-      subscribe: (p) =>
-        set((s) => ({
-          owned: { ...s.owned, [s.grade]: [...new Set([...(s.owned[s.grade] ?? []), ...p.subjects])] },
-          purchases: [{ ...p, at: Date.now(), grade: s.grade }, ...s.purchases],
-        })),
+      setSubscriptions: (list) => {
+        // An ended one can still be in a saved list: it no longer opens anything
+        const now = Date.now()
+        const live = list.filter((s) => !s.expiresAt || Date.parse(s.expiresAt) > now)
+        const owned: Partial<Record<Grade, SubjectId[]>> = {}
+        for (const s of live) owned[s.grade] = [...new Set([...(owned[s.grade] ?? []), s.subject])]
+        set({ subscriptions: live, owned })
+      },
     }),
-    { name: 'miras:home', version: 4, migrate: (old) => ({ ...(old as object), owned: {}, purchases: [] }) as never },
+    // v5: subscriptions moved to the server; the old local receipts and unlocks are dropped
+    { name: 'zedni:home', version: 5, migrate: (old) => ({ ...(old as object), owned: {}, subscriptions: [], purchases: undefined }) as never },
   ),
 )
 

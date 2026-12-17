@@ -6,6 +6,7 @@ import { itemMarks } from '../types'
 import ItemView, { RunShell, PaperFrame } from './ItemView'
 import { AnswerContext, HeadTextContext, MarksContext, noMarksLesson, RulesContext } from './rules-context'
 import { useT } from '@/lib/i18n'
+import { recordAnswer } from '@/module/progress/sync'
 import SectionDone from './SectionDone'
 import { Countdown, SectionIntro, type IntroInfo } from './SectionIntro'
 
@@ -66,6 +67,8 @@ export default function SectionRun({
   const cur = entries[index]
 
   const finishItem = (perfect: boolean) => {
+    const m = itemMarks(cur.item)
+    recordAnswer({ item: cur.item, lessonId: cur.ref.lessonId, correct: perfect, score: perfect ? m : 0, max: m, mode: 'practice' })
     if (perfect) remove(cur.ref)
     else add(cur.ref)
     setPartial(0)

@@ -20,7 +20,10 @@ export default function ExamQuestionCard({
   label,
   noMarks,
   sub,
+  mastered,
 }: {
+  /** «متقن 18 من 25»: questions of this section the student mastered (shown once there is at least one) */
+  mastered?: { n: number; of: number }
   /** جزء تحت عنوان سؤالو (QuestionGroups): بلا الرقم الكبير، وفوقه «أولاً» بدل اسم السؤال كامل */
   sub?: { label?: string }
   /** مادة بلا درجات (الفيزياء والكيمياء): النتيجة «3 من 5 صحيحة» */
@@ -64,6 +67,7 @@ export default function ExamQuestionCard({
           {q.marks > 0 && <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-ink-2 ring-1 ring-rule">{t('sciExam.examMarks', { n: q.marks })}</span>}
           <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-ink-2 ring-1 ring-rule">{t('sciExam.items', { n: count })}</span>
           {score && <span className="rounded-full bg-good-soft px-2 py-0.5 text-[11px] font-black text-good">{t(noMarks ? 'lesson.rightShort' : 'lesson.scoreShort', score)}</span>}
+          {!!mastered?.n && <span className="rounded-full bg-good-soft px-2 py-0.5 text-[11px] font-black text-good">{t('lesson.masteredOf', mastered)}</span>}
         </span>
         {score && (
           <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-ink/8">

@@ -43,10 +43,10 @@ import { geo_4_3 } from './geo-4-3'
 import { geo_4_ex } from './geo-4-ex'
 import { toExamForm } from './math-exam'
 import { SCIENCE_LESSONS } from './science'
-import { RELIGION_LESSONS } from './religion'
 import { PHYSCHEM_LESSONS } from './physchem'
 import { SOCIAL_LESSONS } from './social'
 import { ENGLISH_LESSONS } from './english'
+import { ARABIC_LESSONS } from './arabic'
 
 /** الدروس اللي إلها تمارين جاهزة (والـ «تمرينات ومسائل» تبع كل وحدة كمان) */
 export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
@@ -98,12 +98,13 @@ export const LESSONS: Record<string, LessonContent> = Object.fromEntries(
     ].map(toExamForm),
     // العلوم (علم الأحياء): دروسها من science/
     ...SCIENCE_LESSONS,
-    // التربية الدينية: دروسها من religion/ وأقسامها أجزاء ورقة الفحص
-    ...RELIGION_LESSONS,
+    // Religion is not bundled: its lessons are downloaded and added at launch (module/content/store.ts)
     // الفيزياء والكيمياء: دروسها من physchem/ وأقسامها أجزاء ورقة الفحص
     ...PHYSCHEM_LESSONS,
     ...SOCIAL_LESSONS,
     // الإنكليزي: دروسها من english/ وأقسامها أجزاء ورقة الفحص (A – F)
     ...ENGLISH_LESSONS,
+    // العربي: دروسها من arabic/ وأقسامها أجزاء ورقة الفحص (13 جزء)
+    ...ARABIC_LESSONS,
   ].map((l) => [l.id, l]),
 )

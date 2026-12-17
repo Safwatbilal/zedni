@@ -52,50 +52,60 @@ function WrittenStep({ q, answer, ink = 'text-primary' }: { q: string; answer: s
   )
 }
 
-/** نص التمرين: بالأول كامل، وبعد أول خطوة بينطوى بشريط لازق فوق بينفتح بكبسة */
-function Givens({ item, folded }: { item: Exercise; folded: boolean }) {
+/**
+ * English passage with an «عربي» toggle that puts each paragraph's Arabic under it
+ * (practice only, never in an exam). `sheet` = printed inside the paper view: no card, paper font size.
+ */
+export function Passage({ item, sheet }: { item: Exercise; sheet?: boolean }) {
   const t = useT()
-  const [open, setOpen] = useState(false)
-  // نص إنكليزي مترجم: زر «عربي» بيحط ترجمة كل فقرة تحتها (وقت التدريب بس، مش بالامتحان)
   const { exam } = useContext(AnswerContext)
   const [ar, setAr] = useState(false)
   const paras = item.q.split('\n')
   const trs = item.tr?.split('\n') ?? []
   const canTr = !!item.tr && !exam
-  // «المطلوب:» مكتوبة أصلاً بآخر نص بعض التمارين: ما منعيدها
+  const latin = isLatin(item.q)
+  return (
+    <div dir={latin ? 'ltr' : undefined} className={sheet ? '' : 'rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card'}>
+      {canTr && (
+        <div className="mb-2 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setAr((v) => !v)}
+            aria-pressed={ar}
+            className={cn(
+              'flex h-8 items-center gap-1 rounded-full border px-3 text-[13px] font-black transition-colors',
+              ar ? 'border-primary bg-primary text-white' : 'border-primary/40 text-primary',
+            )}
+          >
+            <IconRenderer name="auto_translation_outlined" width={16} height={16} />
+            {t('lesson.arabic')}
+          </button>
+        </div>
+      )}
+      {paras.map((line, i) => (
+        <div key={i} className={cn(ar && i > 0 && 'mt-3 border-t border-rule pt-3')}>
+          <MathText text={line} className="block" />
+          {ar && trs[i] && (
+            <p dir="rtl" className={cn('mt-1 animate-[pop_0.2s_ease-out] leading-[1.9] font-bold text-ink-3', sheet ? 'text-[13.5px]' : 'text-[14.5px]')}>
+              {trs[i]}
+            </p>
+          )}
+        </div>
+      ))}
+      {ar && item.trOwn && <p dir="rtl" className="mt-3 text-[11.5px] font-bold text-ink-3/80">{t('lesson.trOwn')}</p>}
+      {!sheet && !item.q.includes('المطلوب') && !latin && <span className="mt-1 block text-[15px] text-ink-3">{t('lesson.required')}</span>}
+    </div>
+  )
+}
+
+/** نص التمرين: بالأول كامل، وبعد أول خطوة بينطوى بشريط لازق فوق بينفتح بكبسة */
+function Givens({ item, folded }: { item: Exercise; folded: boolean }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
   const body = (
     <>
       <ItemHead item={item} />
-      <div dir={isLatin(item.q) ? 'ltr' : undefined} className="rounded-2xl bg-card p-4 text-[17px] leading-[1.95] font-bold shadow-sheet-card">
-        {canTr && (
-          <div className="mb-2 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setAr((v) => !v)}
-              aria-pressed={ar}
-              className={cn(
-                'flex h-8 items-center gap-1 rounded-full border px-3 text-[13px] font-black transition-colors',
-                ar ? 'border-primary bg-primary text-white' : 'border-primary/40 text-primary',
-              )}
-            >
-              <IconRenderer name="auto_translation_outlined" width={16} height={16} />
-              {t('lesson.arabic')}
-            </button>
-          </div>
-        )}
-        {paras.map((line, i) => (
-          <div key={i} className={cn(ar && i > 0 && 'mt-3 border-t border-rule pt-3')}>
-            <MathText text={line} className="block" />
-            {ar && trs[i] && (
-              <p dir="rtl" className="mt-1 animate-[pop_0.2s_ease-out] text-[14.5px] leading-[1.9] font-bold text-ink-3">
-                {trs[i]}
-              </p>
-            )}
-          </div>
-        ))}
-        {ar && item.trOwn && <p dir="rtl" className="mt-3 text-[11.5px] font-bold text-ink-3/80">{t('lesson.trOwn')}</p>}
-        {!item.q.includes('المطلوب') && !isLatin(item.q) && <span className="mt-1 block text-[15px] text-ink-3">{t('lesson.required')}</span>}
-      </div>
+      <Passage item={item} />
     </>
   )
   if (!folded) return <div className="mb-5">{body}</div>

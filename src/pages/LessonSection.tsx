@@ -12,6 +12,8 @@ import { MATH_QUESTIONS } from '@/module/lesson/content/math-exam'
 import SheetRun from '@/module/lesson/components/SheetRun'
 import { mixForVisit, shuffleOptions, type Entry } from '@/module/lesson/practice'
 import { sectionKey, useProgress } from '@/module/lesson/progress'
+import ContentGatePage from '@/module/content/ContentGate'
+import { useSubjectContent } from '@/module/content/store'
 import type { LessonContent } from '@/module/lesson/types'
 
 const shuffle = <T,>(a: T[]): T[] => {
@@ -30,7 +32,11 @@ const shuffle = <T,>(a: T[]): T[] => {
 export default function LessonSection() {
   const { id, section } = useParams()
   const canOpen = useCanOpenLesson()
+  const sub = id ? subjectOfLesson(id) : undefined
+  const content = useSubjectContent(sub)
   const lesson = id ? LESSONS[id] : undefined
+  // A backend subject not here yet (loading online, or offline and not downloaded)
+  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} />
   const si = Number(section)
   if (!lesson || !lesson.sections[si]) return <Navigate to="/home" replace />
   // قبل الاشتراك: الدرس المجاني بس، والباقي بيرجّع لتعريف المادة

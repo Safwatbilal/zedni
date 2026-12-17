@@ -1,3 +1,4 @@
+import { isLatin } from '@/module/lesson/components/shared'
 import type { ReactNode } from 'react'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
@@ -259,7 +260,7 @@ function PartBlock({ part, pi, picks, solved, onPick, onSolve, solving, review }
             <li key={qi} className={cn('transition-opacity', off && 'opacity-40')}>
               <div className="text-[14.5px] leading-[1.9] font-bold">
                 {numbered ? (
-                  <div className="flex items-start gap-1.5">
+                  <div dir={'q' in first && typeof first.q === 'string' && isLatin(first.q) ? 'ltr' : undefined} className="flex items-start gap-1.5">
                     <span className="shrink-0 font-black">{qi + 1})</span>
                     <div className="min-w-0 flex-1">
                       {inLine ? solving!.node : printLines(first).map((line, i) => <MathText key={i} text={line} className="block" />)}

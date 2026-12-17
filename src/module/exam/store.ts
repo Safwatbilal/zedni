@@ -17,7 +17,7 @@ export type Attempt = {
 
 export const useExamAttempts = create<{ attempts: Attempt[]; add: (a: Attempt) => void }>()(
   persist((set) => ({ attempts: [], add: (a) => set((s) => ({ attempts: [a, ...s.attempts].slice(0, 50) })) }), {
-    name: 'miras:exams',
+    name: 'zedni:exams',
     version: 2,
     // الشكل القديم ما فيه تفاصيل الدروس: منبلّش من جديد
     migrate: () => ({ attempts: [] }),

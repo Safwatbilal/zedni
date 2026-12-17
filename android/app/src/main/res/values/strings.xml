@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Zedni</string>
     <string name="title_activity_main">Zedni</string>
-    <string name="package_name">sy.syreus.platform</string>
-    <string name="custom_url_scheme">sy.syreus.platform</string>
+    <string name="package_name">sy.zedni.student</string>
+    <string name="custom_url_scheme">sy.zedni.student</string>
 </resources>

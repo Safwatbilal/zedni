@@ -25,7 +25,7 @@ export default function LevelAll() {
   const mastery = mathUnits.length ? mathUnits.reduce((s, u) => s + u.pct!, 0) / mathUnits.length : undefined
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('nav.level')} back={false} />
 
       <section className="px-4 pt-5">

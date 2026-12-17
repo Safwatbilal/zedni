@@ -10,6 +10,7 @@ import { itemMarks, type Item } from '../types'
 import { AnswerContext, DockSlotContext, HeadTextContext, InlineContext, MarksContext, PaperContext, RevealSlotContext } from './rules-context'
 import { SciImage } from './SciParts'
 import { ReactionSim } from './explain/ReactionSim'
+import { LessonTextBox } from './LessonText'
 
 const KIND_LABEL = {
   mcq: 'lesson.kindMcq',
@@ -59,6 +60,7 @@ function ItemHeadInner({ item }: { item: Item }) {
   const repeated = !!head && head.includes(normChars(label).trim())
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
+      <LessonTextBox item={item} />
       {/* بالورقة: نوع الطلب بحبر أسود، والدرجة والدورة مكتوبين فوق برأس السؤال */}
       {!repeated && <span className={cn('text-[15px] font-black', paper ? 'text-ink' : 'text-primary')}>{label}</span>}
       {marks && !paper && <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-bold text-ink-2">{t('lesson.marks', { n: itemMarks(item) })}</span>}

@@ -15,7 +15,7 @@ export default function Unit() {
   const data = UNIT_LESSONS[`${book.id}-${unit.n}`]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('home.unit', { n: unit.n })} heading={unit.title} />
 
       {!data ? (

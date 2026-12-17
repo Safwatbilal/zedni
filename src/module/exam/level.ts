@@ -3,7 +3,7 @@ import { useExamAttempts } from './store'
 import { MATH_BOOKS, UNIT_LESSONS } from '@/module/home/data'
 import { LESSONS } from '@/module/lesson/content'
 import { useMistakes } from '@/module/lesson/mistakes'
-import { useProgress } from '@/module/lesson/progress'
+import { lessonOfKey, useProgress } from '@/module/lesson/progress'
 
 // «مستواي» بالرياضيات (لصفحة المادة ولتبويب «مستواي»):
 //   الدرجة المتوقعة من 600 = معدّل آخر 3 امتحانات (نموذج أو دورة كاملة)
@@ -22,7 +22,7 @@ export function useMathLevel() {
     const l = per.get(id) ?? { got: 0, max: 0 }
     per.set(id, { got: l.got + got, max: l.max + max })
   }
-  for (const [k, s] of Object.entries(sections)) bump(k.split(':')[0], s.score, s.max)
+  for (const [k, s] of Object.entries(sections)) bump(lessonOfKey(k), s.score, s.max)
   for (const a of attempts) for (const l of a.lessons) bump(l.id, l.got, l.max)
   const pctOf = (id: string) => {
     const l = per.get(id)

@@ -1,10 +1,11 @@
 import type { iconName } from '@/assets/icons/iconRenderer/types'
 import type { Grade } from '@/module/auth/types'
 import { SCIENCE_CHAPTERS } from '@/module/lesson/content/science'
-import { RELIGION_BOOK_UNITS, RELIGION_CHAPTERS } from '@/module/lesson/content/religion'
+import { RELIGION_BOOK_UNITS, RELIGION_CHAPTERS } from '@/module/lesson/content/religion/book'
 import { PHYSCHEM_BOOK_UNITS, PHYSCHEM_CHAPTERS } from '@/module/lesson/content/physchem'
 import { SOCIAL_BOOK_UNITS, SOCIAL_CHAPTERS } from '@/module/lesson/content/social'
 import { ENGLISH_BOOK_UNITS, ENGLISH_CHAPTERS } from '@/module/lesson/content/english'
+import { ARABIC_BOOK_UNITS, ARABIC_CHAPTERS } from '@/module/lesson/content/arabic'
 
 // بيانات مؤقتة للواجهة بس، لحد ما يجهز الباك إند.
 // وحدات الرياضيات بأسمائها من الكتاب (proposals/miras-math/units.json)، والمواد التانية لسا فاضية.
@@ -60,7 +61,7 @@ export const SUBJECTS_BY_GRADE: Record<Grade, Subject[]> = {
 }
 
 // ── الأسعار والاشتراك (مؤقت لحد ما ينحسم السعر ويجي الباك إند) ──
-/** موعد أول مادة بفحص الشهادة بتوقيت سوريا (تقريبي، لحد ما تطلع مواعيد الوزارة): للعدّاد بالأيام والساعات والدقائق والثواني */
+/** Approximate first exam paper, Damascus time. Only a fallback: the real date comes from the admin (exam-dates.ts). */
 export const EXAM_DATE: Record<Grade, string> = {
   ninth: '2027-06-01T08:00:00+03:00',
   'bac-sci': '2027-06-01T08:00:00+03:00',
@@ -71,14 +72,12 @@ export const REVIEW_DAYS = 14
 
 /** سعر المادة الواحدة بالليرة السورية */
 export const SUBJECT_PRICE = 25_000
-/** باقة كل مواد الصف: أرخص من مجموع أسعار موادها */
-export const BUNDLE_PRICE: Record<Grade, number> = { ninth: 150_000, 'bac-sci': 150_000, 'bac-lit': 140_000 }
 /** المواد اللي محتواها جاهز (الباقي «قريباً») */
-export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem', 'social', 'english'] }
+export const READY_SUBJECTS: Partial<Record<Grade, SubjectId[]>> = { ninth: ['math', 'science', 'religion', 'physics-chem', 'social', 'english', 'arabic'] }
 /** أول درس بكل مادة مفتوح مجاناً قبل الاشتراك */
-export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1', social: 'his-1-1', english: 'eng-1' }
+export const FREE_LESSON: Partial<Record<SubjectId, string>> = { math: 'alg-1-1', science: 'bio-1-1-1', religion: 'rel-1-1', 'physics-chem': 'phy-1-1', social: 'his-1-1', english: 'eng-1', arabic: 'ar-1-1' }
 
-/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، his-/geog-… اجتماعيات، eng-… إنكليزي، والباقي (alg-/geo-) رياضيات */
+/** مادة الدرس من رقمه: bio-… علوم، rel-… تربية دينية، phy-/chem-… فيزياء وكيمياء، his-/geog-… اجتماعيات، eng-… إنكليزي، ar-… عربي، والباقي (alg-/geo-) رياضيات */
 export const subjectOfLesson = (id: string): SubjectId =>
   id.startsWith('bio-')
     ? 'science'
@@ -90,7 +89,9 @@ export const subjectOfLesson = (id: string): SubjectId =>
           ? 'social'
           : id.startsWith('eng-')
             ? 'english'
-            : 'math'
+            : id.startsWith('ar-')
+              ? 'arabic'
+              : 'math'
 
 export type Unit = { n: number; title: string; lessons: number }
 export type BookId = 'algebra' | 'geometry'
@@ -261,3 +262,9 @@ export const ENGLISH_UNITS: Unit[] = ENGLISH_BOOK_UNITS.map((u) => ({ ...u, less
 
 /** «فصل» وحدة الإنكليزي (واحد بكل Module) */
 export const englishChapters = (unit: number) => ENGLISH_CHAPTERS.filter((c) => c.unit === unit)
+
+/** وحدات العربي للتاسع (بلا فصول: دروس الوحدة مباشرة) */
+export const ARABIC_UNITS: Unit[] = ARABIC_BOOK_UNITS.map((u) => ({ ...u, lessons: ARABIC_CHAPTERS.find((c) => c.unit === u.n)?.lessons.length ?? 0 }))
+
+/** «فصل» وحدة العربي (واحد بكل وحدة) */
+export const arabicChapters = (unit: number) => ARABIC_CHAPTERS.filter((c) => c.unit === unit)

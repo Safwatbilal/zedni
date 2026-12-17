@@ -15,7 +15,7 @@ export default function Level({ back = true }: { back?: boolean }) {
   const weak = allWeak.slice(0, 6)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('level.title')} back={back} />
 
       {/* الدرجة المتوقعة */}

@@ -4,6 +4,8 @@ import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import LessonRows from '@/module/home/components/LessonRows'
+import { ContentGateBox } from '@/module/content/ContentGate'
+import { useSubjectContent } from '@/module/content/store'
 import { FREE_LESSON, isEvalChapter } from '@/module/home/data'
 import { useOwned } from '@/module/home/store'
 import { LESSONS } from '@/module/lesson/content'
@@ -18,6 +20,7 @@ export default function SciUnit() {
   const { sid, n } = useParams()
   const ps = paperSubject(sid)
   const progress = useProgress((s) => s.sections)
+  const content = useSubjectContent(sid) // backend subjects: downloaded or fetched online; re-renders when lessons arrive
   const owned = useOwned().includes(ps?.id ?? 'science')
   const unit = ps?.units.find((u) => String(u.n) === n)
   if (!ps || !unit) return <Navigate to={`/subject/${sid ?? 'science'}`} replace />
@@ -28,7 +31,7 @@ export default function SciUnit() {
   const chapterHref = (c: SciChapter) => (isEvalChapter(c.key) && c.lessons.length === 1 ? `/lesson/${c.lessons[0].id}` : `/subject/${ps.id}/chapter/${c.key}`)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('home.unit', { n: unit.n })} heading={unit.title} />
       {!chapters.length ? (
         <div className="mx-4 mt-6 rounded-2xl bg-card p-6 text-center shadow-sheet-card">
@@ -38,6 +41,7 @@ export default function SciUnit() {
         <>
           {ps.flat ? (
             <>
+              <ContentGateBox subject={ps.id} state={content} className="mx-4 mt-4" />
               <h3 className="px-4 pt-6 text-lg font-black">{t('religion.lessonsTitle')}</h3>
               <LessonRows subject={ps.id} rows={chapters.flatMap((c) => c.lessons)} />
             </>

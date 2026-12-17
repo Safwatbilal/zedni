@@ -8,6 +8,7 @@ import { lessonDone } from '../progress'
 import { useSubscribeSheet } from '@/module/subscribe/store'
 import { FREE_LESSON, type SubjectId } from '../data'
 import { useCanOpenLesson, useOwned } from '../store'
+import { useContent } from '@/module/content/store'
 
 export type LessonRow = { id?: string; title: string; pages: [number, number]; /** «تمرينات ومسائل» / «تقويم الوحدة»: بلا «الدرس n» */ exercises?: boolean }
 
@@ -20,6 +21,7 @@ export default function LessonRows({ rows, subject }: { rows: LessonRow[]; subje
   const canOpen = useCanOpenLesson()
   const showSubscribe = useSubscribeSheet((s) => s.show)
   const sections = useProgress((s) => s.sections)
+  useContent((s) => s.rev) // re-render when downloaded lessons arrive or update
   const isOpen = (l: LessonRow) => !!l.id && !!LESSONS[l.id] && canOpen(l.id)
   const isDone = (l: LessonRow) => isOpen(l) && lessonDone(l.id!, sections)
   const nextId = rows.find((l) => isOpen(l) && !isDone(l))?.id

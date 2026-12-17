@@ -17,7 +17,7 @@ export type AdKind =
 
 /** وين بياخد الطالب لما يكبس */
 export type AdTarget =
-  | { type: 'subscribe'; subjects?: SubjectId[]; bundle?: boolean } // بيفتح لوحة الاشتراك
+  | { type: 'subscribe'; subjects?: SubjectId[]; bundle?: boolean } // opens the subscribe sheet; `bundle` (old ads) = every subject of the grade
   | { type: 'subject'; subject: SubjectId }
   | { type: 'lesson'; lesson: string }
   | { type: 'page'; path: string } // صفحة داخل التطبيق، مثلاً /exams
@@ -25,15 +25,15 @@ export type AdTarget =
   | { type: 'none' }
 
 export type Ad = {
-  id: string
+  id: number
   kind: AdKind
   title: string
   /** سطر واحد تحت العنوان */
   text?: string
   /** نص الزر؛ بلاه «التفاصيل» */
   cta?: string
-  /** للخصم */
-  discount?: { percent?: number; price?: number; oldPrice?: number }
+  /** kind=discount: the discount it announces. The card shows the admin's text; `endsAt` is the discount's end */
+  discountId?: number
   /** للموعد: وقت الحدث */
   eventAt?: string
   /** آخر وقت للإعلان: بيختفي بعده، وبالخصم بيظهر «ينتهي بعد…» */
@@ -41,6 +41,13 @@ export type Ad = {
   /** لأي صفوف؛ فاضي = للكل */
   grades?: Grade[]
   target: AdTarget
+  /**
+   * 'html' = the admin designed the look in HTML + Tailwind; `css` is that HTML's classes, already
+   * compiled by the admin console. Missing = 'card' (the ticket card from the fields above).
+   */
+  design?: 'card' | 'html'
+  html?: string
+  css?: string
 }
 
 export const AD_ICON: Record<AdKind, iconName> = {

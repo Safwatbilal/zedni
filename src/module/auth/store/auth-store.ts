@@ -20,7 +20,14 @@ const secureStorage: StateStorage = {
     try {
       return (await SecureStoragePlugin.get({ key: name })).value
     } catch {
-      return null // not saved yet
+      // Not saved yet. A session kept in localStorage (a web build in the same WebView) moves over once,
+      // so nobody is signed out. The plain copy goes only after the secure one is written.
+      const legacy = localStorage.getItem(name)
+      if (legacy !== null) {
+        await SecureStoragePlugin.set({ key: name, value: legacy })
+        localStorage.removeItem(name)
+      }
+      return legacy
     }
   },
   setItem: (name, value) => queueWrite(() => SecureStoragePlugin.set({ key: name, value })),
@@ -65,7 +72,7 @@ export const useAuthStore = create<AuthStore>()(
       logout: () => set({ userId: null, accessToken: null, refreshToken: null, phone: null, fullName: null }),
     }),
     {
-      name: 'miras-auth',
+      name: 'zedni-auth',
       version: 1,
       storage: createJSONStorage<SavedSession>(() => (IS_APP ? secureStorage : localStorage)),
       partialize: ({ userId, accessToken, refreshToken, phone, fullName }) => ({ userId, accessToken, refreshToken, phone, fullName }),

@@ -6,7 +6,7 @@ export type Locale = (typeof LOCALES)[number]
 
 export const DEFAULT_LOCALE: Locale = 'ar'
 
-export const LOCALE_STORAGE_KEY = 'miras:lang'
+export const LOCALE_STORAGE_KEY = 'zedni:lang'
 
 export const isLocale = (value: unknown): value is Locale => LOCALES.includes(value as Locale)
 

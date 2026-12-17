@@ -1,0 +1,142 @@
+{
+  "grade": "ninth",
+  "subjects": [
+    {
+      "id": "religion",
+      "version": 1,
+      "size": 659084,
+      "gzipSize": 110191,
+      "metaHash": "2a37ab1e354df0b2",
+      "lessons": [
+        {
+          "id": "rel-1-1",
+          "hash": "2d5edba50998f194"
+        },
+        {
+          "id": "rel-1-2",
+          "hash": "1a927be1a4214d76"
+        },
+        {
+          "id": "rel-1-3",
+          "hash": "26418e08ed7f0cda"
+        },
+        {
+          "id": "rel-1-4",
+          "hash": "08eccd58b860abca"
+        },
+        {
+          "id": "rel-1-5",
+          "hash": "394aa22639dc341e"
+        },
+        {
+          "id": "rel-1-6",
+          "hash": "39199883907a5dbd"
+        },
+        {
+          "id": "rel-2-1",
+          "hash": "df4cb731aee6bb13"
+        },
+        {
+          "id": "rel-2-2",
+          "hash": "6c5ba016494b3aeb"
+        },
+        {
+          "id": "rel-2-3",
+          "hash": "ff0ed5cb4bdf4c3a"
+        },
+        {
+          "id": "rel-2-4",
+          "hash": "8ff6d68fe36f7522"
+        },
+        {
+          "id": "rel-3-1",
+          "hash": "02591659d4851e35"
+        },
+        {
+          "id": "rel-3-2",
+          "hash": "1bb160e0dd1646f7"
+        },
+        {
+          "id": "rel-3-3",
+          "hash": "ef3f14e5436ff5ac"
+        },
+        {
+          "id": "rel-3-4",
+          "hash": "8a27e2b8799baf0e"
+        },
+        {
+          "id": "rel-3-5",
+          "hash": "a598c3ba4ac8ca8b"
+        },
+        {
+          "id": "rel-3-6",
+          "hash": "4045d1a53189ead6"
+        },
+        {
+          "id": "rel-4-1",
+          "hash": "4e4f9571045ea60a"
+        },
+        {
+          "id": "rel-4-2",
+          "hash": "4a96957275ed8dcc"
+        },
+        {
+          "id": "rel-4-3",
+          "hash": "519afb34e0d7f695"
+        },
+        {
+          "id": "rel-5-1",
+          "hash": "18f17e57f5db700d"
+        },
+        {
+          "id": "rel-5-2",
+          "hash": "450532cc27fbdcda"
+        },
+        {
+          "id": "rel-5-3",
+          "hash": "d4669e408c9b1312"
+        },
+        {
+          "id": "rel-5-4",
+          "hash": "b19cca543dad7596"
+        },
+        {
+          "id": "rel-6-1",
+          "hash": "afb2e31eda967989"
+        },
+        {
+          "id": "rel-6-2",
+          "hash": "a14f333d39f7c30e"
+        },
+        {
+          "id": "rel-6-3",
+          "hash": "d87127fb5697c9c5"
+        },
+        {
+          "id": "rel-6-4",
+          "hash": "93ebe312e7ae0bab"
+        },
+        {
+          "id": "rel-6-5",
+          "hash": "9157a3916ebf9cf4"
+        },
+        {
+          "id": "rel-7-1",
+          "hash": "695af6e953289e28"
+        },
+        {
+          "id": "rel-7-2",
+          "hash": "b25d385376733d8c"
+        },
+        {
+          "id": "rel-7-3",
+          "hash": "f06127c279222a1f"
+        },
+        {
+          "id": "rel-7-4",
+          "hash": "1462eebb7bb10302"
+        }
+      ]
+    }
+  ]
+}

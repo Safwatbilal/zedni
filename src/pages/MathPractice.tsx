@@ -65,7 +65,7 @@ export default function MathPractice() {
         ? `${MATH_BOOKS.find((b) => b.id === units[0].split('-')[0])?.title} ${units[0].split('-')[1]}`
         : t('sciExam.unitsCount', { n: units.length })
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('mathExam.practiceHeader')} />
       <section className="px-4 pt-4">
         {!owned && <SubscribeStrip subject="math" />}

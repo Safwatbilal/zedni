@@ -15,7 +15,7 @@ export default function Formulas() {
   const group = SOLIDS.find((g) => g.id === params.get('g')) ?? SOLIDS[0]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('formulas.solidsTitle')} />
       <section className="px-4 pt-5">
         <div role="tablist" className="grid grid-cols-4 gap-1.5 rounded-2xl bg-sheet-card p-1.5">

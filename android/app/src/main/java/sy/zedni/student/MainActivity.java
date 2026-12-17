@@ -1,4 +1,4 @@
-package sy.syreus.platform;
+package sy.zedni.student;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -13,5 +13,5 @@ export function inviteCode(phone: string | null): string {
 
 /** كود الصديق اللي دعا الطالب (بينكتب مرة وبينحفظ، وبيطلع برسالة الاشتراك) */
 export const useReferral = create<{ code: string; setCode: (c: string) => void }>()(
-  persist((set) => ({ code: '', setCode: (code) => set({ code: code.toUpperCase().trim() }) }), { name: 'miras:referral' }),
+  persist((set) => ({ code: '', setCode: (code) => set({ code: code.toUpperCase().trim() }) }), { name: 'zedni:referral' }),
 )

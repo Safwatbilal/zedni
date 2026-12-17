@@ -12,8 +12,12 @@ import ExplainSheet from './explain/ExplainSheet'
 import { ItemFigure } from './explain/Figure'
 import { ItemGraph } from './explain/Graph'
 import ItemView, { PaperFrame, RunShell } from './ItemView'
+import { Passage } from './ExerciseItem'
+import { isLatin } from './shared'
 import MathText from './MathText'
 import { AnswerContext, InlineContext, MarksContext, RulesContext, RevealSlotContext, DockSlotContext } from './rules-context'
+import { recordAnswer } from '@/module/progress/sync'
+import { itemId, useQStates, type QState } from '@/module/progress/states'
 import SectionDone from './SectionDone'
 
 // التدريب بشكل ورقة الامتحان، بس التصحيح فوري:
@@ -23,6 +27,12 @@ import SectionDone from './SectionDone'
 //   أول جواب هو المحسوب (ما بيتغيّر بعد ما بيّن الصح). الغلط بينحفظ بالأخطاء بمكانه الأصلي متل SectionRun.
 
 const PAGE = 10
+
+// Practice only: what the student did on this question before this visit (case 7 of docs/backend-content.md)
+const STATE_NOTE: Partial<Record<QState, { key: string; cls: string; icon: 'tick_outlined' | 'mindset_outlined' }>> = {
+  mastered: { key: 'lesson.stateMastered', cls: 'bg-good-soft text-good', icon: 'tick_outlined' },
+  wrong: { key: 'lesson.stateWrong', cls: 'bg-bad-soft text-bad', icon: 'mindset_outlined' },
+}
 
 /**
  * الورقات: «اختر» و«صح/غلط» ورا بعض، 10 بالورقة. أي سؤال غيرهن (أكمل، رسمة، تمرين…) لحالو بورقة،
@@ -103,8 +113,13 @@ export default function SheetRun({
   // كل جواب بيمرق من سياق RunShell (عدّاد ✓ ✗ بالهيدر)
   const ctx = useMemo(() => ({ record: () => {}, scoring: true }), [])
 
+  // States as they were when the visit started: answering here does not change the notes on screen
+  const [before] = useState(() => useQStates.getState().items)
+
   const settle = (i: number, r: Res) => {
     setRes((x) => ({ ...x, [i]: r }))
+    const e = entries[i]
+    recordAnswer({ item: e.item, lessonId: e.ref.lessonId, correct: r.ok, score: r.got, max: itemMarks(e.item), mode: 'practice' })
     if (!track) return
     if (r.ok) remove(entries[i].ref)
     else add(entries[i].ref)
@@ -159,7 +174,7 @@ export default function SheetRun({
               {extra && <div className="mb-3 text-[13px] font-bold text-ink-3">{extra}</div>}
               <ol className="flex flex-col divide-y divide-ink/12 [&>li]:py-5 [&>li:first-child]:pt-0">
                 {slice.map((e, j) => (
-                  <Question key={from + j} solo={solo} slots={solo ? { icon: iconSlot, dock: dockSlot } : undefined} n={from + j + 1} note={notes?.[from + j]} entry={e} res={res[from + j]} onSettle={(r) => settle(from + j, r)} />
+                  <Question key={from + j} solo={solo} slots={solo ? { icon: iconSlot, dock: dockSlot } : undefined} n={from + j + 1} note={notes?.[from + j]} state={before[itemId(e.item) ?? '']?.s} entry={e} res={res[from + j]} onSettle={(r) => settle(from + j, r)} />
                 ))}
               </ol>
             </div>
@@ -212,6 +227,7 @@ export default function SheetRun({
 function Question({
   n,
   note,
+  state,
   entry,
   res,
   onSettle,
@@ -220,6 +236,8 @@ function Question({
 }: {
   n: number
   note?: string
+  /** The question's state before this visit */
+  state?: QState
   entry: Entry
   res?: Res
   onSettle: (r: Res) => void
@@ -248,6 +266,10 @@ function Question({
   const hideFig = solving && onFig
   // ورقة الرياضيات بحروف لاتينية (A B C D)، والعلوم والديانة والفيزياء بعربية (أ ب ج د)
   const math = subjectOfLesson(entry.ref.lessonId) === 'math'
+  // English passage: number on the left (LTR), «عربي» toggle under practice, and while it's being
+  // solved the parts aren't printed here too (the solver below already heads each part)
+  const latin = 'q' in item && typeof item.q === 'string' && isLatin(item.q)
+  const en = exercise && latin
 
   const pick = (v: number) => {
     if (res) return // أول جواب هو المحسوب
@@ -259,7 +281,13 @@ function Question({
   return (
     <li>
       {note && <span className="mb-1 inline-block rounded-full border border-border px-2 py-0.5 text-[11px] font-bold text-ink-3">{note}</span>}
-      <div className="flex items-start gap-1.5 text-[14.5px] leading-[1.9] font-bold">
+      {state && STATE_NOTE[state] && (
+        <span className={cn('mb-1.5 ms-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black', STATE_NOTE[state].cls)}>
+          <IconRenderer name={STATE_NOTE[state].icon} width={12} height={12} />
+          {t(STATE_NOTE[state].key)}
+        </span>
+      )}
+      <div dir={latin ? 'ltr' : undefined} className="flex items-start gap-1.5 text-[14.5px] leading-[1.9] font-bold">
         <span className="shrink-0 font-black">{n})</span>
         <div className="min-w-0 flex-1">
           {solving && inLine ? (
@@ -271,6 +299,11 @@ function Question({
             if (!keep) setOpen(false)
           }}
         />
+          ) : en && item.kind === 'exercise' ? (
+            <>
+              <Passage item={item} sheet />
+              {!solving && item.parts.map((p, i) => <MathText key={i} text={`${i + 1}) ${p.q}`} className="mt-2 block" />)}
+            </>
           ) : (
             printLines(item).map((line, i) => <MathText key={i} text={line} className="block" />)
           )}

@@ -1,9 +1,12 @@
+import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { InfoButton, useAutoSubjectInfo } from '@/module/home/components/SubjectInfo'
+import { useSubjectInfo } from '@/module/home/info-store'
+import { autoShowSubscribe } from '@/module/subscribe/store'
 import SubjectIntro from '@/module/home/components/SubjectIntro'
 import UnitList from '@/module/home/components/UnitList'
 import { MATH_BOOKS, READY_SUBJECTS, SUBJECTS_BY_GRADE, type SubjectId } from '@/module/home/data'
@@ -11,6 +14,9 @@ import { paperSubject } from '@/module/lesson/paper-subjects'
 import PracticeEntryCard from '@/module/lesson/components/PracticeEntryCard'
 import SubscribeStrip from '@/module/subscribe/SubscribeStrip'
 import SubjectExamCards from '@/module/exam/SubjectExamCards'
+import DownloadCard from '@/module/content/DownloadCard'
+import { useSubjectContent } from '@/module/content/store'
+import { ContentGateBox } from '@/module/content/ContentGate'
 import { MathPracticeCard } from './MathPractice'
 import { useHomeStore, useOwned } from '@/module/home/store'
 
@@ -22,8 +28,19 @@ export default function Subject() {
   const bookId = useHomeStore((s) => s.book)
   const setBook = useHomeStore((s) => s.setBook)
   const owned = useOwned()
+  // Backend subjects (religion): downloaded, or fetched online for this session
+  const content = useSubjectContent(id === 'religion' ? id : undefined)
   // أول دخلة على مادة جاهزة: لوحة «ماذا تتضمّن المادة؟» بتنفتح لحالها مرة وحدة
-  useAutoSubjectInfo(id as SubjectId, !!READY_SUBJECTS[grade]?.includes(id as SubjectId))
+  const isReady = !!READY_SUBJECTS[grade]?.includes(id as SubjectId)
+  useAutoSubjectInfo(id as SubjectId, isReady)
+  // A locked ready subject: the subscribe page opens by itself, once per subject per app launch.
+  // Never on top of the "what's in this subject" sheet: on the very first visit that one opens first, and this follows once it's closed.
+  const infoSeen = useSubjectInfo((s) => s.seen.length > 0)
+  const infoOpen = useSubjectInfo((s) => s.id !== null)
+  const locked = isReady && !owned.includes(id as SubjectId)
+  useEffect(() => {
+    if (locked && infoSeen && !infoOpen) autoShowSubscribe(id as SubjectId)
+  }, [locked, infoSeen, infoOpen, id])
 
   const subject = SUBJECTS_BY_GRADE[grade].find((s) => s.id === id)
   if (!subject) return <Navigate to="/home" replace />
@@ -32,7 +49,7 @@ export default function Subject() {
   const ps = paperSubject(subject.id)
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader
         title={t(`subjects.${subject.id}`)}
         icon={<IconRenderer name={subject.icon} width={24} height={24} className="text-primary" />}
@@ -69,7 +86,12 @@ export default function Subject() {
         // العلوم والتربية الدينية: وحدات الكتاب، وكل وحدة فصولها أو دروسها (نفس قفل الرياضيات قبل الاشتراك)
         <section className="px-4 pt-4">
           {!owned.includes(subject.id) && <SubscribeStrip subject={subject.id} />}
-          <PracticeEntryCard ps={ps} className="mb-4" />
+          {/* Downloaded subjects (religion): download first, then it works offline */}
+          {/* Backend subjects: the card explains offline study and has the «تحميل» button */}
+          <DownloadCard subject={ps.id} className="mb-4" />
+          <ContentGateBox subject={ps.id} state={content === 'offline' ? 'none' : content} className="mb-4" />
+          {/* Practice needs the lessons */}
+          {(content === 'none' || content === 'ready') && <PracticeEntryCard ps={ps} className="mb-4" />}
           <UnitList subject={ps.id} units={ps.units} />
         </section>
       ) : !owned.includes(subject.id) ? (

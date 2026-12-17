@@ -18,6 +18,9 @@ import { sortedMistakes, useMistakes } from '@/module/lesson/mistakes'
 import { questionsFor } from '@/module/exam/papers'
 import { sectionKey, useProgress } from '@/module/lesson/progress'
 import type { Item } from '@/module/lesson/types'
+import ContentGatePage from '@/module/content/ContentGate'
+import { useSubjectContent } from '@/module/content/store'
+import { masteredCount, useQStates } from '@/module/progress/states'
 
 export const KIND_ICON: Record<Item['kind'], iconName> = {
   mcq: 'bullet_points_outlined',
@@ -44,7 +47,12 @@ export default function Lesson() {
   const canOpen = useCanOpenLesson()
   const sections = useProgress((s) => s.sections)
   const mistakes = useMistakes((s) => s.items)
+  const qstates = useQStates((s) => s.items)
+  const sub = id ? subjectOfLesson(id) : undefined
+  const content = useSubjectContent(sub)
   const lesson = id ? LESSONS[id] : undefined
+  // A backend subject not here yet (loading online, or offline and not downloaded)
+  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} />
   if (!lesson) return <Navigate to="/home" replace />
   // قبل الاشتراك: الدرس المجاني بس، والباقي بيرجّع لتعريف المادة
   if (!canOpen(lesson.id)) return <Navigate to={`/subject/${subjectOfLesson(lesson.id)}`} replace />
@@ -54,7 +62,7 @@ export default function Lesson() {
   const examYears = [...new Set(examQs.map((x) => x.paper.year))]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('lesson.header')} heading={lesson.title} />
       {lessonMistakes > 0 && (
         <MistakesCard title={t('mistakes.lessonTitle')} count={lessonMistakes} to={`/mistakes/run?lesson=${lesson.id}`} cta={t('mistakes.fixIt')} compact />
@@ -71,7 +79,7 @@ export default function Lesson() {
             })}
             question={(r) => r.q}
             render={({ s, i, q }, sub) => (
-              <ExamQuestionCard q={q} sub={sub} noMarks={noMarksLesson(lesson.id)} count={visitCount(s.items)} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
+              <ExamQuestionCard q={q} sub={sub} noMarks={noMarksLesson(lesson.id)} count={visitCount(s.items)} mastered={{ n: masteredCount(s.items, qstates), of: s.items.length }} score={sections[sectionKey(lesson.id, i)]} to={`/lesson/${lesson.id}/${i}`} />
             )}
           />
         </>

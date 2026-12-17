@@ -1,17 +1,17 @@
 import { create } from 'zustand'
 import type { SubjectId } from '@/module/home/data'
 
-// لوحة الاشتراك: بتنفتح من أي محل («اشترك» بصفحة المادة، بنر الباقة، «عندي كود» بالحساب).
+// لوحة الاشتراك: بتنفتح من أي محل («اشترك» بصفحة المادة، إعلان، «عندي كود» بالحساب). No bundle: subjects one by one.
 // step: 'how' = كيف تشترك (واتساب)، 'code' = إدخال كود التفعيل، 'done' = وصل الاشتراك بعد التفعيل
 type SubscribeSheet = {
   open: boolean
   subjects: SubjectId[]
-  /** باقة كل المواد؟ */
-  bundle: boolean
   step: 'how' | 'code' | 'done'
   /** المواد اللي انفتحت بآخر تفعيل (لشاشة 'done') */
   activated: SubjectId[]
-  show: (opts: { subjects?: SubjectId[]; bundle?: boolean; step?: 'how' | 'code' }) => void
+  /** Opened by itself on entering a locked subject: offers "try the first lesson free" for it */
+  trial?: SubjectId
+  show: (opts: { subjects?: SubjectId[]; step?: 'how' | 'code'; trial?: SubjectId }) => void
   setStep: (step: 'how' | 'code' | 'done') => void
   setActivated: (ids: SubjectId[]) => void
   close: () => void
@@ -20,11 +20,21 @@ type SubscribeSheet = {
 export const useSubscribeSheet = create<SubscribeSheet>()((set) => ({
   open: false,
   subjects: [],
-  bundle: false,
   step: 'how',
   activated: [],
-  show: ({ subjects = [], bundle = false, step = 'how' }) => set({ open: true, subjects, bundle, step }),
+  show: ({ subjects = [], step = 'how', trial }) => set({ open: true, subjects, step, trial }),
   setStep: (step) => set({ step }),
   setActivated: (activated) => set({ activated, step: 'done' }),
   close: () => set({ open: false }),
 }))
+
+/**
+ * Locked subjects the subscribe page already opened by itself for, in this run of the app.
+ * Kept in memory only: after the app is fully closed and opened again it shows once more (2026-12-16).
+ */
+const autoShown = new Set<SubjectId>()
+export function autoShowSubscribe(id: SubjectId) {
+  if (autoShown.has(id)) return
+  autoShown.add(id)
+  useSubscribeSheet.getState().show({ subjects: [id], trial: id })
+}

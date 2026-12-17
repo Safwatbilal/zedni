@@ -15,6 +15,23 @@ export function subjectLessonIds(sid: SubjectId): string[] {
   return Object.keys(LESSONS).filter((id) => subjectOfLesson(id) === sid)
 }
 
+/** Item kinds counted as exercises (worked, multi-step solving); every other item counts as a question. */
+const EXERCISE_KINDS = new Set(['exercise', 'plot', 'pick', 'interval'])
+const countsCache = new Map<SubjectId, { questions: number; exercises: number }>()
+
+/** How many questions and exercises a subject's ready lessons hold (content is static, so worked out once). */
+export function subjectCounts(sid: SubjectId) {
+  let c = countsCache.get(sid)
+  if (!c) {
+    c = { questions: 0, exercises: 0 }
+    for (const id of subjectLessonIds(sid))
+      for (const sec of LESSONS[id].sections)
+        for (const item of sec.items) EXERCISE_KINDS.has(item.kind) ? c.exercises++ : c.questions++
+    countsCache.set(sid, c)
+  }
+  return c
+}
+
 /** الدرس بيخلص لما كل أقسامه تخلص */
 export const lessonDone = (id: string, sections: Sections) =>
   LESSONS[id].sections.every((_, i) => sections[sectionKey(id, i)])

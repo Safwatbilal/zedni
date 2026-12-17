@@ -61,7 +61,7 @@ const AUTH_ENDPOINT = /\/auth\/(start|register|otp\/[^/]+|token\/refresh|logout)
 
 /** Tabs share one saved session, so the refresh lock spans them too (Web Locks; the app has a single WebView). */
 const withRefreshLock = async (fn: () => Promise<string>): Promise<string> =>
-  typeof navigator !== 'undefined' && navigator.locks ? await navigator.locks.request('miras-token-refresh', fn) : fn()
+  typeof navigator !== 'undefined' && navigator.locks ? await navigator.locks.request('zedni-token-refresh', fn) : fn()
 
 // Concurrent 401s share one refresh call; refresh tokens rotate, so a second call would fail.
 let refreshing: Promise<string> | null = null

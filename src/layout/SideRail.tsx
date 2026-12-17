@@ -4,8 +4,8 @@ import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { BOTTOM_TABS } from './nav-config'
 
-// Tablet and desktop (md+): floating liquid-glass rail on the start side, same tabs as BottomNav
-// (same look as student/layout/_components/icon-rail.tsx). Phones keep BottomNav.
+// Laptop/desktop (desk: wide + mouse): floating liquid-glass rail on the start side, same tabs as BottomNav
+// (same look as student/layout/_components/icon-rail.tsx). Phones and touch tablets keep BottomNav.
 export default function SideRail() {
   const t = useT()
   const { pathname } = useLocation()
@@ -14,7 +14,7 @@ export default function SideRail() {
   return (
     <nav
       aria-label="primary"
-      className="liquid-glass fixed inset-y-0 inset-s-0 z-40 m-2 hidden w-18 flex-col items-center gap-1 rounded-2xl px-1.5 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 shadow-none! md:flex"
+      className="liquid-glass fixed inset-y-0 inset-s-0 z-40 m-2 hidden w-18 flex-col items-center gap-1 rounded-2xl px-1.5 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 shadow-none! desk:flex"
     >
       <div className="flex w-full flex-col gap-0.5">
         {BOTTOM_TABS.map((tab, i) => {

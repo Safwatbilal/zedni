@@ -12,6 +12,6 @@ export const useSubjectInfo = create<{ id: SubjectId | null; seen: SubjectId[]; 
       show: (id) => set((s) => ({ id, seen: s.seen.includes(id) ? s.seen : [...s.seen, id] })),
       close: () => set({ id: null }),
     }),
-    { name: 'miras:subject-info', partialize: (s) => ({ seen: s.seen }) },
+    { name: 'zedni:subject-info', partialize: (s) => ({ seen: s.seen }) },
   ),
 )

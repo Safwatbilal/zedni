@@ -67,7 +67,7 @@ const verseEdge = (verse: string, end: boolean, n = 3) => {
  */
 export function pickRecites(item: Item): Item[] {
   if (item.kind !== 'recite' || !item.pick) return [item]
-  const { min, max, count, from, surah } = item.pick
+  const { min, max, count, from, surah, poem } = item.pick
   const n = item.lines.length
   const ranges: [number, number][] = []
   for (let s = 0; s < n; s++) for (let len = min; len <= max && s + len <= n; len++) ranges.push([s, s + len - 1])
@@ -85,9 +85,12 @@ export function pickRecites(item: Item): Item[] {
     .map(([s, e]) => ({
       ...item,
       pick: undefined,
-      q: `أتمم: من قوله تعالى: ﴿${verseEdge(item.lines[s], false)}﴾ إلى قوله تعالى: ﴿${verseEdge(item.lines[e], true)}﴾`,
+      // العربي: «اكتب أبياتاً» من القصيدة، والسطر «الشطر الأول … الشطر الثاني»
+      q: poem
+        ? `اكتب ${e - s + 1} ${item.lines[s].includes(' … ') ? 'أبيات' : 'أسطر'} من قصيدة «${poem}» تبدأ بقول الشاعر: «${item.lines[s].split(' … ')[0]}…»`
+        : `أتمم: من قوله تعالى: ﴿${verseEdge(item.lines[s], false)}﴾ إلى قوله تعالى: ﴿${verseEdge(item.lines[e], true)}﴾`,
       lines: item.lines.slice(s, e + 1),
-      why: `سورة ${surah}، الآيات (${from + s} – ${from + e}).${item.why ? ` ${item.why}` : ''}`,
+      why: `${poem ? `قصيدة «${poem}»، ${item.lines[s].includes(' … ') ? 'الأبيات' : 'الأسطر'}` : `سورة ${surah}، الآيات`} (${from + s} – ${from + e}).${item.why ? ` ${item.why}` : ''}`,
     }))
 }
 

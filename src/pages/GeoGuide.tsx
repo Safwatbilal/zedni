@@ -15,7 +15,7 @@ export default function GeoGuide() {
   const group = GUIDE.find((g) => g.id === params.get('g')) ?? GUIDE[0]
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('formulas.guideTitle')} />
       <section className="px-4 pt-5">
         <p className="text-[15px] font-bold text-ink-2">{t('formulas.guideLead')}</p>

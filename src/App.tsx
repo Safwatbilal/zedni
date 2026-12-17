@@ -1,5 +1,6 @@
 import { useScrollTop } from '@/hooks/use-scroll-top'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { PublicRoute } from './guards/public-route'
 import { useHardwareBack } from './hooks/use-back-button'
 import AppShell from './layout/AppShell'
 import Account from './pages/Account'
@@ -59,9 +60,9 @@ export default function App() {
   useScrollTop()
   return (
     <Routes>
-      {/* لحد ما تجهز الرئيسية، أي رابط تاني بيروح للدخول */}
-      <Route index element={<Navigate to="/auth/login" replace />} />
-      <Route path="auth">
+      {/* متل student: الكل بيبدأ من الرئيسية، وصفحات الدخول بتحوّل المسجّل للرئيسية (guards/public-route.tsx) */}
+      <Route index element={<Navigate to="/home" replace />} />
+      <Route path="auth" element={<PublicRoute />}>
         <Route path="login" element={<Login />} />
         <Route path="register">
           <Route index element={<RegisterPhone />} />
@@ -98,7 +99,7 @@ export default function App() {
         <Route path="exams/run" element={<ExamRun />} />
         <Route path="exams/paper/:id" element={<ExamRun />} />
       </Route>
-      <Route path="*" element={<Navigate to="/auth/login" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   )
 }

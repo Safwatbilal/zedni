@@ -16,6 +16,7 @@ import { AnswerContext, InlineContext, PaperContext, RulesContext } from '@/modu
 import { LESSONS } from '@/module/lesson/content'
 import ExplainSheet from '@/module/lesson/components/explain/ExplainSheet'
 import MathText from '@/module/lesson/components/MathText'
+import { recordAnswer } from '@/module/progress/sync'
 import { itemMarks } from '@/module/lesson/types'
 
 // /exams/run         نموذج عشوائي بقالب 2026 (اختر 7 من 9 …)
@@ -102,6 +103,14 @@ export function ExamRunner({
         const q = p.questions[qi]
         const g = questionScore(q, marks[key(pi, qi)] ?? 0)
         score += g
+        // Question states (no note shows in exams, but the answer counts)
+        const k = key(pi, qi)
+        const item = q.items[0]
+        if (q.items.length === 1 && (picks[k] !== undefined || solved[k])) {
+          const m = itemMarks(item)
+          const got = marks[k] ?? 0
+          recordAnswer({ item, lessonId: q.lessons[0], correct: got >= m, score: got, max: m, mode: 'exam' })
+        }
         q.lessons.forEach((id) => {
           const l = lessons.get(id) ?? { got: 0, max: 0 }
           l.got += g / q.lessons.length

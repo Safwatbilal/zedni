@@ -7,6 +7,8 @@
 
 /* شاشات الموبايل القصيرة: منصغّر المسافات حتى ما يصير في سكرول */
 @custom-variant short (@media (max-height: 700px));
+/* Laptop/desktop: wide screen with a mouse. Touch tablets keep the bottom bar; only here the side rail replaces it */
+@custom-variant desk (@media (width >= 64rem) and (pointer: fine));
 
 /* ربط ألوان SYREUS بكلاسات Tailwind (نفس أسماء student: bg-primary, text-muted-foreground ...) */
 @theme inline {
@@ -126,6 +128,15 @@
 }
 
 /* Page column: full width on phones, a centred readable column from tablets up (AppShell + full-screen runs) */
+/* Wider column for the dashboard-like home on tablets (the «study desk» layout) */
+@utility app-column-wide {
+  width: 100%;
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    max-width: 64rem;
+  }
+}
+
 @utility app-column {
   width: 100%;
   margin-inline: auto;
@@ -255,6 +266,22 @@
   from { translate: 0 100%; }
   to { translate: 0 0; }
 }
+/* Exam countdown: the old digit rolls up and out, the new one rolls up in from below */
+@keyframes roll-out {
+  from { translate: 0 0; }
+  to { translate: 0 -100%; }
+}
+@keyframes roll-in {
+  from { translate: 0 100%; }
+  to { translate: 0 0; }
+}
+.roll-out { animation: roll-out 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.roll-in { animation: roll-in 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .roll-out, .roll-in { animation: none; }
+  .roll-out { visibility: hidden; }
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }

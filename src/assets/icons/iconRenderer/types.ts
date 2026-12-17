@@ -4,6 +4,7 @@ export type iconName =
   | 'add_tag_filled'
   | 'add_tag_outlined'
   | 'add_user_filled'
+  | 'avatar_default'
   | 'add_user_outlined'
   | 'admin_filled'
   | 'admin_outlined'

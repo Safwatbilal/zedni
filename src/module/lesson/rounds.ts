@@ -24,6 +24,6 @@ export const useRounds = create<{
         return finished ? next : null
       },
     }),
-    { name: 'miras:rounds' },
+    { name: 'zedni:rounds' },
   ),
 )

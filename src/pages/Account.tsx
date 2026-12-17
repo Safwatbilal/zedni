@@ -8,9 +8,10 @@ import { formatPhone, normalizePhone } from '@/lib/phone'
 import { weekStats } from '@/module/account/weekly'
 import { useAuthStore } from '@/module/auth/store/auth-store'
 import { daysUntil } from '@/module/home/plan'
-import { EXAM_DATE, SUBJECTS_BY_GRADE } from '@/module/home/data'
+import { SUBJECTS_BY_GRADE } from '@/module/home/data'
+import { useExamDate } from '@/module/home/exam-dates'
 import { useHomeStore, useOwned } from '@/module/home/store'
-import { useMistakes } from '@/module/lesson/mistakes'
+import { sortedMistakes, useMistakes } from '@/module/lesson/mistakes'
 import { useProgress } from '@/module/lesson/progress'
 import { inviteCode } from '@/module/subscribe/invite'
 import { useThemeStore, type Theme } from '@/lib/theme'
@@ -20,7 +21,7 @@ import { persist } from 'zustand/middleware'
 
 /** رقم ولي الأمر للتقرير الأسبوعي (بالجهاز، لحد ما يصير بالحساب ويبعته السيرفر لحاله كل أسبوع) */
 const useParent = create<{ phone: string; setPhone: (p: string) => void }>()(
-  persist((set) => ({ phone: '', setPhone: (phone) => set({ phone }) }), { name: 'miras:parent' }),
+  persist((set) => ({ phone: '', setPhone: (phone) => set({ phone }) }), { name: 'zedni:parent' }),
 )
 
 const card = 'rounded-3xl bg-card p-4 shadow-sheet-card'
@@ -33,21 +34,21 @@ export default function Account() {
   const phone = useAuthStore((s) => s.phone)
   const grade = useHomeStore((s) => s.grade)
   const sections = useProgress((s) => s.sections)
-  const mistakes = Object.keys(useMistakes((s) => s.items)).length
+  const mistakes = sortedMistakes(useMistakes((s) => s.items)).length
   const parent = useParent()
   const showSubscribe = useSubscribeSheet((s) => s.show)
   const [copied, setCopied] = useState(false)
   const { theme, setTheme } = useThemeStore()
   const owned = useOwned()
-  const purchases = useHomeStore((s) => s.purchases)
+  const subscriptions = useHomeStore((s) => s.subscriptions)
   const mine = SUBJECTS_BY_GRADE[grade].filter((s) => owned.includes(s.id))
-  // أول إيصال بهالصف = من إيمتى مشترك
-  const firstBuy = [...purchases].reverse().find((p) => p.grade === grade)
-  const since = firstBuy && new Date(firstBuy.at).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
+  // Earliest subscription in this grade = subscribed since
+  const firstBuy = subscriptions.filter((s) => s.grade === grade).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0]
+  const since = firstBuy && new Date(firstBuy.startsAt).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
 
   const parentLocal = normalizePhone(parent.phone)
   const w = weekStats(sections, mistakes)
-  const days = daysUntil(EXAM_DATE[grade])
+  const days = daysUntil(useExamDate(grade).at)
   const report = [
     t('report.msg.title'),
     t('report.msg.days', { days: w.days }),
@@ -72,7 +73,7 @@ export default function Account() {
   }
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('nav.account')} back={false} />
 
       <div className="flex flex-col gap-4 px-4 pt-5">

@@ -4,9 +4,11 @@ import type { iconName } from '@/assets/icons/iconRenderer/types'
 import { useT } from '@/lib/i18n'
 import { LESSONS } from '@/module/lesson/content'
 import { paperSubject } from '@/module/lesson/paper-subjects'
-import { FREE_LESSON, MATH_BOOKS, READY_SUBJECTS, SUBJECT_PRICE, type Subject } from '../data'
+import { FREE_LESSON, MATH_BOOKS, READY_SUBJECTS, type Subject } from '../data'
 import { useSubscribeSheet } from '@/module/subscribe/store'
 import { useHomeStore } from '../store'
+import Price from '@/module/subscribe/Price'
+import { usePricing } from '@/module/subscribe/pricing'
 
 // شو فيها مادة الرياضيات (كل وحدة بالترجمة: home.intro.features.<key>.title / .text)
 export const MATH_FEATURES: { key: string; icon: iconName }[] = [
@@ -25,6 +27,7 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
   const t = useT()
   const grade = useHomeStore((s) => s.grade)
   const showSubscribe = useSubscribeSheet((s) => s.show)
+  const pricing = usePricing(grade)
   const ready = !!READY_SUBJECTS[grade]?.includes(subject.id)
   const free = FREE_LESSON[subject.id]
   const freeLesson = ready && free ? LESSONS[free] : undefined
@@ -37,7 +40,7 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
     <div className="flex items-center justify-between gap-3">
       <div className="leading-tight">
         <p className="text-xs text-ink-3">{t('home.intro.priceLabel')}</p>
-        <p className="text-xl font-black">{t('home.price', { price: SUBJECT_PRICE })}</p>
+        <Price line={pricing.subject(subject.id)} className="flex text-xl font-black" />
       </div>
       {ready ? (
         <button

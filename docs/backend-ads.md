@@ -19,10 +19,17 @@ Returns only **active** ads for that grade (started, not ended, published), sort
     "eventAt": "2026-12-18T18:00:00+03:00", // event only
     "endsAt": "2026-12-16T23:59:00+03:00",  // optional; ad disappears after it, discount shows «بقيت 3 أيام»
     "grades": ["ninth"],           // optional, empty/missing = all grades
-    "target": { "type": "subscribe", "bundle": true }
+    "target": { "type": "subscribe", "bundle": true },
+    "design": "card",              // card | html; missing = card
+    "html": null,                  // design=html: the admin's HTML (Tailwind classes)
+    "css": null                    // design=html: CSS compiled from those classes by the admin console
   }
 ]
 ```
+
+### `design: "html"`
+
+The admin can design an ad's look in HTML + Tailwind instead of filling the card fields. The console compiles the classes into `css` on save; the app paints `html` + `css` in a shadow root (`src/module/home/components/HtmlAd.tsx`), so a new design needs no app update. Tapping still follows `target`. Admin endpoints and the full field rules: admin-zedni `docs/backend-ads.md`.
 
 ### `kind` — what the card shows
 
@@ -47,4 +54,4 @@ Returns only **active** ads for that grade (started, not ended, published), sort
 
 ### Admin form fields
 
-kind, title, text, button text, target (+ its field), grades, start date, end date, order, published. For `discount`: percent, price, old price. For `event`: event date and time.
+kind, title, text, button text, target (+ its field), grades, start date, end date, order, published. For `discount`: percent, price, old price. For `event`: event date and time. Design (card or html) and, for html, the code. Built in admin-zedni (`/ads`).

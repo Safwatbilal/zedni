@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
@@ -11,6 +12,7 @@ import OtpInput from '@/module/auth/components/OtpInput'
 import { authBottom, fieldMessage, linkButton } from '@/module/auth/components/styles'
 import Title from '@/module/auth/components/Title'
 import { useResendOtpMutation, useVerifyOtpMutation } from '@/module/auth/hook'
+import { useClipboardCode } from '@/module/auth/hook/use-clipboard-code'
 import { useSecondsUntil } from '@/module/auth/hook/use-seconds-until'
 import { otpSchema, type OtpValues } from '@/module/auth/schema'
 import { useRegisterStore } from '@/module/auth/store/register-store'
@@ -35,13 +37,30 @@ function VerifyForm({ phone }: { phone: string }) {
   const verify = useVerifyOtpMutation({ onError })
   const resend = useResendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
 
+  // Six digits in (typed, pasted or from the clipboard) → check right away, no tap on «تأكيد».
+  // The same code is sent once: after a wrong one the student edits it, or taps «تأكيد» to retry.
+  const lastSent = useRef<string | null>(null)
+  const submit = form.handleSubmit(({ code }) => {
+    lastSent.current = code
+    verify.mutate({ phone, code })
+  })
+  const autoSubmit = (code: string) => {
+    if (code.length !== 6 || code === lastSent.current || verify.isPending) return
+    void submit()
+  }
+  // Back from WhatsApp with the message copied: fill the code and send it.
+  useClipboardCode((code) => {
+    form.setValue('code', code, { shouldValidate: true })
+    autoSubmit(code)
+  })
+
   const back = () => navigate(from)
   const [resendBefore, resendAfter] = t('auth.register.resendIn').split('{seconds}')
 
   return (
     <AuthShell>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(({ code }) => verify.mutate({ phone, code }))} noValidate className="flex flex-1 flex-col">
+        <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
           <Title k="auth.register.otpTitle" />
           <p className="mt-1.5 text-center text-[15px] text-muted-foreground">
             {t('auth.register.otpSent')}{' '}
@@ -56,7 +75,13 @@ function VerifyForm({ phone }: { phone: string }) {
             render={({ field }) => (
               <FormItem className="mt-2.5">
                 <FormControl>
-                  <OtpInput {...field} />
+                  <OtpInput
+                    {...field}
+                    onChange={(code) => {
+                      field.onChange(code)
+                      autoSubmit(code)
+                    }}
+                  />
                 </FormControl>
                 <FormMessage className={`text-center ${fieldMessage}`} />
               </FormItem>

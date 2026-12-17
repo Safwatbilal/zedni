@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/thmanyah/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <title>زدني</title>
@@ -17,7 +18,96 @@
       } catch (e) {}
     </script>
   </head>
+    <!-- Splash: cream screen where a pen draws the stairs, the top and bottom bars close them into the Z, then the dot drops.
+         Lives here (not in React) so it paints before the JS loads; main.tsx calls zedniSplash.done() after the first render. -->
+    <style>
+      @font-face { font-family: "Thmanyah Sans"; src: url("/fonts/thmanyah/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+      #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: #f4f0e6; transition: opacity 0.35s ease; }
+      #splash.out { opacity: 0; pointer-events: none; }
+      /* Waits behind the native splash (app): plays from the start once that one is gone (src/lib/splash.ts) */
+      #splash:not(.go) * { animation-play-state: paused; }
+      #splash svg { width: min(34vw, 150px); overflow: visible; }
+      #splash .sp { transform-box: fill-box; }
+      /* the stair profile is drawn like a pen line, bottom step to top */
+      #splash .pen { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-pen 0.75s cubic-bezier(0.45, 0, 0.3, 1) 0.15s forwards, sp-fade 0.2s ease 1.05s forwards; }
+      /* each step fills down from the line right after the pen passes it */
+      #splash .step { transform-origin: 50% 0; transform: scaleY(0); animation: sp-fill 0.28s cubic-bezier(0.3, 0.7, 0.4, 1) var(--d) forwards; }
+      /* bottom bar grows from the left, top bar from the right: the stairs become a Z */
+      #splash .bar { transform: scaleX(0); animation: sp-grow 0.42s cubic-bezier(0.3, 1.35, 0.5, 1) var(--d) forwards; }
+      #splash .bar.l { transform-origin: 0 50%; }
+      #splash .bar.r { transform-origin: 100% 50%; }
+      /* the SYREUS dot falls, squashes and settles */
+      #splash .dot { transform-origin: 50% 100%; opacity: 0; animation: sp-dot 0.9s 1.75s forwards; }
+      /* slogan (Taha 114, written as a verse): words rise in one by one (right to left) once the Z is closed */
+      #splash .slogan { margin: 0; font: 700 clamp(18px, 5.4vw, 24px) / 1.4 "Thmanyah Sans", sans-serif; color: #0d0e10; direction: rtl; display: flex; gap: 0.32em; }
+      #splash .slogan span { opacity: 0; transform: translateY(8px); animation: sp-word 0.45s cubic-bezier(0.3, 0.7, 0.4, 1) var(--d) forwards; }
+      #splash .slogan .hl { color: #fe5d2b; }
+      /* Quran ornate brackets ﴿ ﴾ = glyph outlines from Amiri Quran (OFL) as SVG, since fonts render U+FD3E/FD3F inconsistently, in the dot orange */
+      #splash .slogan { align-items: center; }
+      #splash .slogan .br { display: flex; }
+      #splash .slogan .br svg { width: auto; height: 1.5em; fill: #fe5d2b; }
+      @keyframes sp-word { to { opacity: 1; transform: none; } }
+      @keyframes sp-pen { to { stroke-dashoffset: 0; } }
+      @keyframes sp-fade { to { opacity: 0; } }
+      @keyframes sp-fill { to { transform: scaleY(1); } }
+      @keyframes sp-grow { to { transform: scaleX(1); } }
+      @keyframes sp-dot {
+        0% { opacity: 0; transform: translateY(-60px); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+        10% { opacity: 1; }
+        50% { opacity: 1; transform: translateY(0) scale(1.25, 0.72); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+        70% { opacity: 1; transform: translateY(-6px) scale(0.93, 1.07); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+        85% { opacity: 1; transform: translateY(0) scale(1.08, 0.9); }
+        100% { opacity: 1; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .pen { display: none; }
+        #splash .sp, #splash .slogan span { animation: none; transform: none; opacity: 1; }
+      }
+    </style>
+  </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 -10 44 51">
+        <g fill="#0D0E10" transform="rotate(-1 17 20)">
+          <rect class="sp step" style="--d: 0.3s" x="0.5" y="24.25" width="12" height="6" rx="1.6" />
+          <rect class="sp step" style="--d: 0.52s" x="11" y="17" width="12" height="6" rx="1.6" />
+          <rect class="sp step" style="--d: 0.74s" x="21.5" y="9.75" width="12" height="6" rx="1.6" />
+          <path class="pen" d="M0.5 30.25V24.25H11V17H21.5V9.75H33.5" fill="none" stroke="#0D0E10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <rect class="sp bar l" style="--d: 1.1s" x="0" y="31.5" width="34" height="8.5" rx="1.6" />
+          <rect class="sp bar r" style="--d: 1.35s" x="0" y="0" width="34" height="8.5" rx="1.6" />
+        </g>
+        <circle class="sp dot" cx="38.5" cy="-4.5" r="4.5" fill="#FE5D2B" />
+      </svg>
+      <p class="slogan">
+        <span class="br" style="--d: 1.95s"><svg viewBox="49 -737 519 1144"><path transform="scale(1 -1)" d="M231 365Q188 535 84 687Q68 714 85 730Q103 746 127 723Q278 567 334 373Q381 368 424 351Q438 345 429 333L360 238Q365 233 369.5 228.5Q374 224 379 219L475 289Q488 299 494 284Q500 268 504.5 251.5Q509 235 512 218Q544 203 566 173Q570 166 566 159Q544 129 512 114Q506 81 494 48Q488 34 475 43L379 113Q378 114 360 94L429 0Q438 -13 424 -19Q402 -28 379.5 -33.5Q357 -39 335 -41Q279 -235 127 -392Q103 -416 85 -400Q67 -384 84 -356Q186 -214 231 -33Q221 -30 211.0 -27.5Q201 -25 192 -21Q173 -13 183 0L253 95Q253 96 254 96Q250 101 246.5 105.0Q243 109 238 113L143 43Q134 37 129 42Q122 50 116.0 68.0Q110 86 105 114Q74 129 51 159Q47 166 51 173Q74 203 105 218Q108 235 113.0 251.5Q118 268 125 284Q131 298 143 289L238 219Q243 224 246.5 228.0Q250 232 254 236L253 237L183 333Q174 345 192 353Q201 357 211.0 359.5Q221 362 231 365ZM260 -14Q235 -116 196.5 -205.0Q158 -294 105 -370Q99 -379 101 -382Q106 -380 110 -375Q262 -219 314 -27L316 -18Q337 -17 358.0 -13.0Q379 -9 400 -2L344 74Q338 67 333.5 60.5Q329 54 325 48Q318 36 308 36Q299 36 291 48Q284 60 273 75H269L212 -2Q224 -6 236.0 -9.0Q248 -12 260 -14ZM260 346Q248 344 236.0 341.5Q224 339 212 334L269 257H272Q278 265 283.0 271.5Q288 278 292 284Q300 296 309 296Q318 296 325 284Q333 272 343 257L400 334Q378 341 357.0 345.0Q336 349 316 350L313 361Q259 552 110 705Q106 710 101 712Q98 710 105 700Q220 529 260 346ZM375 166Q375 199 347 219Q329 231 309 231Q276 231 255 204Q244 188 244 166Q244 133 271 113Q289 101 309 101Q343 101 362 128Q375 146 375 166ZM218 202V203L141 260Q136 246 132.5 231.5Q129 217 127 202L116 196Q92 186 77 166Q94 147 116 136L127 131Q129 116 132.5 101.5Q136 87 141 72L218 129V130Q205 141 193 149Q182 156 180 166Q179 175 192 183Q198 187 204.5 191.5Q211 196 218 202ZM490 131 501 136Q525 147 541 166Q525 185 501 196L490 202Q488 217 484.5 231.5Q481 246 476 260L399 203V202Q407 197 413.5 192.0Q420 187 425 183Q437 174 437 166Q437 157 425 149Q419 145 412.5 140.0Q406 135 399 130V129L476 72Q481 87 484.5 101.5Q488 116 490 131Z"/></svg></span><span style="--d: 2.05s">وَقُل</span><span style="--d: 2.25s">رَّبِّ</span><span class="hl" style="--d: 2.45s">زِدْنِي</span><span style="--d: 2.65s">عِلْمًا</span><span class="br" style="--d: 2.8s"><svg viewBox="146 -738 519 1145"><path transform="scale(1 -1)" d="M483 365Q494 362 504.0 359.5Q514 357 523 353Q541 346 531 333L461 237Q461 237 460.5 237.0Q460 237 460 236L477 219L572 289Q584 298 590 284Q597 268 601.5 251.5Q606 235 609 218Q641 203 663 173Q667 166 663 159Q641 129 609 114Q599 57 585 42Q580 37 572 43L477 113Q473 109 468.5 105.0Q464 101 460 96Q460 96 460.5 96.0Q461 96 461 95L531 0Q541 -13 523 -21Q514 -25 504.0 -27.5Q494 -30 483 -33Q528 -214 630 -356Q647 -384 629 -400Q611 -416 587 -392Q435 -235 379 -41Q334 -36 291 -19Q276 -12 285 0L354 94Q336 114 335 113L240 43Q227 34 221 48Q209 81 203 114Q170 130 148 159Q144 166 148 173Q171 203 202 218Q205 235 209.5 251.5Q214 268 221 284Q227 299 240 289L335 219Q340 224 345.5 228.5Q351 233 355 238L285 333Q276 345 291 351Q335 368 380 373Q436 567 587 723Q612 747 630 730Q647 715 630 687Q526 535 483 365ZM454 -14Q466 -12 478.0 -9.0Q490 -6 502 -2L445 75H442Q437 68 432.0 61.0Q427 54 423 48Q416 36 407 36Q398 36 390 48Q386 54 381.0 60.5Q376 67 371 74L314 -2Q335 -9 356.5 -13.0Q378 -17 399 -18L401 -27Q454 -219 605 -375Q610 -380 614 -382Q616 -379 610 -370Q504 -219 454 -14ZM454 346Q474 438 513.5 526.5Q553 615 610 700Q617 710 614 712Q609 710 605 705Q456 552 402 361L399 350Q378 349 357.0 345.0Q336 341 314 334L371 257Q382 272 389 284Q397 296 406 296Q416 296 423 284Q427 278 432.0 271.5Q437 265 442 257H445L502 334Q490 339 478.0 341.5Q466 344 454 346ZM340 166Q340 146 353 128Q373 101 406 101Q426 101 444 113Q471 133 471 166Q471 186 459 204Q440 231 406 231Q386 231 368 219Q340 199 340 166ZM496 202Q503 196 510.0 191.5Q517 187 523 183Q534 176 534 166Q534 157 522 149Q516 145 509.5 140.5Q503 136 496 130V129L573 72Q578 87 581.5 101.5Q585 116 587 131L599 136Q622 147 638 166Q622 186 599 196L587 202Q585 217 581.5 231.5Q578 246 573 260L496 203ZM225 131Q227 116 230.0 101.5Q233 87 238 72L315 129V130Q308 135 301.5 140.0Q295 145 289 149Q278 156 278 166Q278 176 290 183Q296 187 302.0 192.0Q308 197 315 202V203L238 260Q233 246 230.0 231.5Q227 217 225 202L213 196Q191 186 174 166Q191 147 213 136Z"/></svg></span>
+      </p>
+    </div>
+    <script>
+      // start(): plays the animation (in the app, after the native splash is hidden: src/lib/splash.ts).
+      // done(): keeps the splash until its animation and slogan have played (~3.9 s from start) and the app has rendered, then fades it out.
+      window.zedniSplash = (function () {
+        var el = document.getElementById('splash')
+        var t0 = null
+        var start = function () {
+          if (t0 !== null) return
+          t0 = performance.now()
+          el.classList.add('go')
+        }
+        // The web has no native splash: play right away
+        var cap = window.Capacitor
+        if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) start()
+        return {
+          start: start,
+          done: function () {
+            start()
+            setTimeout(function () {
+              el.classList.add('out')
+              setTimeout(function () { el.remove() }, 400)
+            }, Math.max(0, 3900 - (performance.now() - t0)))
+          },
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

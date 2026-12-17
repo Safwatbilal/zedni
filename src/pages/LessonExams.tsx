@@ -6,6 +6,9 @@ import { questionsFor } from '@/module/exam/papers'
 import { useCanOpenLesson } from '@/module/home/store'
 import SheetRun from '@/module/lesson/components/SheetRun'
 import { LESSONS } from '@/module/lesson/content'
+import ContentGatePage from '@/module/content/ContentGate'
+import { useSubjectContent } from '@/module/content/store'
+import { subjectOfLesson } from '@/module/home/data'
 import type { Entry } from '@/module/lesson/practice'
 
 // /lesson/:id/exams — «أسئلة الدورات على هذا الدرس»: كل سؤال بالدورات الكاملة بيختبر الدرس، على الورقة متل «تدرّب»
@@ -13,7 +16,11 @@ import type { Entry } from '@/module/lesson/practice'
 export default function LessonExams() {
   const { id } = useParams()
   const canOpen = useCanOpenLesson()
+  const sub = id ? subjectOfLesson(id) : undefined
+  const content = useSubjectContent(sub)
   const lesson = id ? LESSONS[id] : undefined
+  // A backend subject not here yet (loading online, or offline and not downloaded)
+  if (!lesson && sub && content !== 'none' && content !== 'ready') return <ContentGatePage subject={sub} state={content} />
   if (!lesson || !canOpen(lesson.id)) return <Navigate to="/home" replace />
   return <Run lessonId={lesson.id} />
 }

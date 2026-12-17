@@ -33,7 +33,8 @@ export default function OtpInput({ value, onChange, length = 6, className, ...pr
         inputMode="numeric"
         autoComplete="one-time-code"
         autoFocus
-        maxLength={length}
+        // No maxLength: a pasted WhatsApp message ("رمز التحقق في زدني: 123456 …") would be cut to its first
+        // 6 characters before onChange; the digits are picked out of the whole text below instead.
         aria-label={t('auth.fields.otp')}
         {...props}
         value={value}

@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "sy.syreus.platform"
+    namespace = "sy.zedni.student"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "sy.syreus.platform"
+        applicationId "sy.zedni.student"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

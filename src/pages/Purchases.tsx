@@ -2,28 +2,31 @@ import { Link } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
 import { waLink, WHATSAPP_NUMBER } from '@/lib/contact'
-import { deviceId } from '@/lib/device'
 import { useT } from '@/lib/i18n'
-import { useHomeStore, type Purchase } from '@/module/home/store'
+import { useHomeStore, type Subscription } from '@/module/home/store'
 import Guarantee from '@/module/subscribe/Guarantee'
 
-const fmtDate = (at: number) =>
-  new Date(at).toLocaleString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+const fmtDate = (at: string, time = true) =>
+  new Date(at).toLocaleString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', ...(time && { hour: 'numeric', minute: '2-digit' }) })
 
-/** الكود ما بينعرض كامل: أول حرفين وآخر حرفين */
-const maskCode = (c: string) => (c.length > 4 ? `${c.slice(0, 2)}••••${c.slice(-2)}` : c)
+/** Subjects opened by one code share their start: one receipt per activation, newest first */
+function byActivation(list: Subscription[]) {
+  const groups = new Map<string, Subscription[]>()
+  for (const s of list) groups.set(s.startsAt, [...(groups.get(s.startsAt) ?? []), s])
+  return [...groups.values()].sort((a, b) => Date.parse(b[0].startsAt) - Date.parse(a[0].startsAt))
+}
 
-// /account/purchases — مشترياتي: إيصال لكل كود انفعّل (شو اشترى، بكم، إيمتى، على أي جهاز)،
-// وشروط الكود (مرة وحدة، جهاز واحد) وحقّه بالتحديثات.
+// /account/purchases — مشترياتي: one receipt per activated code (subjects, grade, when, until when), from the
+// server's subscriptions, and the code's rules (once, for your number only).
 export default function Purchases() {
   const t = useT()
-  const purchases = useHomeStore((s) => s.purchases)
+  const receipts = byActivation(useHomeStore((s) => s.subscriptions))
 
   return (
-    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-12">
+    <main className="pb-[calc(env(safe-area-inset-bottom)+7.5rem)] desk:pb-12">
       <PageHeader title={t('purchases.title')} />
       <div className="flex flex-col gap-5 px-4 pt-5">
-        {purchases.length === 0 ? (
+        {receipts.length === 0 ? (
           <div className="rounded-3xl bg-card p-6 text-center shadow-sheet-card">
             <p className="text-lg font-black">{t('purchases.empty')}</p>
             <p className="mt-1 text-sm text-ink-3">{t('subscribe.mine.empty')}</p>
@@ -32,7 +35,7 @@ export default function Purchases() {
             </Link>
           </div>
         ) : (
-          purchases.map((p) => <Receipt key={p.at} p={p} />)
+          receipts.map((group) => <Receipt key={group[0].startsAt} group={group} />)
         )}
 
         {/* شروط كود التفعيل */}
@@ -68,17 +71,14 @@ export default function Purchases() {
 }
 
 // إيصال واحد: ورقة بيضا بلاصق، وسطور مفصولة بخط متقطّع متل الإيصال
-function Receipt({ p }: { p: Purchase }) {
+function Receipt({ group }: { group: Subscription[] }) {
   const t = useT()
-  const here = p.device === deviceId()
+  const first = group[0]
   const rows: [string, string][] = [
-    [t('purchases.row.what'), p.bundle ? t('home.banners.bundle.title') : p.subjects.map((id) => t(`subjects.${id}`)).join('، ')],
-    ...(p.bundle ? [[t('purchases.row.subjects'), p.subjects.map((id) => t(`subjects.${id}`)).join('، ')] as [string, string]] : []),
-    [t('purchases.row.grade'), t(`grades.${p.grade}`)],
-    [t('purchases.row.price'), t('home.price', { price: p.price })],
-    [t('purchases.row.date'), fmtDate(p.at)],
-    [t('purchases.row.code'), maskCode(p.code)],
-    [t('purchases.row.device'), t(here ? 'purchases.thisDevice' : 'purchases.otherDevice')],
+    [t('purchases.row.what'), group.map((s) => t(`subjects.${s.subject}`)).join('، ')],
+    [t('purchases.row.grade'), t(`grades.${first.grade}`)],
+    [t('purchases.row.date'), fmtDate(first.startsAt)],
+    [t('purchases.row.until'), first.expiresAt ? fmtDate(first.expiresAt, false) : t('purchases.noEnd')],
   ]
   return (
     <section className="relative rounded-3xl bg-card p-4 shadow-[0_2px_10px_rgb(11_14_18/0.08)] ring-1 ring-rule/60">
@@ -94,7 +94,7 @@ function Receipt({ p }: { p: Purchase }) {
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-start justify-between gap-4 border-t border-dashed border-rule py-2.5 text-sm">
             <dt className="shrink-0 text-ink-3">{k}</dt>
-            <dd className="text-end font-bold" dir={k === t('purchases.row.code') ? 'ltr' : undefined}>
+            <dd className="text-end font-bold">
               {v}
             </dd>
           </div>

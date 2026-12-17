@@ -206,7 +206,7 @@ export type Item =
  * «أتمم» عشوائي متل الفحص: `lines` = نص الحفظ كلّه (آية بكل سطر)، ومع كل زيارة بيطلع منه `count` سؤال،
  * كل واحد مقطع متّصل من min لـ max آية ببداية ونهاية جديدة. from = رقم أول آية (للشرح).
  */
-export type RecitePick = { min: number; max: number; count: number; from: number; surah: string }
+export type RecitePick = { min: number; max: number; count: number; from: number; surah?: string; /** العربي: اسم القصيدة بدل السورة («اكتب أبياتاً» بدل «أتمم») */ poem?: string }
 
 /**
  * بند جواب: text = الجواب متل ما بالكتاب/دليل المعلم (بينعرض بالتصحيح).
@@ -243,13 +243,19 @@ export type SciChapter = {
 /** q (رياضيات): رقم قسم ورقة الامتحان (1 اختر، 2 أكمل، 3 تمرينات، 4 مسائل) */
 export type LessonSection = { title: string; page: string; hint: string; items: Item[]; q?: number }
 
+/**
+ * نص الدرس (العربي: القصيدة أو نص المطالعة) متل ما بالكتاب: بيطلع فوق كل سؤال من الدرس
+ * باسمه وكاتبه، وبينفتح لسطوره المرقّمة (الأسئلة بتقول «البيت الثامن»). poem = سطر لكل بيت.
+ */
+export type LessonText = { title: string; by?: string; page: string; poem: boolean; lines: string[] }
+
 export type LessonContent = {
   id: string
   title: string
   pages: string
   unitKey: string
-  /** «تعلّم» من الكتاب: بيطلع بآخر كل شرح */
-  rules: { page: string; lines: string[] }
+  /** «تعلّم» من الكتاب: بيطلع بآخر كل شرح. text = نص الدرس فوق كل سؤال (العربي) */
+  rules: { page: string; lines: string[]; text?: LessonText }
   sections: LessonSection[]
 }
 

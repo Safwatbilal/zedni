@@ -19,7 +19,8 @@ export function InfoButton({ id, tone = 'dark', className }: { id: SubjectId; to
   const grade = useHomeStore((s) => s.grade)
   // النبض لزر واحد بس: أول مادة جاهزة، لحد ما يفتح الطالب أي لوحة (بعدها بيعرف شو هالزر). كانوا 3 عم ينبضوا سوا
   const seenAny = useSubjectInfo((s) => s.seen.length > 0)
-  const fresh = !seenAny && READY_SUBJECTS[grade]?.[0] === id
+  // Pulses only inside the subject page (tone light); on the home lists the button stays still (2026-12-16)
+  const fresh = tone === 'light' && !seenAny && READY_SUBJECTS[grade]?.[0] === id
   return (
     <button
       type="button"
