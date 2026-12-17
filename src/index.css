@@ -157,6 +157,11 @@
     padding: 1.5rem;
   }
 }
+/* Behind every sheet / dialog: student's light tint + slight blur (its dialog, drawer and sheet overlays) */
+@utility sheet-backdrop {
+  background-color: rgb(0 0 0 / 10%);
+  @apply backdrop-blur-xs;
+}
 @utility sheet-panel {
   @media (width >= 48rem) {
     max-width: 32rem;
@@ -387,6 +392,8 @@
   --good-soft: #eaf6e5;
   --bad: #b8361d;
   --bad-soft: #fbe7e1;
+  /* Destructive actions (sign out): student's red */
+  --destructive: #d92d44;
   --fig-ink: #111111;
   --fig-mute: #444444;
   --fig-axis: #555555;

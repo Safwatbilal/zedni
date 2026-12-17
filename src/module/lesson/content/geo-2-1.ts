@@ -313,11 +313,11 @@ const F22x: Figure = {
 // دورة 2020 التمرين الأول: المثلث ACE ، B من [AC] و D من [AE]
 const F20: Figure = {
   points: [
-    { id: 'A', x: 3, y: 6, at: 'n' },
+    { id: 'A', x: 7.3, y: 5.76, at: 'n' },
     { id: 'C', x: 0, y: 0, at: 'sw' },
-    { id: 'E', x: 7, y: 0, at: 'se' },
-    { id: 'B', x: 2, y: 4, at: 'w' },
-    { id: 'D', x: 4.33, y: 4, at: 'e' },
+    { id: 'E', x: 9, y: 0, at: 'se' },
+    { id: 'B', x: 4.87, y: 3.84, at: 'nw' },
+    { id: 'D', x: 7.87, y: 3.84, at: 'e' },
   ],
   segments: [
     { from: 'A', to: 'B', label: '3.1' },
@@ -389,11 +389,11 @@ const F19h: Figure = {
 // دورة 2018 التمرين الرابع: N من [AB] و M من [AC] ، (MN) ∥ (BC)
 const F18: Figure = {
   points: [
-    { id: 'A', x: 2, y: 5, at: 'n' },
+    { id: 'A', x: 0.5, y: 3.97, at: 'n' },
     { id: 'B', x: 0, y: 0, at: 'sw' },
-    { id: 'C', x: 6, y: 0, at: 'se' },
-    { id: 'N', x: 0.67, y: 1.67, at: 'w' },
-    { id: 'M', x: 4.67, y: 1.67, at: 'e' },
+    { id: 'C', x: 5, y: 0, at: 'se' },
+    { id: 'N', x: 0.17, y: 1.32, at: 'w' },
+    { id: 'M', x: 3.5, y: 1.32, at: 'e' },
   ],
   segments: [
     { from: 'A', to: 'N', label: 'x + 1' },
@@ -1296,7 +1296,7 @@ export const geo_2_1: LessonContent = {
                 },
                 {
                   q: '$FD = (x − 3) + (2x − 3)$ و $FE = 2 + 6$ ، فنعوّض:',
-                  choices: ['$(x − 3)/(3x − 6) = 2/8$', '$(x − 3)/(2x − 3) = 2/6$', '$(x − 3)/(3x − 6) = 2/6$'],
+                  choices: ['$(x − 3)/(3x − 6) = 2/8$', '$(x − 3)/(3x − 6) = 6/8$', '$(x − 3)/(3x − 6) = 2/6$'],
                   answer: 0,
                   mark: 10,
                   tag: 'sub',

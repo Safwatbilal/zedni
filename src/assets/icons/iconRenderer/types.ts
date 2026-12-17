@@ -238,6 +238,7 @@ export type iconName =
   | 'auto_translation_outlined'
   | 'auto_translate_filled'
   | 'image_outlined'
+  | 'camera_outlined'
   | 'image2_filled'
   | 'image2_outlined'
   | 'increase_text_filled'

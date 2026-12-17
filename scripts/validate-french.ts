@@ -7,7 +7,7 @@ const err = (id: string, m: string) => {
   bad++
   console.log(`${id}: ${m}`)
 }
-const SRC = /^(الكتاب|كتاب الأنشطة|الدليل|دورة)/
+const SRC = /^(الكتاب|كتاب الأنشطة|الدليل|دورة|النص)/
 const paras = (s: string) => s.split('\n').length
 for (const l of FRENCH_LESSON_LIST) {
   let n = 0

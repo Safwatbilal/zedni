@@ -56,6 +56,7 @@ export default function PaperPartRun({
   label,
   closeTo,
   onFinish,
+  record,
   next,
 }: {
   q: PaperQuestion
@@ -68,6 +69,8 @@ export default function PaperPartRun({
   /** خلص «تدرّب» على كل البنود (للدرس: القسم بينحسب منتهي) */
   onFinish?: (score: number, max: number) => void
   next?: { label: string; go: () => void }
+  /** «امتحن نفسك» of downloaded content: sent to the backend as an exam paper (subject + units it came from) */
+  record?: { subjectId: string; units: number[] }
 }) {
   const t = useT()
   const [mode, setMode] = useState<'pick' | 'exam' | 'practice'>('pick')
@@ -82,7 +85,17 @@ export default function PaperPartRun({
   }
 
   if (mode === 'exam' && paper)
-    return <ExamRunner key={run} paper={paper} back={closeTo} onSave={() => {}} backLabel={t('mode.back')} again={{ label: t('mode.again'), go: startExam }} />
+    return (
+      <ExamRunner
+        key={run}
+        paper={paper}
+        back={closeTo}
+        onSave={() => {}}
+        backLabel={t('mode.back')}
+        again={{ label: t('mode.again'), go: startExam }}
+        record={record && { ...record, partNs: [q.n] }}
+      />
+    )
 
   if (mode === 'practice')
     return <SheetRun entries={entries} title={kicker} extra={q.title} closeTo={closeTo} onFinish={onFinish} next={next} onBack={() => setMode('pick')} />

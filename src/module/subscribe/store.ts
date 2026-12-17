@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import type { SubjectId } from '@/module/home/data'
+import { useHomeStore } from '@/module/home/store'
+import { isForSale } from './pricing'
 
 // لوحة الاشتراك: بتنفتح من أي محل («اشترك» بصفحة المادة، إعلان، «عندي كود» بالحساب). No bundle: subjects one by one.
 // step: 'how' = كيف تشترك (واتساب)، 'code' = إدخال كود التفعيل، 'done' = وصل الاشتراك بعد التفعيل
@@ -34,7 +36,8 @@ export const useSubscribeSheet = create<SubscribeSheet>()((set) => ({
  */
 const autoShown = new Set<SubjectId>()
 export function autoShowSubscribe(id: SubjectId) {
-  if (autoShown.has(id)) return
+  // Its paper started: no longer sold, so nothing to offer
+  if (autoShown.has(id) || !isForSale(useHomeStore.getState().grade, id)) return
   autoShown.add(id)
   useSubscribeSheet.getState().show({ subjects: [id], trial: id })
 }

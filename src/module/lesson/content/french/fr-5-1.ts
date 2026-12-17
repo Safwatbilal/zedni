@@ -246,7 +246,7 @@ export const fr_5_1: LessonContent = {
           q: FORUM,
           tr: FORUM_TR,
           trOwn: true,
-          why: 'الكتاب ص 66 النص، وأسئلة التحليل بالدليل ص 120 – 121.',
+          why: 'الكتاب ص 66: 1) Sylvie: «Quelle est la meilleure façon pour rester en forme et de retrouver le bien-être ?». 2) P. Richard, médecin: «Dites non au tabac qui cause des problèmes de santé et des maladies». 3) L. Bernard, psychiatre: «Entraînez votre esprit pour être positif … évitez la colère et le stress». 4) J. Martin, entraîneur sportif: «Inscrivez-vous dans un club sportif ou pratiquez au moins une demi-heure de marche rapide par jour !».',
           parts: [
             { q: 'Quelle question Sylvie pose-t-elle ?', points: [P('Quelle est la meilleure façon pour rester en forme et de retrouver le bien-être ?', 'rester en forme', 'bien-etre', 'meilleure facon')], mark: 20 },
             { q: 'Pourquoi faut-il dire non au tabac selon le médecin ?', points: [P('Parce que le tabac cause des problèmes de santé et des maladies.', 'problemes de sante', 'maladies')], mark: 20 },
@@ -260,7 +260,7 @@ export const fr_5_1: LessonContent = {
           q: TEMOIGNAGES,
           tr: TEMOIGNAGES_TR,
           trOwn: true,
-          why: 'الكتاب ص 91 نص الاستماع، والجواب من الدليل ص 112 و 114 (الكتاب ص 63 C).',
+          why: 'الكتاب ص 91 (نص الاستماع، تمارين ص 62 – 63): 1) «À l’occasion de la journée mondiale de la santé, nous avons demandé à des élèves». 2) Laura: «j’adopte un mode de vie sain, c’est-à-dire trois repas par jour, beaucoup de fruits et de légumes frais … je fais de la gym trois ou quatre fois par semaine et je me couche toujours de bonne heure» (الدليل ص 114: Laura). 3) Nina: «je fais du tennis tous les jours». 4) Léa: «à mon avis les plats végétariens ont un goût fade».',
           parts: [
             { q: 'À quelle occasion a-t-on demandé aux élèves leurs habitudes de santé ?', points: [P("À l'occasion de la journée mondiale de la santé.", 'journee mondiale', 'mondiale de la sante')], mark: 20 },
             { q: 'Quelle personne a une vie saine ? Pourquoi ?', points: [P('Laura.', 'laura'), P('Parce qu’elle prend trois repas par jour, mange beaucoup de fruits et de légumes, fait de la gym trois ou quatre fois par semaine et se couche de bonne heure.', 'trois repas', 'gym', 'bonne heure', 'mode de vie sain')], mark: 20 },
@@ -274,7 +274,7 @@ export const fr_5_1: LessonContent = {
           q: SE_SENTIR_BIEN,
           tr: SE_SENTIR_BIEN_TR,
           trOwn: true,
-          why: 'كتاب الأنشطة ص 34: «Se sentir bien» — الأجوبة من جمل النص.',
+          why: 'كتاب الأنشطة ص 34: 1) العنوان «Se sentir bien» والمصدر بالآخر «www.magazinesante.fr». 2) «consommer beaucoup de fruits et de légumes, car ils sont riches en vitamines». 3) «il faut en boire au moins un litre et demi par jour». 4) «pratiquer un ou plusieurs sports quotidiennement pour faire travailler le cœur, les muscles, et aussi, pour bien dormir».',
           parts: [
             { q: "Quel est le titre de ce document et d'où est-il tiré ?", points: [P('Le titre est « Se sentir bien ».', 'se sentir bien'), P('Il est tiré de www.magazinesante.fr.', 'magazinesante', 'site', 'internet')], mark: 20 },
             { q: 'Pourquoi est-il préférable de consommer beaucoup de fruits et de légumes ?', points: [P('Parce qu’ils sont riches en vitamines.', 'vitamines')], mark: 20 },
@@ -288,7 +288,7 @@ export const fr_5_1: LessonContent = {
           q: CONTE,
           tr: CONTE_TR,
           trOwn: true,
-          why: 'الكتاب ص 73: Goûter à la lecture «La chemise d’un homme heureux»، والأسئلة 1 – 3 من الكتاب (الجواب بالدليل ص 133).',
+          why: 'الكتاب ص 73: 1) بيبلش «Il était une fois…» = un conte. 2) بالآخر «Conte de l’héritage africain». 3) «les médecins annoncent au roi qu’il faut habiller son fils avec la chemise d’un homme heureux». 4) الرجل السعيد «se contentait de ce qu’il avait» وما كان عندو ولا قميص: المال ما بيجيب السعادة (الدليل ص 133: «L’argent ne fait pas le bonheur»).',
           parts: [
             { q: "Qu'est-ce que tu viens de lire ?", points: [P('Un conte.', 'conte')], mark: 20 },
             { q: "Quelle est l'origine de ce conte ?", points: [P("L'héritage africain.", 'heritage africain', 'africain')], mark: 20 },

@@ -567,7 +567,7 @@ export const geo_4_2: LessonContent = {
                   answer: 0,
                   mark: 5,
                   tag: 'sub',
-                  why: 'نصف القطر نصف القطر الكامل (القطر).',
+                  why: 'طول نصف قطر الكرة يساوي نصف طول قطرها: $R = d/2$',
                   explain: { kind: 'lines', lines: ['القطر $= 2R$', '$R = 60 ÷ 2 = 30$ cm'] },
                 },
                 {

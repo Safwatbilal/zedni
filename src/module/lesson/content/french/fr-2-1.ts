@@ -275,7 +275,7 @@ export const fr_2_1: LessonContent = {
         {
           kind: 'case',
           page: 20,
-          why: 'الكتاب ص 90: نص الاستماع «Entrevue avec Clément, bénévole» (الكتاب ص 20 – 21).',
+          why: 'الكتاب ص 90 (نص الاستماع، تمارين ص 20 – 21): 1) «on se retrouve au jardin public où il y a des jeunes bénévoles qui distribuent des repas aux enfants pauvres». 2) «je m’appelle Clément, j’ai vingt ans». 3) «l’association humanitaire nommée « Un pour tous »». 4) «notre équipe a organisé un concert de musique pour collecter des fonds au profit des handicapés».',
           q: CLEMENT,
           tr: CLEMENT_TR,
           trOwn: true,
@@ -289,7 +289,7 @@ export const fr_2_1: LessonContent = {
         {
           kind: 'case',
           page: 24,
-          why: 'الكتاب ص 24: Compréhension de l’écrit «www.benevolespartout.com».',
+          why: 'الكتاب ص 24: 1) Georgina: «Chaque dimanche, je fais une collecte de fonds au profit des malades du cancer». 2) Youssef: «dans une association dans ma ville Damas … Mon rôle est de protéger et d’aider les personnes qui ont des difficultés sociales à trouver un emploi». 3) François: «surtout quand on est médecin … d’aider les orphelins et les gens pauvres qui ont des difficultés sanitaires». 4) Marine: «je leur apprends à lire et à écrire».',
           q: BENEVOLES,
           tr: BENEVOLES_TR,
           trOwn: true,
@@ -303,7 +303,7 @@ export const fr_2_1: LessonContent = {
         {
           kind: 'case',
           page: 13,
-          why: 'كتاب الأنشطة ص 13: نص «Vivons ensemble !» (www.ape.com).',
+          why: 'كتاب الأنشطة ص 13: 1) «une association non lucrative créée en 1998». 2) «Son objectif est de s’intéresser aux enfants qui ont besoin d’aide». 3) «Chaque orphelin reçoit tout le matériel scolaire nécessaire et même un cadeau en fin d’année et pendant les fêtes». 4) «au début de chaque mois, un groupe de bénévoles … rend visite à ces orphelins pour leur donner un soutien psychologique».',
           q: APE,
           tr: APE_TR,
           trOwn: true,
@@ -317,7 +317,7 @@ export const fr_2_1: LessonContent = {
         {
           kind: 'case',
           page: 31,
-          why: 'الكتاب ص 31: Goûter à la lecture «Au pays des gorilles» وأسئلتها (الأجوبة من نقاش الدليل ص 60).',
+          why: 'الكتاب ص 31: 1) نص مكتوب بأبيات وقوافي = un poème (الدليل ص 60). 2) «Auteur : Bruno Basset». 3) أربع مقاطع (strophes)، كل مقطع 3 أسطر (vers) = 12 vers. 4) «Il y a une petite fille / Qui cherche sa famille».',
           q: GORILLES,
           tr: GORILLES_TR,
           trOwn: true,

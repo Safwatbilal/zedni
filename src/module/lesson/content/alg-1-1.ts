@@ -80,7 +80,7 @@ export const alg_1_1: LessonContent = {
           q: 'العدد الذي ليس كسراً عشرياً هو:',
           options: ['$13/4$', '$11/5$', '$5/3$'],
           answer: 2,
-          why: '$13/4 = 3.25$ و $11/5 = 2.2$ ، أما $5/3 = 1.666…$',
+          why: '$13/4 = 3.25$ و $11/5 = 2.2$ ، أما $5/3 = 1.666…$ فكتابته العشرية دورية غير منتهية، فليس كسراً عشرياً.',
           explain: {
             kind: 'list',
             pick: 'decimal',
@@ -392,7 +392,7 @@ export const alg_1_1: LessonContent = {
         },
         {
           kind: 'exercise',
-          page: 8,
+          page: 7,
           q: 'ليكن:\n$A = 5/6 + 7/12$\n$B = 5/6 − 7/12$',
           parts: [
             {
@@ -453,7 +453,7 @@ export const alg_1_1: LessonContent = {
         },
         {
           kind: 'exercise',
-          page: 8,
+          page: 7,
           q: 'ليكن $A = 3/4 + 5/6$',
           parts: [
             {

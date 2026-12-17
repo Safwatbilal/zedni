@@ -47,7 +47,7 @@ export default function SubscribeSheet() {
     setCode('')
     setError('')
     setFriendOpen(false)
-    const can = (READY_SUBJECTS[grade] ?? []).filter((id) => !owned?.includes(id))
+    const can = (READY_SUBJECTS[grade] ?? []).filter((id) => !owned?.includes(id) && pricing.forSale(id))
     const start = subjects.filter((id) => can.includes(id))
     setPicked(start.length ? start : can)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
@@ -62,7 +62,10 @@ export default function SubscribeSheet() {
   // Every subject of the grade the student doesn't have yet is listed (the server refuses to sell one twice);
   // only the ready ones can be ticked, the others show as "soon"
   const ready = READY_SUBJECTS[grade] ?? []
-  const notOwned = SUBJECTS_BY_GRADE[grade].filter((s) => !owned?.includes(s.id))
+  // Subjects whose paper started are no longer sold: they leave the list
+  const notOwned = SUBJECTS_BY_GRADE[grade].filter((s) => !owned?.includes(s.id) && pricing.forSale(s.id))
+  /** Opened from a subject that is no longer sold (e.g. a locked lesson after its paper): say why it isn't offered */
+  const closed = subjects.filter((id) => !owned?.includes(id) && !pricing.forSale(id))
   // The subject the sheet was opened from (e.g. physics) comes first: in the cards and in the WhatsApp message (2026-12-16)
   const rank = (id: SubjectId) => (subjects.includes(id) ? 0 : ready.includes(id) ? 1 : 2)
   const ordered = [...notOwned].sort((a, b) => rank(a.id) - rank(b.id))
@@ -129,6 +132,11 @@ export default function SubscribeSheet() {
       <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-xl flex-col px-4 pt-4">
         {step === 'how' ? (
           <>
+            {closed.length > 0 && (
+              <p className="mb-4 rounded-2xl bg-sheet-card px-3 py-2.5 text-sm leading-relaxed font-bold text-ink-2">
+                {t('subscribe.closed', { subjects: closed.map((id) => t(`subjects.${id}`)).join('، ') })}
+              </p>
+            )}
             {offers.length > 0 && <OfferBanner offers={offers} />}
             <h2 className={cn('text-xl leading-tight font-black', offers.length > 0 && 'mt-5')}>{t('subscribe.pick')}</h2>
 

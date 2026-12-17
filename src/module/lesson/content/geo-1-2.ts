@@ -584,7 +584,7 @@ export const geo_1_2: LessonContent = {
           page: 7,
           figure: TRI,
           q: 'في المثلث $ABC$ القائم في $A$ : لماذا $sin B < 1$ و $cos B < 1$ ؟',
-          options: ['لأن الوتر أطول أضلاع المثلث القائم', 'لأن قياس الزاوية $B$ أصغر من $90°$', 'لأن النسب المثلثية ليس لها وحدات قياس', 'لأن $AC < AB$'],
+          options: ['لأن الوتر أطول أضلاع المثلث القائم', 'لأن الوتر أقصر أضلاع المثلث القائم', 'لأن النسب المثلثية ليس لها وحدات قياس', 'لأن $AC < AB$'],
           answer: 0,
           why: 'وتر المثلث القائم هو أطول أضلاعه، فالبسط أصغر من المقام.',
           explain: ex(
@@ -1052,7 +1052,7 @@ export const geo_1_2: LessonContent = {
               steps: [
                 {
                   q: '$sin A = $',
-                  choices: ['$CB/AB$', '$AC/AB$', '$CB/AC$', '$CD/AC$'],
+                  choices: ['$CB/AB$', '$AC/AB$', '$CB/AC$', '$AB/CB$'],
                   answer: 0,
                   mark: 5,
                   why: 'في $ABC$ القائم في $C$ : المقابلة للزاوية $A$ هي $CB$ والوتر $AB$',
@@ -1065,7 +1065,7 @@ export const geo_1_2: LessonContent = {
               steps: [
                 {
                   q: '$cos B = $',
-                  choices: ['$BD/CB$', '$CD/CB$', '$CB/AB$', '$BD/CD$'],
+                  choices: ['$BD/CB$', '$CD/CB$', '$CB/BD$', '$BD/CD$'],
                   answer: 0,
                   mark: 5,
                   why: 'في $DBC$ القائم في $D$ : المجاورة للزاوية $B$ هي $BD$ والوتر $CB$',

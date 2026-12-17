@@ -23,7 +23,7 @@ export const eng_pt2: LessonContent = {
       items: [
         {
           kind: 'exercise',
-          tr: "ليس من السهل دائماً أن تكون ابناً صالحاً. في بعض الأحيان، ترتكب خطأً ولا تجد طريقة لإصلاحه. في أوقات أخرى، تختلف مع والديك ولا تعرف كيف تتحدث معهم دون بدء شجار.\nأخبر والديك بما يحدث في حياتك. لا تخف من طلب نصيحتهم. صدّق أو لا تصدّق، كان والداك في نفس عمرك. سيقدّران أنك تقدّر رأيهم.\nمن الصعب أحياناً أن تتفق مع إخوتك، ولكن يجب أن تحاول تطوير العلاقات معهم. يمكنك مساعدة إخوتك في أداء واجباتهم المدرسية أو التنظيف.\nسيكون والداك سعداء إذا كنت تحترم معلميك، وتقوم بأداء واجبك، وتحافظ على درجاتك بأفضل ما لديك.\nفي نهاية اليوم، الشيء الذي سيسعد والديك أكثر هو رؤية ابنهما / ابنتهما يكبر إلى شخص بالغ سعيد ومسؤول.",
+          tr: "ليس من السهل دائماً أن تكون ابناً صالحاً. في بعض الأحيان، ترتكب خطأً ولا تجد طريقة لإصلاحه. في أوقات أخرى، تختلف مع والديك ولا تعرف كيف تتحدث معهم دون بدء شجار.\nأخبر والديك بما يحدث في حياتك. لا تخف من طلب نصيحتهم. صدّق أو لا تصدّق، كان والداك في نفس عمرك. سيقدّران أنك تقدّر رأيهم.\nمن الصعب أحياناً أن تتفق مع إخوتك، ولكن يجب أن تحاول تطوير العلاقات معهم. يمكنك مساعدة إخوتك في أداء واجباتهم المدرسية أو التنظيف.\nسيكون والداك سعداء إذا كنت تحترم معلميك، وتقوم بأداء واجبك، وتحافظ على درجاتك بأفضل ما لديك.\nفي النهاية، الشيء الذي سيسعد والديك أكثر هو رؤية ابنهما / ابنتهما يكبر إلى شخص بالغ سعيد ومسؤول.",
           page: 79,
           why: 'كتاب الطالب ص 79: «How to be a Good Son or Daughter?»',
           q: "It's not always easy to be a good son. Sometimes, you make a mistake and can't find a way to fix it. Other times, you disagree with your parents and don't know how to talk to them without starting a fight.\nTell your parents what's going on in your life. Don't be afraid to ask for their advice. Believe it or not, your parents were once your age. They'll appreciate that you value their opinion.\nIt's sometimes difficult to get along with your siblings, but you should try to develop relationships with them. You can help your siblings do their schoolwork, or clean up.\nYour parents will be happy if you respect your teachers, do your homework, and keep your grades up to the best of your ability.\nAt the end of the day, the thing that will please your parents the most is to see their son/daughter growing into a happy, responsible adult.",
@@ -95,17 +95,17 @@ export const eng_pt2: LessonContent = {
           trOwn: true,
           page: 79,
           exam: { year: 2022 },
-          why: 'كتاب الطالب ص 79: نص خارجي من الدورة — الجواب من النص (Noura، ما إلو مصدر بالكتب).',
+          why: 'دورة 2022: نص خارجي ليس في الكتابين (Noura)، فالجواب من النص نفسه.',
           q: 'Noura is a hardworking girl. She is a student in grade nine. She always gets full marks and that is why her teachers and classmates like her so much. Noura is a sociable person and has a lot of friends whom she loves and respects. Noura has many hobbies. In her free time, she uses her computer to surf the Net. She usually looks for nice real stories about different people all over the world. She says, "I am a member in my school magazine and I prefer writing real stories which have morals." Most students in her school like reading these stories because such stories teach them a lot about life.',
           parts: [
             {
               q: 'Write True or False:',
               steps: [
-                { q: 'Noura studies at a secondary school.', choices: ['True', 'False'], answer: 1, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «She is a student in grade nine.» — التاسع مش ثانوي (سلّم الدورة: F، وقُبل الجوابين).', tr: "تدرس نورا في مدرسة ثانوية." },
-                { q: 'Noura has good relationships with people.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «Noura is a sociable person and has a lot of friends whom she loves and respects.»', tr: "لدى نورا علاقات جيدة مع الناس." },
-                { q: "Most of Noura's stories are imaginative.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «I prefer writing real stories which have morals.» — قصصها حقيقية مش خيالية.', tr: "معظم قصص نورا خيالية." },
-                { q: 'Noura participates in her school magazine.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «I am a member in my school magazine…»', tr: "تشارك نورا في مجلة مدرستها." },
-                { q: "The students are interested in reading Noura's stories.", choices: ['True', 'False'], answer: 0, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «Most students in her school like reading these stories…»', tr: "الطلاب مهتمون بقراءة قصص نورا." },
+                { q: 'Noura studies at a secondary school.', choices: ['True', 'False'], answer: 1, mark: 10, why: 'النص: «She is a student in grade nine.» — التاسع مش ثانوي (سلّم الدورة: F، وقُبل الجوابين).', tr: "تدرس نورا في مدرسة ثانوية." },
+                { q: 'Noura has good relationships with people.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'النص: «Noura is a sociable person and has a lot of friends whom she loves and respects.»', tr: "لدى نورا علاقات جيدة مع الناس." },
+                { q: "Most of Noura's stories are imaginative.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'النص: «I prefer writing real stories which have morals.» — قصصها حقيقية مش خيالية.', tr: "معظم قصص نورا خيالية." },
+                { q: 'Noura participates in her school magazine.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'النص: «I am a member in my school magazine…»', tr: "تشارك نورا في مجلة مدرستها." },
+                { q: "The students are interested in reading Noura's stories.", choices: ['True', 'False'], answer: 0, mark: 10, why: 'النص: «Most students in her school like reading these stories…»', tr: "الطلاب مهتمون بقراءة قصص نورا." },
               ],
             },
           ],
@@ -116,17 +116,17 @@ export const eng_pt2: LessonContent = {
           trOwn: true,
           page: 79,
           exam: { year: 2024 },
-          why: 'كتاب الطالب ص 79: نص خارجي من الدورة — الجواب من النص (Nada والنظارة، ما إلو مصدر بالكتب).',
+          why: 'دورة 2024: نص خارجي ليس في الكتابين (Nada والنظارة)، فالجواب من النص نفسه.',
           q: 'Once upon a time, there was a nice girl called Nada. She lived with her family. Every day Nada used to play with her friends in a public garden. One day, she noticed a girl standing near a tree watching the play. The girl was very shy. Nada asked her to play with them, but the girl refused and told Nada she was unable to play because she had a sight problem. Nada was sad and told her father about the girl. She suggested to buy her glasses and her father agreed. The next day, Nada looked for the girl and found her standing near a tree. She offered her the new glasses and played with her. Nada felt happy because she could help the girl.',
           parts: [
             {
               q: 'Write True or False:',
               steps: [
-                { q: 'Nada used to play in the garden of her house.', choices: ['True', 'False'], answer: 1, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «Every day Nada used to play with her friends in a public garden.»', tr: "اعتادت ندى أن تلعب في حديقة منزلها." },
-                { q: "In the end, the girl accepted Nada's invitation to play.", choices: ['True', 'False'], answer: 0, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «She offered her the new glasses and played with her.»', tr: "في النهاية، قبلت الفتاة دعوة ندى للعب." },
-                { q: 'The girl was unable to see well.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «…she was unable to play because she had a sight problem.»', tr: "لم تكن الفتاة قادرة على الرؤية جيداً." },
-                { q: "Nada's friends bought new glasses for the girl.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «She suggested to buy her glasses and her father agreed.» — أبو ندى هو اللي اشترى، مش رفقاتها.', tr: "اشترت صديقات ندى نظارة جديدة للفتاة." },
-                { q: "Nada's father refused his daughter's suggestion to help.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'نص خارجي من الدورة — الجواب من النص: «…and her father agreed.»', tr: "رفض والد ندى اقتراح ابنته للمساعدة." },
+                { q: 'Nada used to play in the garden of her house.', choices: ['True', 'False'], answer: 1, mark: 10, why: 'النص: «Every day Nada used to play with her friends in a public garden.»', tr: "اعتادت ندى أن تلعب في حديقة منزلها." },
+                { q: "In the end, the girl accepted Nada's invitation to play.", choices: ['True', 'False'], answer: 0, mark: 10, why: 'النص: «She offered her the new glasses and played with her.»', tr: "في النهاية، قبلت الفتاة دعوة ندى للعب." },
+                { q: 'The girl was unable to see well.', choices: ['True', 'False'], answer: 0, mark: 10, why: 'النص: «…she was unable to play because she had a sight problem.»', tr: "لم تكن الفتاة قادرة على الرؤية جيداً." },
+                { q: "Nada's friends bought new glasses for the girl.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'النص: «She suggested to buy her glasses and her father agreed.» — أبو ندى هو اللي اشترى، مش رفقاتها.', tr: "اشترت صديقات ندى نظارة جديدة للفتاة." },
+                { q: "Nada's father refused his daughter's suggestion to help.", choices: ['True', 'False'], answer: 1, mark: 10, why: 'النص: «…and her father agreed.»', tr: "رفض والد ندى اقتراح ابنته للمساعدة." },
               ],
             },
           ],
@@ -342,7 +342,7 @@ export const eng_pt2: LessonContent = {
             P('I like it because it is loyal and protects the house.', 'loyal', 'protects'),
             P('It can be trained to follow commands.', 'trained', 'commands'),
           ],
-          why: 'كتاب الطالب ص 79: موضوع من الدورة ما إلو وحدة مطابقة بالكتاب — فقرة نموذجية؛ كلمات منها من كتاب الأنشطة ص 56 – 57: «a dog wagging its tail when excited»، «Dogs can be trained to follow certain commands».',
+          why: 'دورة 2022: موضوع ليس له درس مطابق في الكتاب — فقرة نموذجية؛ كلمات منها من كتاب الأنشطة ص 56 – 57: «a dog wagging its tail when excited»، «Dogs can be trained to follow certain commands».',
         },
         {
           kind: 'recall',
@@ -361,7 +361,7 @@ export const eng_pt2: LessonContent = {
             P("We shouldn't eat too much fast food or sweets.", 'fast food', 'sweets'),
             P("We shouldn't sit for a long time in front of screens.", 'long time', 'screens'),
           ],
-          why: 'كتاب الطالب ص 79: موضوع من الدورة ما إلو وحدة مطابقة بالكتاب — فقرة نموذجية (should / shouldn\'t للنصيحة).',
+          why: 'دورة 2023: موضوع ليس له درس مطابق في الكتاب — فقرة نموذجية (should / shouldn\'t للنصيحة).',
         },
         {
           kind: 'recall',

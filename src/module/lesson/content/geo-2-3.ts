@@ -1105,10 +1105,11 @@ export const geo_2_3: LessonContent = {
               steps: [
                 {
                   q: 'نسبة التشابه $k$ :',
-                  choices: ['$k = 1/2$', '$k = 2$', '$k = 3/8$'],
+                  choices: ['$k = 1/2$', '$k = 4/3$', '$k = 3/8$'],
                   answer: 0,
                   mark: 5,
                   tag: 'method',
+                  why: '$(AB) ∥ (DC)$ ، فالضلع $OB$ في $AOB$ تقابل $OD$ في $COD$ ، ونسبة التشابه (من $COD$ إلى $AOB$) هي $OB/OD$',
                   explain: { kind: 'lines', lines: ['$k = OB/OD = 4/8 = 1/2$'] },
                 },
                 {

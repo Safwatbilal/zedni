@@ -6,8 +6,8 @@ import type { Session, StartResult, VerifyResult } from '../types'
 
 // The backend contract is in docs/zedni-api.md (section 5)
 
-/** 9XXXXXXXX or 09XXXXXXXX → +9639XXXXXXXX (what the backend gets) */
-export const toE164 = (phone: string) => `+963${normalizePhone(phone) ?? ''}`
+/** The form's "+963 09XXXXXXXX" (any country from the picker) → E.164 +9639XXXXXXXX (what the backend gets) */
+export const toE164 = (phone: string) => normalizePhone(phone) ?? ''
 
 export const RESEND_SECONDS = 60
 
@@ -38,6 +38,12 @@ export const register = async ({ verificationToken, fullName, grade }: RegisterD
   // 201 = account created, 200 = the number got an account meanwhile: both are a signed-in session
   const { data } = await api.post<Session>('/auth/register/', { verificationToken, fullName: fullName.trim().replace(/\s+/g, ' '), grade, acceptTerms: true })
   return data
+}
+
+/** «متابعة» in the «جهاز آخر» dialog: ends the other device's session and signs in here. */
+export const confirmLogin = async (confirmToken: string): Promise<Session> => {
+  const { data } = await api.post<{ next: 'session'; session: Session }>('/auth/confirm/', { confirmToken })
+  return data.session
 }
 
 /** Revokes the refresh token on the server; the local logout doesn't wait for it. The device token stays (the device stays trusted). */

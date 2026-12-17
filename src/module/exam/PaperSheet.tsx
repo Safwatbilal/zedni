@@ -102,7 +102,8 @@ export function OptionsTable({ item, picked, onPick, disabled, answer, letters =
                 </td>,
                 <td key={`o${i}`} className={cn('border border-black p-0 align-middle', mark(right, wrong))}>
                   <button type="button" disabled={disabled} aria-pressed={on} onClick={() => onPick(i)} className="flex min-h-10 w-full items-center justify-center px-1.5 py-1 text-center font-bold">
-                    <span className={cn('rounded-[50%] px-2 py-0.5', circled && 'border-2')} style={ring(on, right, wrong, fb)}>
+                    {/* No pen ring around the text: it cut through long answers. The circled letter and the cell colour mark it */}
+                    <span className="px-2 py-0.5">
                       <MathText text={item.options[i]} />
                     </span>
                     {item.optionGraphs?.[i] && <GraphSvg graph={item.optionGraphs[i]} small className="ms-2 w-24 shrink-0" />}

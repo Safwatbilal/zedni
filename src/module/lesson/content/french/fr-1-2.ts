@@ -61,7 +61,7 @@ export const fr_1_2: LessonContent = {
           options: ['range', 'rangez', 'rangeons', 'rangent'],
           answer: 2,
           tr: 'حالياً، نحن نرتّب أغراضنا.',
-          why: 'كتاب الأنشطة ص 7 (9-b): «Nous rangeons nos affaires et nous sortons.» — présent مع nous ← ons، والفعل المنتهي بـ ger بيضل فيه e (rangeons). ما في درس للمجموعة الأولى بكتاب 2027.',
+          why: 'كتاب الأنشطة ص 7 (9-b): «Je range les affaires et je sors. → Nous rangeons les affaires et nous sortons.» — présent مع nous ← ons، والفعل المنتهي بـ ger بيضل فيه e (rangeons). ما في درس للمجموعة الأولى بكتاب 2027.',
         },
 
         // ── Le Futur simple (ص 13) ──
@@ -72,11 +72,11 @@ export const fr_1_2: LessonContent = {
         { kind: 'mcq', page: 13, q: 'Après le bac, Patricia ……… ses études à l’université de Lyon.', options: ['feras', 'ferai', 'feront', 'fera'], answer: 3, tr: 'بعد البكالوريا، ستتابع باتريسيا دراستها في جامعة ليون.', why: 'الكتاب ص 13 (C): «Patricia fera ses études…» — Faire : je ferai / tu feras، مع elle ← a.' },
         { kind: 'mcq', page: 7, q: 'Dans deux jours, mon fils ……… ses études.', options: ['a terminé', 'terminera', 'terminent', 'terminais'], answer: 1, tr: 'بعد يومين، سينهي ابني دراسته.', why: 'كتاب الأنشطة ص 7 (8-a): «Dans deux jours, mon fils terminera ses études.» — dans + مدة = مستقبل، infinitif + a.' },
         { kind: 'mcq', page: 7, q: 'Ils ……… les préparations pour le mariage, il y a deux jours.', options: ['finiront', 'ont fini', 'finit', 'finiras'], answer: 1, tr: 'لقد أنهوا التحضيرات للعرس منذ يومين.', why: 'كتاب الأنشطة ص 7 (8-b): «Ils ont fini les préparations…, il y a deux jours.» — il y a = ماضي، فمنختار passé composé مو futur.' },
-        { kind: 'mcq', page: 7, q: 'On ……… demain après les cours.', options: ['s’est vu', 'se voit', 'se verra', 'vous verrez'], answer: 2, tr: 'سنلتقي غداً بعد الدروس.', why: 'كتاب الأنشطة ص 7 (8-c): «On se verra demain après les cours.» — Voir : je verrai، مع on ← a، و demain = مستقبل.' },
+        { kind: 'mcq', page: 7, q: 'On ……… demain après les cours.', options: ['s’est vu', 'se verront', 'se verra', 'vous verrez'], answer: 2, tr: 'سنلتقي غداً بعد الدروس.', why: 'كتاب الأنشطة ص 7 (8-c): «On se verra demain après les cours.» — Voir : je verrai، مع on ← a، و demain = مستقبل.' },
         { kind: 'mcq', page: 7, q: 'Lundi prochain, mes parents et moi ……… le musée.', options: ['visite', 'avons visité', 'visiteront', 'visiterons'], answer: 3, tr: 'الإثنين القادم، سأزور أنا وأهلي المتحف.', why: 'كتاب الأنشطة ص 7 (8-d): «mes parents et moi visiterons le musée» — «… et moi» = nous ← ons، و prochain = مستقبل.' },
         { kind: 'mcq', page: 13, q: 'Nous voyagerons à Paris ……… .', options: ['hier', 'il y a dix jours', 'dans deux jours', 'jeudi dernier'], answer: 2, tr: 'سنسافر إلى باريس بعد يومين.', why: 'الكتاب ص 13: «Quelques indicateurs de temps : demain, après demain, plus tard, le mois prochain, dans une semaine, bientôt» — voyagerons مستقبل، فبدو مؤشر مستقبل: dans deux jours.' },
         { kind: 'mcq', page: 13, q: '……… les élèves organiseront une journée en plein air.', options: ['Hier', 'L’an passé', 'Le weekend dernier', 'Le mois prochain'], answer: 3, tr: 'الشهر القادم، سينظّم التلاميذ يوماً في الهواء الطلق.', why: 'الكتاب ص 13: «Quelques indicateurs de temps : … le mois prochain …» — organiseront مستقبل.' },
-        { kind: 'mcq', page: 13, q: 'Demain, on ……… tôt à l’école pour préparer la Kermesse.', options: ['va', 'ira', 'allait', 'est allé'], answer: 1, tr: 'غداً، سنذهب باكراً إلى المدرسة لتحضير الكيرميس.', why: 'الكتاب ص 13: «Aller : j’irai / tu iras» — مع on ← ira، و demain = مستقبل.' },
+        { kind: 'mcq', page: 13, q: 'Demain, on ……… tôt à l’école pour préparer la Kermesse.', options: ['iront', 'ira', 'allait', 'est allé'], answer: 1, tr: 'غداً، سنذهب باكراً إلى المدرسة لتحضير الكيرميس.', why: 'الكتاب ص 13: «Aller : j’irai / tu iras» — مع on ← ira، و demain = مستقبل.' },
         { kind: 'mcq', page: 13, q: 'La semaine prochaine, j’……… à Damas.', options: ['irai', 'iras', 'ira', 'irons'], answer: 0, tr: 'الأسبوع القادم، سأذهب إلى دمشق.', why: 'الكتاب ص 13: «Aller : j’irai / tu iras» — مع je ← ai.' },
         { kind: 'mcq', page: 7, q: 'Tu courras au marathon le weekend prochain ? → Vous ……… au marathon le weekend prochain ?', options: ['courez', 'courrez', 'courrons', 'courront'], answer: 1, tr: 'هل ستركض في الماراثون نهاية الأسبوع القادم؟ ← هل ستركضون…؟', why: 'كتاب الأنشطة ص 7 (9-d): «Vous courrez au marathon le weekend prochain ?» — بالمستقبل rr (courrez)، و courez بـ r وحدة = présent.' },
         { kind: 'mcq', page: 13, q: 'Le week-end prochain, je ……… un roman de Victor Hugo.', options: ['lisais', 'lira', 'lirai', 'liras'], answer: 2, tr: 'نهاية الأسبوع القادم، سأقرأ رواية لفيكتور هوغو.', why: 'الكتاب ص 13: «Si le verbe se termine par (re) on supprime le (e) de la fin de l’infinitif» — lire ← lir + ai.' },
@@ -152,7 +152,7 @@ export const fr_1_2: LessonContent = {
           page: 15,
           q: 'Remettez ce dialogue dans l’ordre de 1 à 5. (Voici un extrait d’une interview avec un des participants à la fête de la musique.)',
           tr: 'أعد ترتيب هذا الحوار من 1 إلى 5. (إليك مقتطفاً من مقابلة مع أحد المشاركين في عيد الموسيقى.)',
-          why: 'الكتاب ص 15 (B): «La fête de la musique existe depuis 1981 … Elle a lieu chaque année le 21 juin … Tous ceux qui veulent jouer ou écouter de la musique» + كتاب الأنشطة ص 47 (Joseph، Anthony). الحوار من نموذج أ. أحمد: سؤال تقديم ← جواب ← سؤال تاني ← جواب ← خاتمة.',
+          why: 'النص: مقابلة: سؤال الصحفي «Pourriez-vous nous présenter la fête de la musique ?» أولاً، وجوابه «C’est un événement annuel qui existe depuis 1981…». بعدين السؤال التاني «Et vous, vous participez toujours à cette fête ?» وجوابه «Oui, j’ai l’habitude…»، والخاتمة «Vraiment, cette activité sociale est une vraie occasion…». المعلومات متل الكتاب ص 15: «La fête de la musique existe depuis 1981».',
           steps: [
             P('Pourriez-vous nous présenter la fête de la musique ?', 'presenter', 'pourriez'),
             P('C’est un événement annuel qui existe depuis 1981, tous les gens qui aiment jouer ou écouter de la musique y participent.', '1981', 'evenement annuel'),

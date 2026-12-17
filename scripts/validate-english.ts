@@ -10,7 +10,7 @@ for (const l of ENGLISH_LESSON_LIST) {
       n++
       const tag = `${l.id} q${s.q} #${n}`
       if (!it.page) err(tag, 'no page')
-      if (!it.why || !/^(كتاب الطالب|كتاب الأنشطة|الدليل)/.test(it.why)) if (it.kind !== 'exercise') err(tag, `why: ${(it.why ?? '').slice(0, 40)}`)
+      if (!it.why || !/^(كتاب الطالب|كتاب الأنشطة|الدليل|النص:|دورة \d{4})/.test(it.why)) if (it.kind !== 'exercise') err(tag, `why: ${(it.why ?? '').slice(0, 40)}`)
       if (it.kind === 'mcq') {
         if (it.answer < 0 || it.answer >= it.options.length) err(tag, 'answer out of range')
         if (new Set(it.options).size !== it.options.length) err(tag, 'duplicate options')

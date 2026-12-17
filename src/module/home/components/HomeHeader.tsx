@@ -5,10 +5,11 @@ import { useT } from '@/lib/i18n'
 import { useScrolled } from '@/hooks/use-scrolled'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/module/auth/store/auth-store'
+import UserAvatar from '@/module/account/avatar/UserAvatar'
 
 // Home header like banking apps: no logo.
 // Start of the row: the student's avatar + greeting + first name → opens "My account".
-// No photo from the backend yet: the default avatar (grey silhouette, like Instagram). No sample data.
+// The student's photo (set on «حسابي»); none: the default avatar (grey silhouette, like Instagram).
 // Other side: offline chip and notifications. The grade is no longer switchable here (2026-12-16).
 // Transparent at the top, frosted glass on scroll (header-glass).
 export default function HomeHeader() {
@@ -27,7 +28,7 @@ export default function HomeHeader() {
       <header className={cn('app-header justify-between gap-3 text-foreground', scrolled && 'header-glass')}>
         {/* The student: avatar, greeting and first name */}
         <Link to="/account" className="flex min-w-0 items-center gap-2.5 active:opacity-70">
-          <IconRenderer name="avatar_default" width={40} height={40} aria-hidden className="shrink-0 text-[#c7c7c7] dark:text-[#4d4d4a]" />
+          <UserAvatar size={40} />
           <span className="min-w-0 leading-tight">
             <span className={cn('block text-muted-foreground', first ? 'text-xs' : 'text-[17px] font-black text-foreground')}>{greet}</span>
             {first && <span className="block truncate text-[17px] font-black">{first}</span>}

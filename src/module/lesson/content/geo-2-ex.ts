@@ -29,11 +29,11 @@ const t1a: Figure = {
 /** تمرين 1 (2): (UF) ∥ (EV) */
 const t1b: Figure = {
   points: [
-    { id: 'A', x: 3, y: 4, at: 'n' },
+    { id: 'A', x: 3.5, y: 3.74, at: 'n' },
     { id: 'E', x: 0, y: 0, at: 'sw' },
     { id: 'V', x: 6, y: 0, at: 'se' },
-    { id: 'U', x: 2, y: 2.67, at: 'w' },
-    { id: 'F', x: 4, y: 2.67, at: 'e' },
+    { id: 'U', x: 2.33, y: 2.49, at: 'w' },
+    { id: 'F', x: 4.33, y: 2.49, at: 'e' },
   ],
   segments: [
     { from: 'A', to: 'U' },
@@ -200,11 +200,11 @@ const t4: Figure = {
 /** تمرين 5: شبه منحرف ABCD قاعدتاه [AB] و [CD] وقطراه متقاطعان في O */
 const t5: Figure = {
   points: [
-    { id: 'A', x: 0.2, y: 3, at: 'nw' },
-    { id: 'B', x: 4.2, y: 3, at: 'ne' },
+    { id: 'A', x: -0.33, y: 3.87, at: 'nw' },
+    { id: 'B', x: 3.67, y: 3.87, at: 'ne' },
     { id: 'C', x: 6.67, y: 0, at: 'se' },
     { id: 'D', x: 0, y: 0, at: 'sw' },
-    { id: 'O', x: 2.63, y: 1.88, at: 'n' },
+    { id: 'O', x: 2.29, y: 2.42, at: 'n' },
   ],
   segments: [
     { from: 'A', to: 'B', label: '4' },
@@ -357,11 +357,11 @@ const t10: Figure = {
 
 const t11a: Figure = {
   points: [
-    { id: 'A', x: 2, y: 4.5, at: 'n' },
+    { id: 'A', x: 2.5, y: 3.12, at: 'n' },
     { id: 'E', x: 0, y: 0, at: 'sw' },
     { id: 'D', x: 4, y: 0, at: 'se' },
-    { id: 'C', x: 0.67, y: 1.5, at: 'w' },
-    { id: 'B', x: 3.33, y: 1.5, at: 'e' },
+    { id: 'C', x: 0.83, y: 1.04, at: 'w' },
+    { id: 'B', x: 3.5, y: 1.04, at: 'e' },
   ],
   segments: [
     { from: 'A', to: 'C', label: '4' },
@@ -375,10 +375,10 @@ const t11a: Figure = {
 const t11b: Figure = {
   points: [
     { id: 'A', x: 0, y: 0, at: 's' },
-    { id: 'C', x: -2.2, y: -3, at: 'sw' },
-    { id: 'B', x: 3, y: -3, at: 'se' },
-    { id: 'E', x: 1.1, y: 1.5, at: 'ne' },
-    { id: 'D', x: -1.5, y: 1.5, at: 'nw' },
+    { id: 'C', x: -1.99, y: -3, at: 'sw' },
+    { id: 'B', x: 3.95, y: -3, at: 'se' },
+    { id: 'E', x: 0.99, y: 1.5, at: 'ne' },
+    { id: 'D', x: -1.98, y: 1.5, at: 'nw' },
   ],
   segments: [
     { from: 'A', to: 'C', label: '4' },
@@ -409,10 +409,10 @@ const t11c: Figure = {
 const t11d: Figure = {
   points: [
     { id: 'A', x: 0, y: 0, at: 's' },
-    { id: 'C', x: -3.3, y: -1.2, at: 'sw' },
-    { id: 'B', x: 2.7, y: -1.2, at: 'se' },
-    { id: 'E', x: 2.2, y: 0.8, at: 'ne' },
-    { id: 'D', x: -1.8, y: 0.8, at: 'nw' },
+    { id: 'C', x: -4.24, y: -1.5, at: 'sw' },
+    { id: 'B', x: 1.76, y: -1.5, at: 'se' },
+    { id: 'E', x: 2.83, y: 1, at: 'ne' },
+    { id: 'D', x: -1.17, y: 1, at: 'nw' },
   ],
   segments: [
     { from: 'A', to: 'C', label: 'x' },

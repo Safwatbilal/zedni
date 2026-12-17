@@ -16,7 +16,8 @@ import { AnswerContext, InlineContext, PaperContext, RulesContext } from '@/modu
 import { LESSONS } from '@/module/lesson/content'
 import ExplainSheet from '@/module/lesson/components/explain/ExplainSheet'
 import MathText from '@/module/lesson/components/MathText'
-import { recordAnswer } from '@/module/progress/sync'
+import { newExamId, recordAnswer, recordExam } from '@/module/progress/sync'
+import { itemId } from '@/module/progress/states'
 import { itemMarks } from '@/module/lesson/types'
 
 // /exams/run         نموذج عشوائي بقالب 2026 (اختر 7 من 9 …)
@@ -46,10 +47,16 @@ export function ExamRunner({
   onSave: addAttempt,
   backLabel,
   again,
+  record,
 }: {
   paper: Paper
   back: string
   onSave: (a: Attempt) => void
+  /**
+   * A paper of downloaded content: also sent to the backend as an exam record (subject, units, the exam part numbers
+   * (1 – 12 in religion), in the order of paper.parts). Without it the answers count as practice.
+   */
+  record?: { subjectId: string; units: number[]; partNs: number[] }
   /** نص زر الرجوع بالنتيجة (الافتراضي «العودة إلى الدورات») */
   backLabel?: string
   /** زر «نموذج جديد» بالنتيجة */
@@ -93,6 +100,7 @@ export function ExamRunner({
       if (p.choose !== undefined) sel[pi] = p.questions.map((_, qi) => qi).filter((qi) => picks[key(pi, qi)] !== undefined || solved[key(pi, qi)])
     })
     const end = Date.now()
+    const examId = record ? newExamId() : undefined
     const parts: Attempt['parts'] = []
     const lessons = new Map<string, { got: number; max: number }>()
     paper.parts.forEach((p, pi) => {
@@ -109,7 +117,7 @@ export function ExamRunner({
         if (q.items.length === 1 && (picks[k] !== undefined || solved[k])) {
           const m = itemMarks(item)
           const got = marks[k] ?? 0
-          recordAnswer({ item, lessonId: q.lessons[0], correct: got >= m, score: got, max: m, mode: 'exam' })
+          recordAnswer({ item, lessonId: q.lessons[0], correct: got >= m, score: got, max: m, mode: 'exam', examId })
         }
         q.lessons.forEach((id) => {
           const l = lessons.get(id) ?? { got: 0, max: 0 }
@@ -131,11 +139,26 @@ export function ExamRunner({
       lessons: [...lessons].map(([id, l]) => ({ id, got: Math.round(l.got), max: Math.round(l.max) })),
     }
     addAttempt(a)
+    // Only papers whose questions come from the backend (they have ids): the rest is unknown to the server
+    const itemIds = paper.parts.flatMap((p) => p.questions.flatMap((q) => q.items.map(itemId).filter((x): x is string => !!x)))
+    if (record && examId && itemIds.length)
+      recordExam({
+        id: examId,
+        subjectId: record.subjectId,
+        units: record.units,
+        startedAt,
+        finishedAt: end,
+        timeLimit: paper.minutes ? paper.minutes * 60 : null,
+        score: a.total,
+        max: a.max,
+        parts: parts.map((p, i) => ({ n: record.partNs[i] ?? i + 1, score: p.score, max: p.max })),
+        itemIds,
+      })
     setEarned(marks)
     setChosen(sel)
     setSolving(null)
     setResult(a)
-  }, [paper, picks, solved, earned, startedAt, addAttempt])
+  }, [paper, picks, solved, earned, startedAt, addAttempt, record])
 
   // العدّاد: كل ثانية، ولما يوصل للصفر الورقة بتنسلّم
   useEffect(() => {

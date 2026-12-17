@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import PageHeader from '@/layout/PageHeader'
 import { waLink } from '@/lib/contact'
 import { useT } from '@/lib/i18n'
 import { formatPhone, normalizePhone } from '@/lib/phone'
+import AvatarButton from '@/module/account/avatar/AvatarButton'
+import PhoneInput from '@/module/auth/components/PhoneInput'
 import { weekStats } from '@/module/account/weekly'
 import { useAuthStore } from '@/module/auth/store/auth-store'
 import { daysUntil } from '@/module/home/plan'
@@ -13,17 +15,15 @@ import { useExamDate } from '@/module/home/exam-dates'
 import { useHomeStore, useOwned } from '@/module/home/store'
 import { sortedMistakes, useMistakes } from '@/module/lesson/mistakes'
 import { useProgress } from '@/module/lesson/progress'
+import { useParent } from '@/module/account/parent'
+import { changeGrade, getGrades } from '@/module/account/me'
+import { useLogout } from '@/module/auth/hook'
+import type { Grade } from '@/module/auth/types'
 import { useSyncStatus } from '@/module/progress/sync'
 import { inviteCode } from '@/module/subscribe/invite'
-import { useThemeStore, type Theme } from '@/lib/theme'
+import { DARK_ENABLED, useThemeStore, type Theme } from '@/lib/theme'
 import { useSubscribeSheet } from '@/module/subscribe/store'
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
-/** رقم ولي الأمر للتقرير الأسبوعي (بالجهاز، لحد ما يصير بالحساب ويبعته السيرفر لحاله كل أسبوع) */
-const useParent = create<{ phone: string; setPhone: (p: string) => void }>()(
-  persist((set) => ({ phone: '', setPhone: (phone) => set({ phone }) }), { name: 'zedni:parent' }),
-)
 
 const card = 'rounded-3xl bg-card p-4 shadow-sheet-card'
 const btn =
@@ -33,12 +33,14 @@ const btn =
 export default function Account() {
   const t = useT()
   const phone = useAuthStore((s) => s.phone)
+  const fullName = useAuthStore((s) => s.fullName)
   const grade = useHomeStore((s) => s.grade)
   const sections = useProgress((s) => s.sections)
   const mistakes = sortedMistakes(useMistakes((s) => s.items)).length
   const parent = useParent()
   const showSubscribe = useSubscribeSheet((s) => s.show)
   const [copied, setCopied] = useState(false)
+  const [gradeOpen, setGradeOpen] = useState(false)
   const { theme, setTheme } = useThemeStore()
   const owned = useOwned()
   const subscriptions = useHomeStore((s) => s.subscriptions)
@@ -80,18 +82,19 @@ export default function Account() {
       <div className="flex flex-col gap-4 px-4 pt-5">
         {/* الطالب */}
         <section className={`${card} flex items-center gap-3`}>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-soft text-primary ring-1 ring-soft-edge">
-            <IconRenderer name="user_outlined" width={28} height={28} />
-          </span>
-          <div className="min-w-0 leading-tight">
-            <p className="text-lg font-black">{t(`grades.${grade}`)}</p>
-            {phone && (
-              <p dir="ltr" className="mt-1 text-end text-sm text-ink-3">
-                {formatPhone(phone)}
-              </p>
-            )}
+          {/* Profile photo: tap to add / change / remove, with a crop step */}
+          <AvatarButton size={56} />
+          {/* The name, then the number with its code */}
+          <div className="min-w-0 flex-1 leading-tight">
+            {fullName && <p className="truncate text-lg font-black">{fullName}</p>}
+            {phone && <PhoneLine phone={phone} big={!fullName} />}
           </div>
+          {/* The grade lives on the server (PATCH /me/): changing it changes the content too */}
+          <button type="button" onClick={() => setGradeOpen(true)} className="h-9 shrink-0 rounded-full border border-rule px-3 text-[13px] font-black text-primary active:bg-sheet-card">
+            {t('profile.changeGrade')}
+          </button>
         </section>
+        {gradeOpen && <GradeSheet onClose={() => setGradeOpen(false)} />}
 
         <SyncStatus />
 
@@ -154,21 +157,17 @@ export default function Account() {
             ))}
           </ul>
 
-          <label className="mt-4 block">
-            <span className="text-sm font-bold text-ink-2">{t('report.parentLabel')}</span>
-            <div dir="ltr" className="mt-1.5 flex h-12 items-center gap-2 rounded-2xl border border-rule bg-surface px-4 focus-within:border-primary">
-              <span className="text-sm font-bold text-ink-3">+963</span>
-              <input
-                inputMode="tel"
-                value={parent.phone}
-                onChange={(e) => parent.setPhone(e.target.value)}
-                placeholder="9XX XXX XXX"
-                className="h-full min-w-0 flex-1 bg-transparent text-base font-bold outline-none"
-              />
+          {/* Same country picker as the login: Syria by default (a parent abroad gets the report too) */}
+          <div className="mt-4">
+            <label htmlFor="parent-phone" className="text-sm font-bold text-ink-2">
+              {t('report.parentLabel')}
+            </label>
+            <div className="mt-1.5">
+              <PhoneInput id="parent-phone" autoComplete="off" value={parent.phone} onChange={parent.setPhone} />
             </div>
-          </label>
+          </div>
           <a
-            href={parentLocal ? waLink(report, `963${parentLocal}`) : undefined}
+            href={parentLocal ? waLink(report, parentLocal.slice(1)) : undefined}
             target="_blank"
             rel="noreferrer"
             aria-disabled={!parentLocal}
@@ -209,7 +208,8 @@ export default function Account() {
           </button>
         </section>
 
-        {/* المظهر: فاتح / داكن (نفس student) */}
+        {/* المظهر: فاتح / داكن (نفس student). Hidden while dark mode is off */}
+        {DARK_ENABLED && (
         <section className={`${card} flex items-center gap-3`}>
           <IconRenderer name="palette_outlined" width={24} height={24} className="text-primary" />
           <span className="flex-1 text-[15px] font-black">{t('theme.title')}</span>
@@ -229,9 +229,20 @@ export default function Account() {
             ))}
           </div>
         </section>
+        )}
 
+        <LogoutRow />
       </div>
     </main>
+  )
+}
+
+// The student's number with its code: "+963 995 323 940"
+function PhoneLine({ phone, big }: { phone: string; big: boolean }) {
+  return (
+    <p dir="ltr" className={`truncate text-end whitespace-nowrap tabular-nums ${big ? 'text-lg font-black' : 'mt-1 text-sm text-ink-3'}`}>
+      {formatPhone(phone)}
+    </p>
   )
 }
 
@@ -251,5 +262,121 @@ function SyncStatus() {
         <p className="mt-1 text-sm text-ink-3">{text}</p>
       </div>
     </section>
+  )
+}
+
+// «تسجيل الخروج»: answers not sent yet stay on the phone, tied to the student; say so before they leave
+function LogoutRow() {
+  const t = useT()
+  const waiting = useSyncStatus((s) => s.waiting)
+  const [confirm, setConfirm] = useState(false)
+  return (
+    <section className={card}>
+      <button type="button" onClick={() => setConfirm(true)} className="flex w-full items-center gap-3 text-start">
+        <IconRenderer name="logout_outlined" width={24} height={24} className="shrink-0 text-bad" />
+        <span className="flex-1 text-[15px] font-black text-bad">{t('profile.logout')}</span>
+      </button>
+      {waiting > 0 && <p className="mt-2 text-[13px] font-bold text-ink-3">{t('profile.logoutWaiting', { n: waiting })}</p>}
+      {confirm && <LogoutSheet onClose={() => setConfirm(false)} />}
+    </section>
+  )
+}
+
+// Asks before signing out (only a question, no text): it clears the student's data from this phone (account/clear-student.ts).
+// Backdrop like student's dialogs and drawers: a light tint with a slight blur.
+function LogoutSheet({ onClose }: { onClose: () => void }) {
+  const t = useT()
+  const logout = useLogout()
+  const [busy, setBusy] = useState(false)
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('profile.logoutTitle')}>
+      <button
+        type="button"
+        aria-label={t('profile.logoutCancel')}
+        onClick={() => !busy && onClose()}
+        className="absolute inset-0 animate-[fade-in_0.2s_ease-out] sheet-backdrop"
+      />
+      <div className="relative w-full sheet-panel animate-[sheet-up_0.4s_cubic-bezier(0.2,0.9,0.3,1)] rounded-t-3xl bg-card px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+16px)] text-ink shadow-[0_-6px_24px_rgb(0_0_0/0.08)]">
+        <span className="mx-auto mb-5 block h-1.5 w-12 rounded-full bg-rule" />
+        <div className="flex items-center justify-center gap-2.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-destructive/10 text-destructive">
+            <IconRenderer name="logout_outlined" width={22} height={22} />
+          </span>
+          <h2 className="text-lg font-black">{t('profile.logoutTitle')}</h2>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <button type="button" disabled={busy} onClick={onClose} className="h-12 rounded-2xl border border-rule bg-card text-[15px] font-black text-ink-2 disabled:opacity-50 active:scale-[0.98]">
+            {t('profile.logoutCancel')}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              await logout()
+            }}
+            className="h-12 rounded-2xl bg-destructive text-[15px] font-black text-white disabled:opacity-60 active:scale-[0.98]"
+          >
+            {busy ? t('profile.logoutPending') : t('profile.logout')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// تغيير الصف: published grades from the server; subscriptions belong to their grade, so warn when there are some
+function GradeSheet({ onClose }: { onClose: () => void }) {
+  const t = useT()
+  const current = useHomeStore((s) => s.grade)
+  const subs = useHomeStore((s) => s.subscriptions)
+  const [grades, setGrades] = useState<{ id: Grade; name: string }[] | null>(null)
+  const [pick, setPick] = useState<Grade>(current)
+  const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle')
+  useEffect(() => {
+    getGrades().then(setGrades, () => setGrades([]))
+  }, [])
+  const hasSubs = subs.some((s) => s.grade === current)
+  const save = async () => {
+    if (pick === current) return onClose()
+    setState('saving')
+    try {
+      await changeGrade(pick)
+      onClose()
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('profile.gradeTitle')}>
+      <button type="button" aria-label={t('home.close')} onClick={onClose} className="absolute inset-0 animate-[fade-in_0.2s_ease-out] sheet-backdrop" />
+      <div className="relative w-full sheet-panel animate-[sheet-up_0.4s_cubic-bezier(0.2,0.9,0.3,1)] rounded-t-3xl bg-card px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+16px)] text-ink">
+        <span className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-rule" />
+        <h2 className="text-xl font-black">{t('profile.gradeTitle')}</h2>
+        <div role="radiogroup" className="mt-4 flex flex-col gap-2">
+          {grades === null
+            ? // Loading: the same rows, as placeholders
+              Array.from({ length: 2 }, (_, i) => <span key={i} className="block h-12 animate-pulse rounded-2xl bg-ink/8" />)
+            : grades.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={pick === g.id}
+                  onClick={() => setPick(g.id)}
+                  className={`flex h-12 items-center justify-between rounded-2xl border px-4 text-[15px] font-black ${pick === g.id ? 'border-primary bg-soft text-primary' : 'border-rule'}`}
+                >
+                  {g.name}
+                  {pick === g.id && <IconRenderer name="tick_outlined" width={18} height={18} />}
+                </button>
+              ))}
+        </div>
+        {hasSubs && pick !== current && <p className="mt-3 rounded-2xl bg-soft px-3 py-2.5 text-[13px] leading-6 font-bold text-ink-2 ring-1 ring-soft-edge">{t('profile.gradeWarn', { grade: t(`grades.${current}`) })}</p>}
+        {state === 'failed' && <p className="mt-3 text-[13px] font-bold text-bad">{t('profile.gradeFailed')}</p>}
+        <button type="button" disabled={state === 'saving'} onClick={save} className={`${btn} mt-5`}>
+          {state === 'saving' ? t('profile.gradeSaving') : t('profile.gradeSave')}
+        </button>
+      </div>
+    </div>
   )
 }

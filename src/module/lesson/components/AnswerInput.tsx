@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { DockSlotContext, RevealSlotContext } from './rules-context'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
 import { useT } from '@/lib/i18n'
-import { useSpeech } from '@/lib/speech'
+import { onMicLevel, useSpeech } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import type { Voice } from './voice'
 
@@ -19,7 +19,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  */
 export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: () => void) => ReactNode }) {
   const t = useT()
-  const { listening, error, start, stop, supported } = useSpeech(voice?.lang)
+  const { listening, paused, error, start, stop, supported } = useSpeech(voice?.lang)
   const [spoken, setSpoken] = useState('')
   const [note, setNote] = useState<string | undefined>()
   const [secs, setSecs] = useState(0)
@@ -89,7 +89,8 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
         {on && listening ? (
           // Recording: the timer, then a clear "finish" button. Silence no longer ends it, only this button does
           <span role="status" aria-label={t('answer.listening')} className="flex h-10 items-center gap-2 rounded-full bg-bad-soft ps-3.5 pe-1">
-            <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-bad" />
+            {/* Grey while the recognizer restarts (older phones): the student waits a moment */}
+            <span aria-hidden className={cn('size-2.5 rounded-full', paused ? 'bg-ink-3' : 'animate-pulse bg-bad')} />
             <span className="text-[15px] font-black text-bad tabular-nums" dir="ltr">
               {clock(secs)}
             </span>
@@ -119,8 +120,8 @@ export function VoiceDock({ voice, actions }: { voice?: Voice; actions: (stop: (
         <div role="status" className="mb-2 animate-[pop_0.2s_ease-out] rounded-2xl bg-soft p-3 ring-1 ring-soft-edge">
           <div className="flex items-center gap-2">
             <span aria-hidden className="relative flex size-2.5">
-              <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" />
-              <span className="relative size-2.5 rounded-full bg-primary" />
+              {!paused && <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" />}
+              <span className={cn('relative size-2.5 rounded-full', paused ? 'bg-ink-3' : 'bg-primary')} />
             </span>
             <p className="text-[13px] font-black text-primary">{t('answer.listening')}</p>
             <span className="text-[13px] font-bold text-ink-3 tabular-nums" dir="ltr">
@@ -185,9 +186,36 @@ export function AnswerBox({
   rows?: number
 }) {
   const t = useT()
+  const box = useRef<HTMLDivElement>(null)
+  const area = useRef<HTMLTextAreaElement>(null)
+
+  // While the voice writes here: the newest words stay in view by scrolling inside the box. The page itself never
+  // moves, so the question above stays where it is.
+  useEffect(() => {
+    if (active && area.current) area.current.scrollTop = area.current.scrollHeight
+  }, [value, active])
+
+  // The glow around the box follows the voice (a CSS variable, so no re-render on every level)
+  useEffect(() => {
+    const el = box.current
+    if (!active || !el) return
+    const off = onMicLevel((l) => el.style.setProperty('--lvl', l.toFixed(2)))
+    return () => {
+      off()
+      el.style.setProperty('--lvl', '0')
+    }
+  }, [active])
+
   return (
-    <div className={cn('rounded-2xl border-2 bg-surface p-2 focus-within:border-primary', active ? 'border-primary ring-4 ring-soft-edge' : 'border-ink/15')}>
+    <div
+      ref={box}
+      className={cn(
+        'rounded-2xl border bg-surface p-2 transition-[box-shadow,border-color,background-color] duration-150 ease-out focus-within:border-primary',
+        active ? 'border-primary/40 bg-soft/40 shadow-[0_0_0_calc(1px+var(--lvl,0)*5px)_color-mix(in_oklab,var(--color-primary)_35%,transparent),0_0_calc(6px+var(--lvl,0)*26px)_calc(var(--lvl,0)*8px)_color-mix(in_oklab,var(--color-primary)_22%,transparent)]' : 'border-ink/15',
+      )}
+    >
       <textarea
+        ref={area}
         /* empty: page direction (an empty dir=auto falls to LTR and put the placeholder on the left) */
         dir={value ? 'auto' : undefined}
         value={value}
@@ -196,7 +224,13 @@ export function AnswerBox({
         onFocus={onFocus}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? t('answer.placeholder')}
-        className="min-h-12 w-full resize-none bg-transparent px-1.5 py-1 text-[18px] leading-[1.8] font-bold outline-none placeholder:font-normal placeholder:text-ink-3/70"
+        className={cn(
+          // One fixed size, recording or not: it never grows or shrinks. The long answer box (rows 3) is big;
+          // smaller boxes (rows given) keep their rows. Long text scrolls inside.
+          'w-full resize-none overflow-y-auto bg-transparent px-1.5 py-1 text-[18px] leading-[1.8] font-bold outline-none placeholder:font-normal placeholder:text-ink-3/70',
+          // Two empty lines (2 × 1.8em) under the last line: auto-scroll leaves that space, so words never sit on the edge
+          rows === 3 && 'h-[45dvh] min-h-60 pb-[3.6em]',
+        )}
       />
     </div>
   )

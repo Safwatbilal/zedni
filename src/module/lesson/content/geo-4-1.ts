@@ -858,7 +858,7 @@ export const geo_4_1: LessonContent = {
                   answer: 0,
                   mark: 5,
                   tag: 'sub',
-                  why: 'نصف القطر نصف القطر الكامل.',
+                  why: 'طول نصف القطر يساوي نصف طول القطر: $r = d/2$',
                   explain: { kind: 'lines', lines: ['$r = d/2$', '$r = 20/2 = 10 cm$'] },
                 },
                 {

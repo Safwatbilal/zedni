@@ -35,6 +35,7 @@ export default function Banners() {
   // Real subscriptions only: test mode (VITE_UNLOCK_ALL) opens lessons, it mustn't hide the subscribe ads
   const owned = useHomeStore((s) => s.owned[s.grade]) ?? [];
   const { data } = useAds(grade);
+  const pricing = usePricing(grade);
   const track = useRef<HTMLDivElement>(null);
   const pausedUntil = useRef(0);
   const [active, setActive] = useState(0);
@@ -52,7 +53,8 @@ export default function Banners() {
         ad.target.bundle || !ad.target.subjects?.length
           ? subjects
           : ad.target.subjects;
-      return wanted.some((id) => !owned.includes(id));
+      // ...and from everyone once its subjects are no longer sold (their paper started)
+      return wanted.some((id) => !owned.includes(id) && pricing.forSale(id));
     }
     return true;
   });

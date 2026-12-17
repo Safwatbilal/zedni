@@ -9,7 +9,7 @@ import { useAuthStore } from '@/module/auth/store/auth-store'
 import { useHomeStore } from '@/module/home/store'
 import { getLesson, getManifest, getSubject } from './api'
 import { lessonFlags } from './flags'
-import { buildStructure } from './structure'
+import { buildStructure, structures } from './structure'
 import { contentDb, type SavedSubject, type SubjectMeta } from './db'
 import type { ContentExamPart, ContentLesson, ContentManifest, ManifestSubject } from './types'
 
@@ -135,8 +135,16 @@ const toLesson = ({ unit: _u, n: _n, hash: _h, kind: _k, free: _f, locked: _l, .
 
 async function fetchManifest(force = false): Promise<ContentManifest | undefined> {
   if (!force && useContent.getState().manifest) return useContent.getState().manifest
+  // Content needs a session: before sign-in there is nothing to ask (sign-in calls refreshContent)
+  if (!useAuthStore.getState().accessToken) return
   try {
-    const manifest = await getManifest(grade())
+    const manifest = await getManifest(grade()).catch(async (e) => {
+      // The grade changed on the server (another device, or the profile): take it and ask again once
+      if ((e as { code?: string }).code !== 'content.errors.otherGrade') throw e
+      const { pullMe } = await import('@/module/account/me')
+      await pullMe()
+      return getManifest(grade())
+    })
     useContent.setState({ manifest, online: true })
     return manifest
   } catch (e) {
@@ -197,6 +205,24 @@ export const retryLive = (id: string) =>
     delete live[id]
     return { live, rev: s.rev + 1 }
   })
+
+/**
+ * Sign-out / grade change: every subject leaves the phone (SQLite and memory). The next student, or the new
+ * grade, starts from its own manifest.
+ */
+export async function clearAllContent() {
+  for (const [id, ids] of Object.entries(inLessons)) {
+    for (const l of ids) {
+      delete LESSONS[l]
+      delete lessonFlags[l]
+    }
+    delete inLessons[id]
+    delete structures[id]
+  }
+  const saved = await contentDb.loadAll().catch(() => [] as SavedSubject[])
+  await Promise.all(saved.map((s) => contentDb.removeSubject(s.meta.id).catch(() => undefined)))
+  useContent.setState((s) => ({ saved: {}, live: {}, status: {}, manifest: undefined, rev: s.rev + 1 }))
+}
 
 /**
  * Ask the backend again now: after a code is activated (access → full) or after login. A downloaded subject

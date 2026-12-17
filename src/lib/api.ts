@@ -53,6 +53,9 @@ api.interceptors.request.use(async (cfg) => {
   return cfg
 })
 
+/** 401 { code: 'auth.errors.sessionReplaced' }: this device was logged out by a login on another one. */
+const replaced = (body: unknown) => !!body && typeof body === 'object' && (body as { code?: string }).code === 'auth.errors.sessionReplaced'
+
 /** The refresh endpoint itself answered 401: the only case that ends the session. */
 class SessionExpired extends Error {}
 
@@ -86,7 +89,8 @@ function refreshAccessToken(staleToken: string | null): Promise<string> {
       return data.accessToken
     } catch (e) {
       if (axios.isAxiosError(e) && e.response?.status === 401) {
-        logout()
+        // Another device signed in to this account: say so on the login page
+        logout(replaced(e.response.data) ? 'replaced' : undefined)
         throw new SessionExpired()
       }
       throw e // offline, 5xx, 429: keep the session, the student just retries
@@ -105,8 +109,11 @@ api.interceptors.response.use(undefined, async (failure: AxiosError<ErrorBody>) 
   let error = failure
   const original = error.config as RetryConfig | undefined
 
+  // Single-device login: another device signed in to this account. Every request answers this from then on,
+  // refresh included, so the session ends here (the student's data is cleared on sign-out: account/clear-student.ts).
+  if (error.response?.status === 401 && replaced(error.response.data) && useAuthStore.getState().accessToken) useAuthStore.getState().logout('replaced')
   // Refresh once and retry once. Any other 401 (or the retry's own 401) is passed on, never a logout.
-  if (error.response?.status === 401 && original && !original._retry && !AUTH_ENDPOINT.test(original.url ?? '') && useAuthStore.getState().refreshToken) {
+  else if (error.response?.status === 401 && original && !original._retry && !AUTH_ENDPOINT.test(original.url ?? '') && useAuthStore.getState().refreshToken) {
     original._retry = true
     const sent = String(original.headers.Authorization ?? '').replace(/^Bearer /, '') || null
     try {

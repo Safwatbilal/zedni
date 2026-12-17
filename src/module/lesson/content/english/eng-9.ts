@@ -189,7 +189,7 @@ export const eng_9: LessonContent = {
         { kind: 'mcq', page: 44, mark: 5, q: 'My sister wore a mask …… made her look like Mickey Mouse.', options: ['who', 'which', 'whose', 'where'], answer: 1, why: 'كتاب الأنشطة ص 44: "My sister wore a mask which made her look like Mickey Mouse."', tr: 'ارتدت أختي قناعاً جعلها تبدو مثل ميكي ماوس.' },
         { kind: 'mcq', page: 45, mark: 5, q: 'Martha has a brother …… name is Manuel.', options: ['who', 'whom', 'which', 'whose'], answer: 3, why: 'كتاب الأنشطة ص 45: "Martha has a brother whose name is Manuel."', tr: 'لدى مارثا أخ اسمه مانويل.' },
         // prepositions
-        { kind: 'mcq', page: 57, mark: 5, q: 'Children rejoiced …… this challenge.', options: ['over', 'at', 'on', 'from'], answer: 0, why: 'كتاب الطالب ص 57: "Children rejoiced over this challenge".', tr: 'ابتهج الأطفال بهذا التحدي.' },
+        { kind: 'mcq', page: 57, mark: 5, q: 'Children rejoiced …… this challenge.', options: ['over', 'under', 'on', 'from'], answer: 0, why: 'كتاب الطالب ص 57: "Children rejoiced over this challenge".', tr: 'ابتهج الأطفال بهذا التحدي.' },
         { kind: 'mcq', page: 57, mark: 5, q: 'The teacher picked a paper …… front of all students.', options: ['at', 'on', 'in', 'of'], answer: 2, why: 'كتاب الطالب ص 57: "the teacher picked a paper in front of all students".', tr: 'اختارت المعلمة ورقة أمام جميع الطلاب.' },
         { kind: 'mcq', page: 59, mark: 5, q: 'She heard of a newly graduated doctor who is specialized …… cases like hers.', options: ['on', 'in', 'at', 'for'], answer: 1, why: 'كتاب الطالب ص 59 (الدليل ص 69): "a newly graduated doctor who is specialized in cases like hers".', tr: 'سمعت عن طبيب حديث التخرج متخصص في حالات مثل حالتها.' },
         // irregular verbs

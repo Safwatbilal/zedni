@@ -123,6 +123,8 @@ function PracticeRun({ ps }: { ps: PaperSubject }) {
       entries={entries}
       label={!units.length ? t('sciExam.wholeBook') : units.length === 1 ? t('sciExam.unitN', { n: units[0] }) : t('sciExam.unitsCount', { n: units.length })}
       closeTo={back}
+      // The whole book = every unit
+      record={{ subjectId: ps.id, units: units.length ? units : ps.units.map((u) => u.n) }}
     />
   )
 }

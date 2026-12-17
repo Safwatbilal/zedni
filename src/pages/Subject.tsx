@@ -13,6 +13,7 @@ import { paperSubject } from '@/module/lesson/paper-subjects'
 import PracticeEntryCard from '@/module/lesson/components/PracticeEntryCard'
 import SubscribeStrip from '@/module/subscribe/SubscribeStrip'
 import SubjectExamCards from '@/module/exam/SubjectExamCards'
+import SolutionCard from '@/module/exam/SolutionCard'
 import DownloadCard from '@/module/content/DownloadCard'
 import { useSubjectContent } from '@/module/content/store'
 import { ContentGateBox } from '@/module/content/ContentGate'
@@ -53,6 +54,9 @@ export default function Subject() {
         icon={<IconRenderer name={subject.icon} width={24} height={24} className="text-primary" />}
         action={<InfoButton id={subject.id} tone="light" />}
       />
+
+      {/* After the subject's paper: the official exam with its answers, first, for every student of the grade */}
+      <SolutionCard subject={subject.id} className="mx-4 mt-4" />
 
       {subject.id === 'math' && READY_SUBJECTS[grade]?.includes('math') ? (
         // الدروس كلها ظاهرة؛ قبل الاشتراك مقفلة إلا الدرس الأول (مجاني)، وفوقها سطر «اشترك»

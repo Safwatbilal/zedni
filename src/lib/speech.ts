@@ -1,13 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
-import { SpeechRecognition } from '@capacitor-community/speech-recognition'
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
-// التسميع بالصوت: بالتطبيق (أندرويد) بالبلَغِن، وبالمتصفح (وقت التطوير) بـ Web Speech API.
+// التسميع بالصوت: بالتطبيق (أندرويد) ببلَغِننا ZedniSpeech، وبالمتصفح (وقت التطوير) بـ Web Speech API.
 // اللغة ar-SY (أو اللي بيمرقها السؤال، متل en-US للإنكليزي)، ولو الجهاز ما بيدعمها منرجع لـ ar. النص الجزئي بيطلع لايف، وبيتضاف لآخر النص الموجود
 // (الطالب بيقدر يسكت ويرجع يكبس الميك ويكمّل، وبيقدر يعدّل النص قبل ما يبعت).
 
 const NATIVE = Capacitor.isNativePlatform()
 const LANGS = ['ar-SY', 'ar']
+
+/**
+ * Our Android plugin (android/app/src/main/java/sy/zedni/student/speech). It keeps listening until stop(): one
+ * segmented session on Android 13+, instant restarts that keep every word on older phones. "text" always carries
+ * everything heard in this recording.
+ */
+type NativeSpeech = {
+  available: () => Promise<{ available: boolean; segmented: boolean }>
+  start: (o: { languages: string[] }) => Promise<void>
+  stop: () => Promise<void>
+  addListener(e: 'text', cb: (d: { text: string }) => void): Promise<PluginListenerHandle>
+  addListener(e: 'level', cb: (d: { level: number }) => void): Promise<PluginListenerHandle>
+  addListener(
+    e: 'state',
+    cb: (d: { state: 'listening' | 'restarting' | 'stopped'; error?: 'denied' | 'language' | 'network' | 'failed' }) => void,
+  ): Promise<PluginListenerHandle>
+}
+const ZedniSpeech = registerPlugin<NativeSpeech>('ZedniSpeech')
 
 type WebRecognition = {
   lang: string
@@ -31,139 +48,114 @@ const webCtor = (): WebRecognitionCtor | undefined => {
 /** الصوت متاح بهالجهاز؟ (بالتطبيق منفحص عند أول ضغطة) */
 export const speechSupported = NATIVE || !!webCtor()
 
+/**
+ * Voice loudness 0..1 while the mic is on, for the glow around the answer box. Native sends real loudness; new text
+ * also gives a small bump (the web has no loudness, and some recognizers send none). Falls back to 0 when quiet.
+ */
+const levelSubs = new Set<(l: number) => void>()
+let levelTimer: ReturnType<typeof setTimeout> | undefined
+const setLevel = (l: number) => {
+  levelSubs.forEach((f) => f(l))
+  clearTimeout(levelTimer)
+  if (l > 0) levelTimer = setTimeout(() => setLevel(0), 300)
+}
+export const onMicLevel = (f: (l: number) => void) => {
+  levelSubs.add(f)
+  return () => {
+    levelSubs.delete(f)
+  }
+}
+
 const join = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ')
+
+type SpeechError = 'denied' | 'unavailable' | 'failed'
 
 /**
  * ميك واحد: start(base, onText) بيبلّش يسمع، وكل نتيجة (جزئية أو نهائية) بتوصل كـ base + الكلام.
- * listening = عم يسمع هلق. error = 'denied' (ما في إذن) أو 'unavailable' أو 'failed'.
+ * listening = عم يسمع هلق. paused = المعرّف عم يرجع يشتغل (لحظة، الطالب يستنى). error = 'denied' / 'unavailable' / 'failed'.
  *
- * Keeps listening until stop() (the "finish" button): Android's recognizer ends a session by itself after a
- * short silence, so when it ends without the user asking we start a new one, carrying the text heard so far
- * as its base. listening stays true across those restarts (2026-12-16).
+ * Keeps listening until stop() (the «إنهاء» button). After stop() the recognizer may still hand over its last words:
+ * they still reach onText, so tapping «إنهاء» mid-sentence loses nothing.
  */
 export function useSpeech(langs: string[] = LANGS) {
   const [listening, setListening] = useState(false)
-  const [error, setError] = useState<null | 'denied' | 'unavailable' | 'failed'>(null)
+  const [paused, setPaused] = useState(false)
+  const [error, setError] = useState<null | SpeechError>(null)
   const webRef = useRef<WebRecognition | null>(null)
   const handles = useRef<PluginListenerHandle[]>([])
-  const poll = useRef<ReturnType<typeof setInterval> | null>(null)
   /** The user wants to keep talking: true from start() until stop() */
   const wanted = useRef(false)
-  /** Everything heard so far in this recording (base + every finished session) */
+  /** Everything heard so far in this recording (web: base + every finished session) */
   const text = useRef('')
   const onTextRef = useRef<(t: string) => void>(() => {})
-  /** The language that worked, so restarts don't try the others again */
-  const lang = useRef<string | null>(null)
-  /** Restarts in a row that heard nothing: past a few, the mic is likely broken and we give up */
-  const empty = useRef(0)
-  const restarting = useRef(false)
 
   const cleanup = useCallback(() => {
     handles.current.forEach((h) => h.remove())
     handles.current = []
-    if (poll.current) clearInterval(poll.current)
-    poll.current = null
   }, [])
-
-  const finish = useCallback(
-    (err: null | 'failed' = null) => {
-      wanted.current = false
-      cleanup()
-      setListening(false)
-      if (err) setError(err)
-    },
-    [cleanup],
-  )
 
   const stop = useCallback(() => {
     wanted.current = false
     setListening(false)
-    if (NATIVE) {
-      SpeechRecognition.stop().catch(() => {})
-      cleanup()
-    } else {
-      webRef.current?.stop()
-    }
-  }, [cleanup])
+    setPaused(false)
+    // Native: the listeners stay until the plugin says "stopped", so the last words still arrive
+    if (NATIVE) ZedniSpeech.stop().catch(() => {})
+    else webRef.current?.stop()
+  }, [])
 
   // الشاشة سكّرت وهو عم يسمع
   useEffect(
     () => () => {
       wanted.current = false
       if (NATIVE) {
-        SpeechRecognition.stop().catch(() => {})
+        ZedniSpeech.stop().catch(() => {})
         cleanup()
       } else webRef.current?.abort()
     },
     [cleanup],
   )
 
-  /** One native session; resolves true if the recognizer started */
-  const sessionNative = useCallback(async (): Promise<boolean> => {
-    cleanup()
-    const base = text.current
-    let heard = ''
-    handles.current.push(
-      await SpeechRecognition.addListener('partialResults', (d) => {
-        const m = d.matches?.[0]
-        if (!m) return
-        heard = m
-        onTextRef.current(join(base, m))
-      }),
-    )
-    // The session ended (silence, error or stop): keep what it heard, then go on if the user didn't stop
-    let ended = false
-    const onEnd = () => {
-      if (ended) return
-      ended = true
+  const startNative = useCallback(
+    async (base: string) => {
+      const { available } = await ZedniSpeech.available().catch(() => ({ available: false }))
+      if (!available) return setError('unavailable')
       cleanup()
-      text.current = join(base, heard)
-      if (!wanted.current) return setListening(false)
-      empty.current = heard ? 0 : empty.current + 1
-      if (empty.current > 20) return finish('failed')
-      if (restarting.current) return
-      restarting.current = true
-      setTimeout(() => {
-        restarting.current = false
-        if (wanted.current) sessionNative().then((ok) => ok || finish('failed'))
-      }, 250)
-    }
-    handles.current.push(await SpeechRecognition.addListener('listeningState', (d) => d.status === 'stopped' && onEnd()))
-    const tryLangs = lang.current ? [lang.current] : langs
-    for (const language of tryLangs) {
+      handles.current.push(
+        await ZedniSpeech.addListener('text', (d) => {
+          setLevel(0.5)
+          onTextRef.current(join(base, d.text))
+        }),
+      )
+      handles.current.push(await ZedniSpeech.addListener('level', (d) => setLevel(d.level)))
+      handles.current.push(
+        await ZedniSpeech.addListener('state', (d) => {
+          if (d.state === 'restarting') return setPaused(true)
+          if (d.state === 'listening') return setPaused(false)
+          // stopped: by «إنهاء» or because it could not go on
+          cleanup()
+          setLevel(0)
+          wanted.current = false
+          setListening(false)
+          setPaused(false)
+          if (d.error === 'denied') setError('denied')
+          else if (d.error === 'language') setError('unavailable')
+          else if (d.error) setError('failed')
+        }),
+      )
+      wanted.current = true
+      setListening(true)
       try {
-        await SpeechRecognition.start({ language, partialResults: true, popup: false, maxResults: 1 })
-        lang.current = language
-        // البلَغِن ما بيبعت «stopped» إذا صار خطأ (متل «ما سمعت شي»): منسأله كل شوي
-        poll.current = setInterval(async () => {
-          const { listening: on } = await SpeechRecognition.isListening().catch(() => ({ listening: false }))
-          if (!on) onEnd()
-        }, 800)
-        return true
-      } catch {
-        // اللغة مو مدعومة (أو ما سمع شي وطلع خطأ فوراً): منجرّب اللي بعدها
+        await ZedniSpeech.start({ languages: langs })
+      } catch (e) {
+        cleanup()
+        wanted.current = false
+        setListening(false)
+        const code = (e as { code?: string }).code
+        setError(code === 'denied' ? 'denied' : code === 'unavailable' ? 'unavailable' : 'failed')
       }
-    }
-    // A restart that failed at once (e.g. "no match"): count it as an empty session and try again
-    if (lang.current && wanted.current) {
-      onEnd()
-      return true
-    }
-    cleanup()
-    return false
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cleanup, finish, langs])
-
-  const startNative = useCallback(async () => {
-    const { available } = await SpeechRecognition.available().catch(() => ({ available: false }))
-    if (!available) return setError('unavailable')
-    let perm = await SpeechRecognition.checkPermissions()
-    if (perm.speechRecognition !== 'granted') perm = await SpeechRecognition.requestPermissions()
-    if (perm.speechRecognition !== 'granted') return setError('denied')
-    wanted.current = true
-    setListening(true)
-    if (!(await sessionNative())) finish('failed')
-  }, [sessionNative, finish])
+    },
+    [cleanup, langs],
+  )
 
   const startWeb = useCallback(() => {
     wanted.current = true
@@ -171,7 +163,8 @@ export function useSpeech(langs: string[] = LANGS) {
     const listen = (langIndex: number) => {
       const Ctor = webCtor()
       if (!Ctor) {
-        finish()
+        wanted.current = false
+        setListening(false)
         return setError('unavailable')
       }
       const rec = new Ctor()
@@ -185,6 +178,7 @@ export function useSpeech(langs: string[] = LANGS) {
         let t = ''
         for (let i = 0; i < e.results.length; i++) t += `${e.results[i][0].transcript} `
         heard = t
+        setLevel(0.6)
         onTextRef.current(join(base, t))
       }
       rec.onerror = (e) => {
@@ -197,7 +191,7 @@ export function useSpeech(langs: string[] = LANGS) {
         wanted.current = false
         setError(e.error === 'not-allowed' ? 'denied' : 'failed')
       }
-      // Chrome ends a session after a while too: same as native, go on until the user stops
+      // Chrome ends a session after a while too: go on until the user stops
       rec.onend = () => {
         text.current = join(base, heard)
         if (wanted.current) listen(langIndex)
@@ -207,19 +201,19 @@ export function useSpeech(langs: string[] = LANGS) {
     }
     setListening(true)
     listen(0)
-  }, [langs, finish])
+  }, [langs])
 
   const start = useCallback(
     (base: string, onText: (t: string) => void) => {
       setError(null)
+      setPaused(false)
       text.current = base
       onTextRef.current = onText
-      empty.current = 0
-      if (NATIVE) startNative().catch(() => finish('failed'))
+      if (NATIVE) startNative(base).catch(() => setError('failed'))
       else startWeb()
     },
-    [startNative, startWeb, finish],
+    [startNative, startWeb],
   )
 
-  return { listening, error, start, stop, supported: speechSupported }
+  return { listening, paused, error, start, stop, supported: speechSupported }
 }

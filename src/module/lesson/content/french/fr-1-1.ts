@@ -280,7 +280,7 @@ export const fr_1_1: LessonContent = {
         {
           kind: 'case',
           page: 6,
-          why: 'الكتاب ص 6 (النص المسموع ص 90) — الأجوبة من أسئلة النقاش بالدليل ص 17.',
+          why: 'الكتاب ص 6 (النص المسموع ص 90): 1) «Demain c’est le dernier vendredi du mai» — الحفلة آخر جمعة من أيار. 2) «elle est organisée dans le parc du quartier». 3) «chacun va apporter quelque chose à boire et à manger». 4) «L’association « Paris d’Amis » a créé cette fête».',
           q: VOISINS,
           tr: VOISINS_TR,
           trOwn: true,
@@ -294,7 +294,7 @@ export const fr_1_1: LessonContent = {
         {
           kind: 'case',
           page: 10,
-          why: 'الكتاب ص 10 – 11: الوثيقتان 3 و 5، وجداول C و D (الدليل ص 23 – 25، مصحّحة على نص الكتاب: 6 juin و 5 mai).',
+          why: 'الكتاب ص 10: 1) الكرت موقَّع «Sally et Damien» وموجَّه إلى «Chers voisins … pour fêter la crémaillère». 2) «Le 6 juin · À partir de 21 heures · Rendez-vous au 112, Rue Du Parc 34 000 Lyon» (بيتهم الجديد: «dans notre nouvelle maison»). 3) «L’Institut Français vous invite à une soirée musicale à l’occasion de la semaine culturelle française». 4) الشرط: «Venez nombreux et élégants !».',
           q: DOCS_B,
           tr: DOCS_B_TR,
           trOwn: true,
@@ -308,7 +308,7 @@ export const fr_1_1: LessonContent = {
         {
           kind: 'case',
           page: 6,
-          why: 'كتاب الأنشطة ص 6: «Kermesse et fêtes de fin d’année».',
+          why: 'كتاب الأنشطة ص 6: 1) «Chaque année au mois de juin, on fait la fête !». 2) «une fête en plein air, dans la cour de l’école». 3) «organisée par les parents avec l’aide des enseignants». 4) «Elle est faite pour permettre aux élèves de participer à la colonie de vacances.»',
           q: KERMESSE,
           tr: KERMESSE_TR,
           trOwn: true,
@@ -322,7 +322,7 @@ export const fr_1_1: LessonContent = {
         {
           kind: 'case',
           page: 17,
-          why: 'الكتاب ص 17: Goûter à la lecture «Joyeux Noël !» (الدليل ص 36).',
+          why: 'الكتاب ص 17: 1) الشخصيات «Gaston, Simon et Marion». 2) «Gaston désire un ballon, Simon, un avion et Marion un violon». 3) «ont écrit au Père Noël … pour lui demander le jouet qu’ils préfèrent». 4) «la cheminée devant laquelle ils ont aligné leurs chaussures».',
           q: NOEL,
           tr: NOEL_TR,
           trOwn: true,

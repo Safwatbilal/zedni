@@ -11,6 +11,8 @@ export default function SubscribeStrip({ subject }: { subject: SubjectId }) {
   const t = useT()
   const show = useSubscribeSheet((s) => s.show)
   const pricing = usePricing(useHomeStore((s) => s.grade))
+  // Its paper started: no longer sold
+  if (!pricing.forSale(subject)) return null
   return (
     <button
       type="button"

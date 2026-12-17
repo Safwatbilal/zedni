@@ -297,7 +297,7 @@ export const fr_6_1: LessonContent = {
         {
           kind: 'case',
           page: 80,
-          why: 'الكتاب ص 80: نص «Les énergies alternatives» — الأجوبة من النص وأسئلة الأستاذ بالدليل (ص 145 – 146).',
+          why: 'الكتاب ص 80: 1) العنوان «Les énergies alternatives». 2) بالآخر «Publié Par l’écologiste Guillaume Dumazet». 3) «Le recours aux énergies alternatives vise à réduire l’exploitation des ressources fossiles». 4) «adopter des projets chers à mettre en œuvre et elles ne peuvent pas satisfaire la demande énergétique».',
           q: T_ENERGIES,
           tr: TR_ENERGIES,
           trOwn: true,
@@ -311,7 +311,7 @@ export const fr_6_1: LessonContent = {
         {
           kind: 'case',
           page: 92,
-          why: 'الكتاب ص 92: نص الاستماع «RadioFrance» — الأجوبة من النص وجدول التحليل بالدليل (ص 139): problème، cause، conséquence، solution.',
+          why: 'الكتاب ص 92 (نص الاستماع، تمارين ص 76 – 77): 1) «En Inde, on souffre du manque d’eau». 2) «parce qu’il y a une consommation superflue des nappes phréatiques». 3) «Le gouvernement est obligé de puiser l’eau des rivières régionales ce qui prive les grandes régions d’eau». 4) «À mon avis, il faut sensibiliser la population à l’importance de l’eau».',
           q: T_RADIO,
           tr: TR_RADIO,
           trOwn: true,
@@ -325,7 +325,7 @@ export const fr_6_1: LessonContent = {
         {
           kind: 'case',
           page: 41,
-          why: 'كتاب الأنشطة ص 41 – 42: نص «La planète a besoin de vous !» — الأجوبة من التمرين 5 و6 (الدليل ص 149).',
+          why: 'كتاب الأنشطة ص 41: 1) «notre planète est menacée de la pollution de l’air». 2) «à cause de l’impact négatif des activités humaines». 3) «il provoque des maladies respiratoires». 4) الإجراءات: «Diminuer notre consommation des ressources de la planète. – Mettre en œuvre des projets écologiques. – Employer des voitures électriques… – Recycler et réutiliser tout.»',
           q: T_PLANETE,
           tr: TR_PLANETE,
           trOwn: true,
@@ -349,7 +349,7 @@ export const fr_6_1: LessonContent = {
         {
           kind: 'case',
           page: 87,
-          why: 'الكتاب ص 87: Goûter à la lecture «La planète de l’avenir» — الأجوبة من الدليل (ص 158).',
+          why: 'الكتاب ص 87: 1) نص بأبيات وقوافي (poubelle / belle، rue / nature) = poème. 2) الأبيات كلها عن النظافة: «Jeter dans une poubelle / C’est rendre la planète plus belle»، «Alors la planète sera nettoyée». 3) التوقيع بالآخر «Les élèves de cinquième». 4) القصيدة 14 سطر (vers) من «Jeter dans une poubelle» لـ «Pour les prochaines années».',
           q: T_POEME,
           tr: TR_POEME,
           trOwn: true,

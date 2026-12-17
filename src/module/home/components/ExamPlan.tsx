@@ -110,12 +110,13 @@ function Digits({ value, pad, className }: { value: number; pad: number; classNa
 }
 
 // One digit: when it changes the old one slides up and out and the new one comes up from below.
-// Fixed width so the row doesn't jump when a 1 turns into an 8.
+// Fixed width so the row doesn't jump when a 1 turns into an 8. Clipped top/bottom only (the roll):
+// sideways the black digits are wider than the slot, and clipping there cut their edges off.
 const RollDigit = memo(function RollDigit({ d }: { d: string }) {
   const [state, setState] = useState({ cur: d, prev: null as string | null, n: 0 })
   if (state.cur !== d) setState({ cur: d, prev: state.cur, n: state.n + 1 })
   return (
-    <span className="relative inline-block h-[1.15em] w-[0.64em] overflow-hidden text-center">
+    <span className="relative inline-block h-[1.15em] w-[0.66em] overflow-x-visible overflow-y-clip text-center">
       {state.prev !== null && (
         <span key={`p${state.n}`} aria-hidden className="roll-out absolute inset-x-0 top-0">
           {state.prev}

@@ -37,7 +37,7 @@ function VerifyForm({ phone }: { phone: string }) {
   const verify = useVerifyOtpMutation({ onError })
   const resend = useResendOtpMutation({ onError, onSuccess: () => form.reset({ code: '' }) })
 
-  // Six digits in (typed, pasted or from the clipboard) → check right away, no tap on «تأكيد».
+  // Six digits pasted, autofilled or from the clipboard → check right away, no tap on «تأكيد» (typed by hand → the student taps it).
   // The same code is sent once: after a wrong one the student edits it, or taps «تأكيد» to retry.
   const lastSent = useRef<string | null>(null)
   const submit = form.handleSubmit(({ code }) => {
@@ -77,9 +77,10 @@ function VerifyForm({ phone }: { phone: string }) {
                 <FormControl>
                   <OtpInput
                     {...field}
-                    onChange={(code) => {
+                    onChange={(code, how) => {
                       field.onChange(code)
-                      autoSubmit(code)
+                      // Only a code that came in one go (paste, autofill) goes by itself; typed digit by digit, the student taps «تأكيد»
+                      if (how === 'filled') autoSubmit(code)
                     }}
                   />
                 </FormControl>

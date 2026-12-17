@@ -6,7 +6,10 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { QueryProvider } from './components/provider/QueryClientProvider'
+import { Toaster } from './components/ui/toast'
 import { LocaleProvider } from './lib/i18n'
+import { startClearOnSignOut } from './module/account/clear-student'
+import { startMeSync } from './module/account/me'
 import { initContent } from './module/content/store'
 import { startSync } from './module/progress/sync'
 import { startSubscriptionsSync } from './module/subscribe/subscriptions'
@@ -20,13 +23,17 @@ import './lib/theme'
 void Promise.race([initContent(), new Promise((r) => setTimeout(r, 3000))]).then(() => {
 startSync()
 startSubscriptionsSync()
+startMeSync()
+startClearOnSignOut()
 startSubscribeLinks()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <QueryProvider>
         <LocaleProvider>
-          <App />
+          <Toaster>
+            <App />
+          </Toaster>
         </LocaleProvider>
       </QueryProvider>
     </BrowserRouter>

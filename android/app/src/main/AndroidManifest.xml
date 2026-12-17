@@ -56,7 +56,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- التسميع بالصوت (@capacitor-community/speech-recognition) -->
+    <!-- التسميع بالصوت (بلَغِننا ZedniSpeech) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- أندرويد 11+: لازم نعلن خدمة التعرّف على الكلام لنقدر نوصلها -->

@@ -281,7 +281,7 @@ export const fr_4_1: LessonContent = {
         {
           kind: 'case',
           page: 52,
-          why: 'الكتاب ص 52: «Le monde des nouvelles technologies». الجواب جملة من النص.',
+          why: 'الكتاب ص 52: 1) العنوان «Le monde des nouvelles technologies» والمصدر بالآخر «POP magazine, nº166 Octobre 2011». 2) «Le téléphone portable est donc dans toutes les poches, que ce soient celles des adultes ou des adolescents». 3) «Au départ, un « portable » sert à téléphoner et à envoyer des textos ou SMS». 4) «beaucoup d’adolescents qui ont accès à Internet en toute liberté et sans contrôle, et cela pose un grand problème. C’est pourquoi les parents doivent…».',
           q: T_MONDE,
           tr: TR_MONDE,
           trOwn: true,
@@ -295,7 +295,7 @@ export const fr_4_1: LessonContent = {
         {
           kind: 'case',
           page: 49,
-          why: 'الكتاب ص 48 – 49: نص الاستماع «Radio Star FM» (التفريغ ص 91)، والسؤال الأول من Je prévois ص 48.',
+          why: 'الكتاب ص 91 (نص الاستماع، تمارين ص 48 – 49): 1) «Bonjour, ici Radio « Star FM »». 2) «Nous avons avec nous Mme Dupont, ingénieur, et M. Legrand, professeur». 3) Mme Dupont: «C’est aller chercher l’information quand j’en ai besoin. Les outils technologiques enrichissent nos sources d’information». 4) M. Legrand: «il faut avoir des pauses sociales … prendre un café avec les amis ou faire un tour dans un parc».',
           q: T_RADIO,
           tr: TR_RADIO,
           trOwn: true,
@@ -309,7 +309,7 @@ export const fr_4_1: LessonContent = {
         {
           kind: 'case',
           page: 27,
-          why: 'كتاب الأنشطة ص 27: «La tablette». الجواب جملة من النص.',
+          why: 'كتاب الأنشطة ص 27: 1) المصدر بالآخر «www.vietechno.com» (موقع إنترنت). 2) «il vous permet de naviguer sur Internet et de télécharger beaucoup d’applications. Avec cet outil, vous pouvez travailler, jouer ou regarder des vidéos». 3) «chez vous ou à l’extérieur». 4) «la tablette a un écran tactile et séparé du clavier, ce qui la fait, à la fois, un ordinateur et un téléphone mobile».',
           q: T_TABLETTE,
           tr: TR_TABLETTE,
           trOwn: true,
@@ -323,7 +323,7 @@ export const fr_4_1: LessonContent = {
         {
           kind: 'case',
           page: 59,
-          why: 'الكتاب ص 59: Goûter à la lecture — الأسئلة والأجوبة من دليل المعلم ص 107، والرابع جملة من النص.',
+          why: 'الكتاب ص 59: 1) بالآخر «Fable grecque « ÉSOPE »» — حكاية (fable) بأبيات. 2) الحكاية بين «Un aigle» و«Une corneille». 3) المؤلف «ÉSOPE». 4) «Une corneille lui conseilla de s’envoler le plus haut possible et de laisser tomber l’huître pour la casser.»',
           q: T_FABLE,
           tr: TR_FABLE,
           trOwn: true,

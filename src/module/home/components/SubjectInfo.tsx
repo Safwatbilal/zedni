@@ -69,7 +69,7 @@ export default function SubjectInfoSheet() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sheet-wrap" role="dialog" aria-modal="true" aria-label={t('home.intro.info')}>
-      <button type="button" aria-label={t('home.close')} onClick={close} className="absolute inset-0 animate-[fade-in_0.2s_ease-out] bg-black/40" />
+      <button type="button" aria-label={t('home.close')} onClick={close} className="absolute inset-0 animate-[fade-in_0.2s_ease-out] sheet-backdrop" />
       <div className="relative max-h-[92dvh] w-full sheet-panel animate-[sheet-up_0.4s_cubic-bezier(0.2,0.9,0.3,1)] overflow-y-auto rounded-t-3xl bg-card px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] text-ink">
         <span className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-rule" />
 

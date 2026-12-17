@@ -42,7 +42,10 @@ export default function SubjectIntro({ subject }: { subject: Subject }) {
         <p className="text-xs text-ink-3">{t('home.intro.priceLabel')}</p>
         <Price line={pricing.subject(subject.id)} className="flex text-xl font-black" />
       </div>
-      {ready ? (
+      {ready && !pricing.forSale(subject.id) ? (
+        // Its paper started: no longer sold
+        <span className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-sheet-card px-5 text-sm font-black text-ink-3">{t('subscribe.closedChip')}</span>
+      ) : ready ? (
         <button
           type="button"
           onClick={() => showSubscribe({ subjects: [subject.id] })}

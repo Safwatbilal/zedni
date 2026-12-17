@@ -105,12 +105,12 @@ export const fr_3_1: LessonContent = {
             {
               q: VF_Q,
               steps: [
-                { q: 'Dans le document, il s’agit d’un texte descriptif.', choices: VF, answer: 0, mark: 10, tr: 'في المستند، يتعلق الأمر بنص وصفي.', why: 'الكتاب ص 38 – 39: في الترويسة «Descriptif»، و«Le texte sert à décrire un livre.» (ص 39 B2) — النص بيوصف رواية.' },
-                { q: 'Le texte est publié dans une revue.', choices: VF, answer: 1, mark: 10, tr: 'النص منشور في مجلة.', why: 'الكتاب ص 39 B1: Faux — النص منشور على موقع: «www.notrebibliothèque.com — Bibliothèque Numérique».' },
-                { q: 'Selon le texte, l’auteur a utilisé les dessins pour simplifier ses idées.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، استخدم المؤلف الرسوم لتبسيط أفكاره.', why: 'الكتاب ص 38: «Les dessins participent à la simplicité du style.» (ص 39 D2: Vrai).' },
-                { q: 'Le Petit Prince est une œuvre scientifique.', choices: VF, answer: 1, mark: 10, tr: '«الأمير الصغير» عمل علمي.', why: 'الكتاب ص 39 D3: Faux — «Le Petit Prince est une œuvre littéraire».' },
-                { q: 'D’après le texte, Le Petit Prince a des adaptations au cinéma.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، لـ«الأمير الصغير» اقتباسات في السينما.', why: 'الكتاب ص 38: «Il était aussi l’objet de plusieurs adaptations sur le grand écran» — le grand écran = le cinéma.' },
-                { q: 'Selon le texte, Le Petit Prince a deux versions.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، لـ«الأمير الصغير» نسختان.', why: 'الكتاب ص 38: «en version anglaise à New York en 1943, et aussi en version française à Paris en 1945».' },
+                { q: 'Dans le document, il s’agit d’un texte descriptif.', choices: VF, answer: 0, mark: 10, tr: 'في المستند، يتعلق الأمر بنص وصفي.', why: 'دورة 2026، النص: بالترويسة «Résumé · Copie complète · Descriptif»، والنص كلو بيوصف رواية (عنوانها، كاتبها، نشرها، أسلوبها). متل الكتاب ص 39 B2: «Le texte sert à décrire un livre.» = Vrai.' },
+                { q: 'Le texte est publié dans une revue.', choices: VF, answer: 1, mark: 10, tr: 'النص منشور في مجلة.', why: 'دورة 2026، النص: Faux — النص منشور على موقع إنترنت: «www.notrebibliothèque.com — Bibliothèque Numérique»، مو بمجلة (متل الكتاب ص 39 B1).' },
+                { q: 'Selon le texte, l’auteur a utilisé les dessins pour simplifier ses idées.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، استخدم المؤلف الرسوم لتبسيط أفكاره.', why: 'دورة 2026، النص: «Les dessins participent à la simplicité du style.» — الرسوم بتبسّط الأسلوب، يعني Vrai (متل الكتاب ص 39 D2).' },
+                { q: 'Le Petit Prince est une œuvre scientifique.', choices: VF, answer: 1, mark: 10, tr: '«الأمير الصغير» عمل علمي.', why: 'دورة 2026، النص: Faux — «Le Petit Prince est une œuvre littéraire d’Antoine de Saint-Exupéry.» أدبي مو علمي (متل الكتاب ص 39 D3).' },
+                { q: 'D’après le texte, Le Petit Prince a des adaptations au cinéma.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، لـ«الأمير الصغير» اقتباسات في السينما.', why: 'دورة 2026، النص: «Il était aussi l’objet de plusieurs adaptations sur le grand écran, puis à la télévision.» — le grand écran = السينما، يعني Vrai.' },
+                { q: 'Selon le texte, Le Petit Prince a deux versions.', choices: VF, answer: 0, mark: 10, tr: 'حسب النص، لـ«الأمير الصغير» نسختان.', why: 'دورة 2026، النص: «Publié, en version anglaise à New York en 1943, et aussi en version française à Paris en 1945» — نسختين: إنكليزية وفرنسية، يعني Vrai.' },
               ],
             },
           ],
@@ -239,7 +239,7 @@ export const fr_3_1: LessonContent = {
             {
               q: SENS_Q,
               steps: [
-                { q: 'Une légende = ……', choices: ['une histoire courte', 'une personne très importante', 'un prix de cinéma', 'une chanson'], answer: 1, mark: 10, tr: 'أسطورة = ……', why: 'الكتاب ص 34 (Vocabulaire): «Une légende : ici, une personne ou une création très importante».' },
+                { q: 'Une légende = ……', choices: ['une émission de radio', 'une personne très importante', 'un prix de cinéma', 'une chanson'], answer: 1, mark: 10, tr: 'أسطورة = ……', why: 'الكتاب ص 34 (Vocabulaire): «Une légende : ici, une personne ou une création très importante».' },
                 { q: 'Auteur = ……', choices: ['lecteur', 'acteur', 'inventeur', 'chanteur'], answer: 2, mark: 10, tr: 'مؤلّف = ……', why: 'الكتاب ص 34 (Vocabulaire): «Auteur : ici, inventeur».' },
                 { q: 'Compositeur = ……', choices: ['peintre', 'musicien', 'écrivain', 'journaliste'], answer: 1, mark: 10, tr: 'ملحّن = ……', why: 'الكتاب ص 34 (Vocabulaire): «Compositeur : musicien».' },
                 { q: 'Carrière = ……', choices: ['vie familiale', 'vie scolaire', 'vie sportive', 'vie professionnelle'], answer: 3, mark: 10, tr: 'مسيرة مهنية = ……', why: 'الكتاب ص 34 (Vocabulaire): «Carrière : vie professionnelle».' },
@@ -280,7 +280,7 @@ export const fr_3_1: LessonContent = {
           kind: 'case',
           page: 38,
           exam: { year: 2026 },
-          why: 'الكتاب ص 38: نص «Le Petit Prince» — أسئلة دورة 2026 (10 – 13) وأجوبتها من السلّم.',
+          why: 'دورة 2026، النص: 1) «Le Petit Prince est une œuvre littéraire d’Antoine de Saint-Exupéry». 2) «plusieurs adaptations sur le grand écran, puis à la télévision». 3) «Le style de ce roman est simple parce qu’il est conçu pour être compris de la part des enfants». 4) «Publié, en version anglaise à New York en 1943».',
           q: PP_EXAM,
           tr: PP_EXAM_TR,
           trOwn: true,
@@ -294,7 +294,7 @@ export const fr_3_1: LessonContent = {
         {
           kind: 'case',
           page: 34,
-          why: 'الكتاب ص 34 – 35: émission radio sur William Hanna (نص الاستماع ص 90 – 91، fiche d’identité ص 35 C).',
+          why: 'الكتاب ص 90 – 91 (نص الاستماع، تمارين ص 34 – 35): 1) و 2) «William Denby Hanna … est un producteur et auteur américain d’origine syrienne». 3) «il a commencé sa carrière dans les films d’animation à Hollywood». 4) «fondent leur propre maison de production, Hanna-Barbera».',
           q: HANNA,
           tr: HANNA_TR,
           trOwn: true,
@@ -308,7 +308,7 @@ export const fr_3_1: LessonContent = {
         {
           kind: 'case',
           page: 19,
-          why: 'كتاب الأنشطة ص 19: «Suheil ARAFA» (التفريغ كتاب الأنشطة ص 47).',
+          why: 'كتاب الأنشطة ص 47 (تفريغ الاستماع ص 19): 1) «C’est le compositeur syrien Suheil ARAFA». 2) «il a commencé sa carrière comme compositeur des chansons pour les grands chanteurs arabes». 3) «il a composé les pistes musicales de nombreux films». 4) «Ensuite, il est devenu chef d’orchestre de la télévision syrienne».',
           q: ARAFA,
           tr: ARAFA_TR,
           trOwn: true,
@@ -322,7 +322,7 @@ export const fr_3_1: LessonContent = {
         {
           kind: 'case',
           page: 45,
-          why: 'الكتاب ص 45: Goûter à la lecture «Acheter du temps» (الأجوبة من الدليل ص 82 ومن النص).',
+          why: 'الكتاب ص 45: 1) القصة بين «le père» و«son fils de 5 ans». 2) «Je gagne 3000 L.S. par heure». 3) «Puis-je acheter une heure de ton temps papa ?». 4) الولد بدو يتعشى مع أبوه، والأب «le cœur brisé … lui a demandé pardon»: الدرس = أهمية قضاء وقت أكثر مع العائلة (الدليل ص 82).',
           q: TEMPS,
           tr: TEMPS_TR,
           trOwn: true,

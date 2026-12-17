@@ -2,6 +2,7 @@ import { useContext, useRef, useState, type PointerEvent, type ReactNode } from 
 import { ownSource, realWhy } from '../../why'
 import { createPortal } from 'react-dom'
 import { IconRenderer } from '@/assets/icons/iconRenderer'
+import { useDismissKeyboard } from '@/hooks/use-dismiss-keyboard'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { Explain } from '../../types'
@@ -32,6 +33,8 @@ export default function ExplainSheet({
   onClose: () => void
 }) {
   const t = useT()
+  // As a drawer over the answer box: close the keyboard so the drawer isn't hidden behind it
+  useDismissKeyboard(!inline)
   // حالياً بلا أرقام صفحات: «السبب» اللي هو بس مرجع صفحة ما بيطلع
   // the why names its own source (another book, an exam text): no «من الكتاب · ص N» badge
   if (ownSource(why)) page = undefined
@@ -98,7 +101,7 @@ export default function ExplainSheet({
         type="button"
         aria-label={t('home.close')}
         onClick={onClose}
-        className="absolute inset-0 animate-[fade-in_0.3s_ease-out] bg-black/40"
+        className="absolute inset-0 animate-[fade-in_0.3s_ease-out] sheet-backdrop"
       />
       <div
         className={cn(

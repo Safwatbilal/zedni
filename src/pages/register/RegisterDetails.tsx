@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/module/auth/store/auth-store'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -37,6 +38,12 @@ function DetailsForm({ verificationToken }: { verificationToken: string }) {
     onError: (e) => {
       // Verification expired → back to the phone step
       if ((e as { code?: string }).code === 'auth.errors.verificationExpired') navigate(useRegisterStore.getState().from, { replace: true })
+      // Another device registered this number at the same moment: log in instead (the login page says why)
+      if ((e as { code?: string }).code === 'auth.errors.accountExists') {
+        useRegisterStore.getState().reset()
+        useAuthStore.setState({ notice: 'accountExists' })
+        return navigate('/auth/login', { replace: true })
+      }
       onError(e)
     },
   })

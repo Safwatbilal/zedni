@@ -126,7 +126,7 @@ export const fr_6_2: LessonContent = {
           page: 48,
           q: 'Remettez ce texte dans l’ordre de 1 à 5 :\nVoici un extrait d’une présentation d’un problème écologique.',
           tr: 'أعد ترتيب هذا النص من 1 إلى 5: إليك مقتطفاً من عرض لمشكلة بيئية.',
-          why: 'كتاب الأنشطة ص 48 (نص «Vivons vert»: Pauline و Line) والكتاب ص 92 — تمرين من نماذج الأستاذ، الترتيب b – d – a – c – e: كل مقطع بيكمّل الجملة اللي قبله («Vous savez que notre …» ← «planète souffre…»، «et faire …» ← «des campagnes…»، «il ne faut pas…» ← «jeter les déchets…»).',
+          why: 'النص: بيبلش بالتحية «Chers auditeurs…» وبعدها «Donc, je vais vous donner des conseils…». كل سطر بعدها بيكمّل الجملة المقطوعة قبلو: «Vous savez que notre …» ← «planète souffre du manque d’eau…»، «et faire …» ← «des campagnes pour sensibiliser…»، «il ne faut pas…» ← «jeter les déchets dans les cours d’eau…». الأفكار متل نص الاستماع بكتاب الأنشطة ص 48 (Pauline و Line).',
           steps: [
             P('Chers auditeurs tout le monde s’intéresse aujourd’hui à la protection de notre planète. Mais on ne sait ce qu’on doit faire.', 'chers auditeurs', 'protection'),
             P('Donc, je vais vous donner des conseils pour participer à la protection de l’eau. Vous savez que notre …', 'conseils', 'vous savez'),

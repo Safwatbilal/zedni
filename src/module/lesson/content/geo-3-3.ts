@@ -742,7 +742,7 @@ export const geo_3_3: LessonContent = {
         },
         {
           kind: 'mcq',
-          page: 53,
+          page: 51,
           exam: { year: 2020, q: 'س1' },
           figure: HEX,
           q: 'مسدّس منتظم مرسوم في دائرة نصف قطرها $5 cm$ عندئذ محيط المسدّس يساوي',
@@ -761,7 +761,7 @@ export const geo_3_3: LessonContent = {
         },
         {
           kind: 'mcq',
-          page: 53,
+          page: 51,
           exam: { year: 2024, q: 'س1' },
           figure: HEX,
           q: 'مسدّس منتظم مرسوم داخل دائرة نصف قطرها $3 cm$ فإن محيط المسدّس المنتظم يساوي',
@@ -780,7 +780,7 @@ export const geo_3_3: LessonContent = {
         },
         {
           kind: 'exercise',
-          page: 53,
+          page: 52,
           exam: { year: 2023, q: 'التمرين الثاني' },
           figure: ADE,
           q: 'في الشكل المرسوم جانباً: $ADE$ مثلث متساوي الأضلاع طول ضلعه $3$ ، مرسوم في دائرة مركزها $O$ ، وليكن $(CD)$ و $(CE)$ مماسّين للدائرة.',
@@ -807,7 +807,7 @@ export const geo_3_3: LessonContent = {
                 },
                 {
                   q: 'قياس القوس $DE$ :',
-                  choices: ['$120°$ لأن الزاوية المركزية تقاس بالقوس المقابل لها', '$60°$ لأن القوس نصف الزاوية المركزية', '$240°$'],
+                  choices: ['$120°$ لأن الزاوية المركزية تقاس بالقوس المقابل لها', '$60°$ لأن القوس نصف الزاوية المركزية', '$90°$'],
                   answer: 0,
                   mark: 15,
                   tag: 'result',
@@ -820,7 +820,7 @@ export const geo_3_3: LessonContent = {
         },
         {
           kind: 'exercise',
-          page: 53,
+          page: 52,
           exam: { year: 2019, q: 'التمرين الثالث – اللاذقية' },
           figure: PENT_AF,
           q: 'في الشكل المجاور: $ABCDE$ مخمس منتظم مرسوم في دائرة مركزها $O$ ، و $[AF]$ قطرها.',
